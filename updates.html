@@ -771,7 +771,7 @@
     brand.showFooter = $("brandFooter").checked;
     try { localStorage.setItem(BRAND_KEY, JSON.stringify(brand)); } catch (e) { /* storage unavailable */ }
   }
-  // Phone: typed or pasted digits shown as (224)-325-5871
+  // Phone: typed or pasted digits shown as (224)-555-0100
   function formatPhone(v) {
     var d = String(v || "").replace(/\D/g, "").slice(0, 10);
     if (!d) return "";
