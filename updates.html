@@ -297,6 +297,8 @@
   table.smart-preview td.c-sys { width: 30%; }
   table.smart-preview td.c-year { width: 64px; }
   table.smart-preview td.status { width: 30%; white-space: normal; }
+  .paste-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .paste-acts .btn { padding: 4px 10px; font-size: 12px; }
   .ignored-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
   tr.warn td.status { color: #8a6d00; }
   tr.err  td.status { color: #b00020; }
@@ -345,6 +347,15 @@
     body:not(.print-mode) .logo { justify-content: flex-start; }
     body:not(.print-mode) .logo img { margin-left: 0; }
     .sign-row { gap: 10px; }
+    /* Paste preview: one card per row */
+    table.smart-preview, table.smart-preview tbody { display: block; }
+    table.smart-preview tr { display: flex; flex-wrap: wrap; border: 1px solid #dfe3e8; border-radius: 4px; margin-bottom: 8px; }
+    table.smart-preview tr.head-row { display: none; }
+    table.smart-preview td, table.smart-preview td.c-sys, table.smart-preview td.status { flex: 1 1 100%; width: auto; border: 0; }
+    table.smart-preview td.c-item { flex: 1 1 60%; }
+    table.smart-preview td.c-year { flex: 0 0 88px; width: 88px; }
+    table.smart-preview select, table.smart-preview input { font-size: 16px; min-height: 44px; padding: 8px; }
+    .paste-acts .btn { width: auto; min-height: 44px; }
     .row-grid input[type="text"], .prop-grid input, .grid2 input, .grid2 input[type="color"], .review input[type="date"] { font-size: 16px; min-height: 44px; padding: 10px 12px; }
     body:not(.print-mode) table.updates col.c-update { width: 50%; }
     body:not(.print-mode) table.updates col.c-date { width: 22%; }
@@ -397,7 +408,7 @@
       </div>
 
       <div class="sub-h">Paste updates</div>
-      <p class="hint">Paste rows from a spreadsheet (tab or comma separated) as System, Update, Year or Update, Year &mdash; or paste a plain list, one update per line, in any wording (e.g. &ldquo;Furnace installed 2025&rdquo;). The system is matched or guessed in this browser; check the preview, change any system, then add. Blank lines, headings and page markers are ignored.</p>
+      <p class="hint">Paste rows from a spreadsheet (tab or comma separated) as System, Update, Year or Update, Year &mdash; or paste a plain list, one update per line, in any wording (e.g. &ldquo;Furnace installed 2025&rdquo;). The system is matched or guessed in this browser; green rows are ready to add; yellow rows need you to keep, change or remove them first. Blank lines, headings and page markers are ignored.</p>
       <textarea class="paste-box" id="pasteBox" spellcheck="false" aria-label="Paste updates"></textarea>
       <div id="pastePreview"></div>
       <div class="btn-row">
@@ -618,7 +629,8 @@
   // BUILD 2026-12-28: updates generator (3_newnew) added to clean repo; phone width fix and BUILD stamp only.
   // BUILD 2026-12-28b: signature lines always print (1 or 2 sellers, also in Content only); phone print size and footer fixed;
   // empty logo box no longer prints; old kitchen/bath items sorted by their text.
-  var BUILD = "2026-12-28b · signatures, phone print";
+  // BUILD 2026-12-28c: paste reads vaguer wording, splits lines with several updates, flags maintenance, and asks before adding yellow rows.
+  var BUILD = "2026-12-28c \u00b7 paste matching";
   document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
 
   /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
@@ -975,28 +987,53 @@
     return out;
   }
   // ===== PASTE UPDATES (keyword rules, runs only in this browser) =====
-  // Rules are checked in this order; the first matching system is used. If keywords for more
-  // than one system match, the row is marked "guessed" (yellow).
+  // Each rule names the thing that was updated. Room words (kitchen, bath) only decide the system
+  // when nothing more specific is named, so "windows in kitchen" is Windows, not Kitchen.
   var SMART_RULES = [
-    ["Water heating", /\bwater\s*heaters?\b|\btankless\b/i],
-    ["Attic, insulation & ventilation", /\battic\s*fans?\b|\battic\b|\binsulat\w*/i],
-    ["Perimeter, safety & specialty systems", /\bsmoke\s*(detectors?|alarms?)\b|\bcarbon\s*monoxide\b|\bco\s*detectors?\b/i],
-    ["Electrical", /\bceiling\s*fans?\b|\b(electrical|breaker)?\s*panels?\b|\bwiring\b|\brewir\w*/i],
-    ["Cooling", /\ba\/c\b|\bac\b|\bair\s*condition\w*|\bcentral\s*air\b/i],
-    ["Heating", /\bfurnaces?\b|\bboilers?\b|\bthermostats?\b/i],
-    ["Kitchen appliances", /\brefrigerators?\b|\bfridges?\b|\bdishwashers?\b|\bmicrowaves?\b|\bovens?\b|\branges?\b|\bcooktops?\b/i],
-    ["Laundry & venting", /\bdryers?\b|\bwashers?\b|\bwashing\s*machines?\b/i],
-    ["Roofing", /\broof\w*|\bshingles?\b|\bgutters?\b/i],
-    ["Windows & exterior doors", /\bwindows?\b|\bdoors?\b/i],
-    ["Siding & exterior", /\bsiding\b|\bfenc\w*/i],
+    ["Water heating", /\bwater\s*heaters?\b|\bhot\s*water\s*(tanks?|heaters?)\b|\btankless\b/i],
+    ["Attic, insulation & ventilation", /\battic\b|\binsulat\w*|\bridge\s*vents?\b/i],
+    ["Perimeter, safety & specialty systems", /\bsmoke\s*(detectors?|alarms?)\b|\bcarbon\s*monoxide\b|\bco\s*detectors?\b|\bfenc(e|es|ing)\b|\balarms?\b|\bsecurity\b|\bdoorbells?\b|\bradon\b|\bsprinklers?\b|\birrigation\b|\bpool\b|\bhot\s*tub\b/i],
+    ["Electrical", /\bceiling\s*fans?\b|\bpanels?\b|\bwiring\b|\brewir\w*|\belectric(al)?\b|\boutlets?\b|\blights?\b|\blighting\b|\bchandeliers?\b|\bgenerators?\b|\bev\s*charg\w*|\bcar\s*charger\b|\b\d{3}\s*amps?\b/i],
+    ["Cooling", /\ba\/c\b|\bac\b|\ba\.c\.?|\bair\s*condition\w*|\bcentral\s*air\b|\bnew\s*air\b|\bcondensers?\b|\bcooling\b/i],
+    ["Heating", /\bfurnaces?\b|\bboilers?\b|\bthermostats?\b|\bradiators?\b|\bheating\b/i],
+    ["Kitchen appliances", /\brefrigerators?\b|\bfridges?\b|\bdishwashers?\b|\bmicrowaves?\b|\bovens?\b|\branges?\b|\bcooktops?\b|\bstoves?\b|\bappliances?\b|\bdisposals?\b/i],
+    ["Laundry & venting", /\bdryers?\b|\bwashers?\b|\bwashing\s*machines?\b|\bw\/d\b|\blaundry\b/i],
+    ["Roofing", /\broof\w*|\bshingles?\b|\bgutters?\b|\bdownspouts?\b|\bskylights?\b/i],
+    ["Windows & exterior doors", /\bwindows?\b|\bdoors?\b|\bsliders?\b/i],
+    ["Siding & exterior", /\bsiding\b|\bstucco\b|\btuck\s*point\w*|\bchimney\b|\bsoffits?\b|\bfascia\b|\b(exterior|outside)\b.*\bpaint\w*|\bpaint\w*\b.*\b(exterior|outside)\b/i],
     ["Decking, patios & porches", /\bdeck\w*|\bpatios?\b|\bporch\w*/i],
-    ["Kitchen", /\bkitchens?\b|\bcabinets?\b|\bcountertops?\b|\bbacksplash(es)?\b/i],
-    ["Bathrooms", /\bbaths?\b|\bbathrooms?\b|\btoilets?\b|\bshowers?\b|\btubs?\b|\bvaniti(es|y)\b/i],
-    ["Interior finishes & cabinets", /\bremodel\w*|\bcarpet\w*|\bfloor\w*|\bpaint\w*/i],
-    ["Drainage, waste & sewer", /\bsump\s*pumps?\b|\bsewer\b|\bejector\b/i],
-    ["Plumbing supply", /\bplumbing\b|\brepip\w*|\bwater\s*(lines?|supply)\b/i],
-    ["Foundation & structure", /\bfoundation\b|\bstructural\b/i]
+    ["Kitchen", /\bcabinets?\b|\bcounter\s*tops?\b|\bcounters?\b|\bback\s*splash(es)?\b|\bgranite\b|\bquartz\b|\bislands?\b/i],
+    ["Bathrooms", /\btoilets?\b|\bshowers?\b|\bbath\s*tubs?\b|\btubs?\b|\bvanit(ies|y)\b|\bpowder\s*room\b/i],
+    ["Drainage, waste & sewer", /\bsump\b|\bsewer\b|\bejector\b|\bdrain\w*|\bseptic\b/i],
+    ["Plumbing supply", /\bplumbing\b|\brepip\w*|\bpip(es?|ing)\b|\bwater\s*(lines?|supply|main|softeners?|filtration)\b|\bwell\s*pump\b/i],
+    ["Foundation & structure", /\bfoundation\b|\bstructural\b|\bwater\s*proof\w*|\bcrawl\s*space\b/i],
+    ["Interior finishes & cabinets", /\bremodel\w*|\bcarpet\w*|\bfloor\w*|\bhardwoods?\b|\blvp\b|\blvt\b|\bvinyl\s*plank\b|\blaminate\b|\btil(e|es|ed|ing)\b|\b(re)?paint\w*|\bdrywall\b|\bbaseboards?\b|\btrim\b|\bmou?lding\b|\bstair\w*/i]
   ];
+  var ROOM_KITCHEN = /\bkitchens?\b/i, ROOM_BATH = /\bbaths?\b|\bbathrooms?\b|\bensuite\b/i;
+  var INSIDE_DOOR = /\b(interior|inside|closet|bedroom|pantry|barn|pocket|bathroom)\s+doors?\b/i;
+  var WINDOW_COVER = /\bwindow\s*(treatments?|coverings?)\b|\bblinds?\b|\bcurtains?\b|\bdrapes\b/i;
+  var KNOWN_OTHER = /\baddition\b|\bsun\s*room\b|\bdriveway\b|\blandscap\w*|\bgarage\b|\b(finished|finish)\s+(the\s+)?basement\b|\bbasement\s+finish\w*|\bshed\b/i;
+  var HVAC_WORDS = /\bhvac\b|\bheat\s*pumps?\b|\bmini\s*-?\s*splits?\b|\bduct\w*|\bheating\s*(and|&|\/|\+)\s*(cooling|air)\b/i;
+  var TOO_VAGUE = /\beverything\b|\bmechanicals?\b|\bwhole\s+house\b|\b(entire|all)\s+(house|home)\b/i;
+  // Upkeep, not an improvement (unless the same line also says something was replaced or installed)
+  var UPKEEP = /\bflush\w*|\bclean(ed|ing)?\b|\bservic(e|ed|ing)\b|\btune[\s-]?ups?\b|\btuned\b|\binspect\w*|\bmaint[ea]n\w*|\bmaintenance\b|\bwinteriz\w*|\b(pressure|power)[\s-]*wash\w*|\bfilters?\s+(changed|replaced)\b|\b(changed|replaced)\s+(the\s+)?(\w+\s+)?filters?\b/i;
+  var NEW_WORK = /\bnew\b|\binstall\w*|\breplac\w*|\bupgrad\w*|\bremodel\w*|\brebuilt\b|\badded\b/i;
+  function isUpkeep(text) {
+    if (!UPKEEP.test(text)) return false;
+    return /\bfilters?\b/i.test(text) || !NEW_WORK.test(text);
+  }
+  // Common misspellings: used for matching only; the text itself is left as typed
+  function forMatching(text) {
+    return clean(text)
+      .replace(/\bfurn(ance|ace|ase|ice|is|ess)(s?)\b/gi, "furnace$2")
+      .replace(/\b(re)?frid?ge?rator(s?)\b/gi, "refrigerator$2").replace(/\bdish\s+washer/gi, "dishwasher")
+      .replace(/\bwatter\b/gi, "water").replace(/\bheator\b/gi, "heater").replace(/\bvann?itt?y\b/gi, "vanity")
+      .replace(/\bgutt?ers?\b/gi, "gutters").replace(/\bcarpt?ett?\b/gi, "carpet").replace(/\binsullation\b/gi, "insulation")
+      .replace(/\b(cabnets?|cabinates?|cabinetry)\b/gi, "cabinets").replace(/\bwindos?\b/gi, "windows").replace(/\bplum(m?)ing\b/gi, "plumbing")
+      // "main floor", "2nd level" are places, not flooring
+      .replace(/\b(main|first|second|third|1st|2nd|3rd|upper|lower|ground|top)\s+(floors?|levels?)\b/gi, " ");
+  }
+
   var HEADING_WORDS = /^(interior|exterior|mechanicals?|systems?|updates?|improvements?|upgrades?|notes?|appliances|other|misc(ellaneous)?|summary)$/i;
 
   function isPageMarker(t) {
@@ -1009,13 +1046,14 @@
     if (letters.length >= 3 && letters === letters.toUpperCase()) return true;   // ALL CAPS line
     return HEADING_WORDS.test(t.replace(/[^A-Za-z ]/g, "").trim());
   }
-  function findYear(t) {
-    var re = /(^|[^\d])(\d{4})(?!\d)/g, m, last = null, max = thisYear() + 1;
+  function findYears(t) {
+    var re = /(^|[^\d])(\d{4})(?!\d)/g, m, out = [], max = thisYear() + 1;
     while ((m = re.exec(t))) {
-      var y = +m[2];
-      if (y >= 1900 && y <= max) last = { year: m[2], index: m.index + m[1].length };
+      var y = +m[2], at = m.index + m[1].length;
+      if (y < 1900 || y > max || /[$#]\s?$/.test(t.slice(0, at)) || /^\s*(sq|sf\b)/i.test(t.slice(at + 4))) continue;
+      out.push({ year: m[2], index: at });
     }
-    return last;
+    return out;
   }
   function stripYear(t, f) {
     var before = t.slice(0, f.index), after = t.slice(f.index + 4);
@@ -1029,10 +1067,44 @@
       .trim();
     return out;
   }
-  function guessSystem(text) {
-    var hits = [];
-    SMART_RULES.forEach(function (r) { if (r[1].test(text) && hits.indexOf(r[0]) === -1) hits.push(r[0]); });
-    if (!hits.length) return { system: "Other", how: "other", hits: hits };
+  // how: matched | guessed (check) | choose (heating or cooling is not clear) | other (no match)
+  function guessSystem(raw) {
+    var text = forMatching(raw), hits = [];
+    function has(s) { return hits.indexOf(s) !== -1; }
+    function drop(s) { hits = hits.filter(function (h) { return h !== s; }); }
+    if (/\bgarage\s*door\s*openers?\b/i.test(text)) return { system: "Other", how: "matched", hits: ["Other"] };
+    if (WINDOW_COVER.test(text)) return { system: "Interior finishes & cabinets", how: "matched", hits: ["Interior finishes & cabinets"] };
+    var inside = INSIDE_DOOR.test(text);
+    if (inside) text = text.replace(INSIDE_DOOR, " trim ");
+    SMART_RULES.forEach(function (r) { if (r[1].test(text)) hits.push(r[0]); });
+    var room = [];
+    if (ROOM_KITCHEN.test(text)) room.push("Kitchen");
+    if (ROOM_BATH.test(text)) room.push("Bathrooms");
+
+    if (HVAC_WORDS.test(text)) {
+      var cool = has("Cooling"), heat = has("Heating");
+      var one = cool !== heat ? (cool ? "Cooling" : "Heating") : "";
+      if (/\bheat\s*pump/i.test(text)) one = "";
+      return one ? { system: one, how: "matched", hits: [one] } : { system: "", how: "choose", hits: ["Heating", "Cooling"] };
+    }
+    if (/\bshower\s*doors?\b/i.test(text)) drop("Windows & exterior doors");
+    if (/\b(patio|deck|porch)\s*doors?\b/i.test(text)) drop("Decking, patios & porches");
+    if (has("Siding & exterior")) drop("Interior finishes & cabinets");
+    if (has("Laundry & venting") && /\blaundry\s*room\b/i.test(text) && hits.length > 1) drop("Laundry & venting");
+    if (has("Bathrooms") || room.indexOf("Bathrooms") !== -1) { if (room.indexOf("Kitchen") === -1) drop("Kitchen"); }
+    if (/\bhot\s*tub\b/i.test(text)) drop("Bathrooms");
+    // "New doors" or "trim and doors" could be inside or outside doors
+    var vagueDoor = !inside && /\bdoors?\b/i.test(text) && !/\bwindows?\b|\b(front|back|side|rear|entry|exterior|patio|deck|porch|storm|screen|sliding|french|garage|shower)\b/i.test(text);
+    if (vagueDoor && has("Windows & exterior doors") && hits.every(function (h) { return /^(Windows|Interior)/.test(h); })) {
+      return { system: hits[0], how: "guessed", hits: ["Windows & exterior doors", "Interior finishes & cabinets"] };
+    }
+    var specific = hits.filter(function (h) { return h !== "Interior finishes & cabinets"; });
+    if (specific.length) hits = specific;
+    else if (room.length) hits = room.slice();
+    // Faucet or sink with no room named: could be either
+    if (!hits.length && /\bfaucets?\b|\bsinks?\b/i.test(text)) hits = ["Kitchen", "Bathrooms"];
+    if (!hits.length && KNOWN_OTHER.test(text)) hits = ["Other"];
+    if (!hits.length) return { system: "Other", how: "other", hits: [] };
     return { system: hits[0], how: hits.length === 1 ? "matched" : "guessed", hits: hits };
   }
 
@@ -1079,72 +1151,145 @@
   }
 
   var pasted = [], pasteIgnored = [];
+  var RANGE = /^\s*(-|\u2013|\u2014|\/|to|thru|through)\s*$/i;
+  var ACTION_END = /\b(replaced|installed|upgraded|updated|redone|remodeled|refinished|added)\s*$/i;
+  var ACTION_START = /^(new|replaced|installed|upgraded|updated|added)\b/i;
+
+  // One pasted line can hold several updates. Returns [{ item, year, g, split, note }]
+  function readFreeText(t) {
+    var ys = findYears(t), note = "";
+    if (ys.length === 2 && RANGE.test(t.slice(ys[0].index + 4, ys[1].index))) {
+      t = t.slice(0, ys[0].index) + t.slice(ys[1].index); ys = findYears(t); note = "Year range: used the later year";
+    }
+    if (ys.length > 1) {
+      var yearFirst = !stripYear(t.slice(0, ys[0].index + 4), ys[0]), segs = ys.map(function (y, i) {
+        var from = yearFirst ? y.index : (i ? ys[i - 1].index + 4 : 0);
+        var to = yearFirst ? (i + 1 < ys.length ? ys[i + 1].index : t.length) : (i + 1 < ys.length ? y.index + 4 : t.length);
+        var part = t.slice(from, to);
+        return { item: stripYear(part, { index: y.index - from }).replace(/^[\s),;.:]+/, "").replace(/^(and|&|\+|then|plus)\s+/i, "").replace(/\s+(and|&|\+|then|plus|in)$/i, ""), year: y.year };
+      });
+      if (segs.every(function (s) { return s.item; })) {
+        var last = null;
+        return segs.map(function (s) {
+          var g = guessSystem(s.item), n = "";
+          if (g.how === "other" && last) { g = { system: last, how: "guessed", hits: [last] }; n = "Second part of one line: say what was updated"; }
+          else if (g.system) last = g.system;
+          return { item: s.item, year: s.year, g: g, split: true, note: n };
+        });
+      }
+      note = "More than one year on this line";
+    }
+    var f = ys[ys.length - 1], item = f ? stripYear(t, f) : t, g = guessSystem(item || t);
+    // "Furnace and AC 2019", "Roof, siding, windows 2018": one row per system. Not when a place is named.
+    if (g.how === "guessed" && !note && !/\b(in|for|at|of|on|with|by|from|throughout|near)\b/i.test(item)) {
+      var parts = item.split(/\s*(?:,|;|&|\+|\band\b)\s*/i).filter(Boolean);
+      var gs = parts.map(guessSystem), seen = {};
+      if (parts.length > 1 && !parts.some(function (q) { return /^(new\s+)?(master\s+)?(kitchens?|baths?|bathrooms?)$/i.test(q); }) && gs.every(function (x) { return x.how === "matched" && !seen[x.system] && (seen[x.system] = true); })) {
+        var end = (item.match(ACTION_END) || [])[1], start = (item.match(ACTION_START) || [])[1];
+        return parts.map(function (part, i) {
+          if (end && !ACTION_END.test(part) && !ACTION_START.test(part)) part += " " + end;
+          else if (start && !ACTION_START.test(part) && !ACTION_END.test(part)) part = start + " " + part;
+          return { item: part, year: f ? f.year : "", g: gs[i], split: true, note: "Split from one line" };
+        });
+      }
+    }
+    return [{ item: item, year: f ? f.year : "", g: g, split: false, note: note }];
+  }
+
   function parsePaste() {
     pasted = []; pasteIgnored = [];
     $("pasteBox").value.split(/\r?\n/).forEach(function (raw, i) {
-      var t = clean(raw).replace(/^([-*•▪●–—]+|\(?\d{1,2}[.)])\s+/, "").trim();   // bullets, "1." "2)"
+      var t = clean(raw).replace(/^([-*•▪●–—]+|\(?\d{1,2}[.)])\s+/, "").replace(/^[\u201c\u201d]+|[\u201c\u201d]+$/g, "").trim();   // bullets, "1." "2)"
+      if ((t.match(/"/g) || []).length % 2) t = t.replace(/^"|"$/, "").trim();   // stray quote around a whole pasted list
       if (!t) return;
       if (isPageMarker(t)) { pasteIgnored.push(t); return; }
       var cells = (t.indexOf("\t") !== -1 ? t.split("\t") : splitCsv(t)).map(clean);
       if (!pasted.length && !pasteIgnored.length && cells.length >= 2 && /^system$/i.test(cells[0]) && /year/i.test(cells[cells.length - 1])) return;
-      var item, year, g;
-      if (cells.length === 3 && validYear(cells[2])) {
-        // (a) System, Update, Year: match the System text; if it doesn't match, guess from the Update text.
-        item = cells[1]; year = cells[2];
+      var out, g;
+      if (cells.length === 3 && validYear(cells[2]) && !findYears(cells[0] + " " + cells[1]).length && fuzzyResolveSystem(cells[0]).how !== "unknown" || cells.length === 3 && validYear(cells[2]) && HVAC_WORDS.test(cells[0])) {
+        // (a) System, Update, Year: match the System text; "HVAC" alone is not a system on this sheet
         var res = fuzzyResolveSystem(cells[0]);
-        if (isOldKitchenBath(cells[0])) res.name = splitKitchenBath(item);
-        g = res.how !== "unknown" ? { system: res.name, how: res.how, hits: [res.name] } : guessSystem(item);
-      } else if (cells.length === 2 && validYear(cells[1])) {
-        // (b) Update, Year: system guessed from keywords only, never from treating Update text as a system name.
-        item = cells[0]; year = cells[1];
-        g = guessSystem(item);
+        if (isOldKitchenBath(cells[0])) res.name = splitKitchenBath(cells[1]);
+        g = HVAC_WORDS.test(cells[0]) ? guessSystem(cells[0] + " " + cells[1]) : { system: res.name, how: res.how, hits: [res.name] };
+        out = [{ item: cells[1], year: cells[2], g: g }];
+      } else if (cells.length === 2 && validYear(cells[1]) && t.indexOf("\t") !== -1 && !findYears(cells[0]).length) {
+        // (b) Update, Year from a spreadsheet: one row stays one row
+        out = [{ item: cells[0], year: cells[1], g: guessSystem(cells[0]) }];
       } else {
-        // (c) free text: last valid year in the line is the year, the rest is the update, system guessed.
-        var f = findYear(t);
-        if (!f && isHeading(t)) { pasteIgnored.push(t); return; }
-        item = f ? stripYear(t, f) : t;
-        year = f ? f.year : "";
-        g = guessSystem(item || t);
+        // (c) free text
+        if (!findYears(t).length && isHeading(t)) { pasteIgnored.push(t); return; }
+        out = readFreeText(t.replace(/\t+/g, " "));
       }
-      pasted.push({ line: i + 1, item: clean(item), year: year, system: g.system, how: g.how, hits: g.hits, picked: false });
+      out.forEach(function (o) {
+        var item = clean(o.item), note = o.note || "";
+        if (isUpkeep(item)) note = "Looks like maintenance, not an update";
+        else if (/\boriginal\b/i.test(item) && !NEW_WORK.test(item)) note = "Original item, not an update";
+        else if (o.g.how === "other" && TOO_VAGUE.test(item)) note = "Too vague: say what was updated";
+        pasted.push({ line: i + 1, item: item, year: o.year, system: o.g.system, how: o.g.how, hits: o.g.hits, note: note, picked: false });
+      });
     });
   }
+  // ok = will be added; warn = the agent has to confirm, choose or remove it first; err = missing text or year
   function pasteLevel(r) {
     if (!validYear(r.year) || !clean(r.item)) return "err";
-    if (r.picked || r.how === "exact" || r.how === "alias" || r.how === "matched") return "ok";
-    return "warn";
+    if (!r.system) return "warn";
+    if (r.picked) return "ok";
+    if (r.note) return "warn";
+    return r.how === "exact" || r.how === "alias" || r.how === "matched" ? "ok" : "warn";
   }
   function pasteStatus(r) {
     if (!clean(r.item)) return "No update text";
-    if (!r.year) return "No year found";
+    if (!r.year) return "No year found: type it in";
     if (!validYear(r.year)) return "Invalid year";
-    if (r.picked) return "System chosen";
+    if (!r.system) return "Heating or cooling?";
+    if (r.picked) return "Confirmed";
+    if (r.note) return r.note;
     if (r.how === "exact" || r.how === "alias" || r.how === "matched") return "Matched";
-    if (r.how === "guessed") return "Guessed (also matches " + r.hits.slice(1).join(", ") + ")";
-    return "No match → Other";
+    if (r.how === "guessed") return "Could also be " + r.hits.slice(1).join(", ");
+    return "No match: choose a system";
   }
   function refreshPasteRow(tr, r) {
-    var lvl = pasteLevel(r);
+    var lvl = pasteLevel(r), td = tr.querySelector("td.status");
     tr.className = lvl;
-    tr.querySelector("td.status").textContent = (lvl === "err" ? "Problem: " : lvl === "warn" ? "Check: " : "") + pasteStatus(r);
+    td.innerHTML = "";
+    var msg = document.createElement("span");
+    msg.textContent = (lvl === "err" ? "Problem: " : lvl === "warn" ? "Check: " : "") + pasteStatus(r);
+    td.appendChild(msg);
+    if (lvl !== "ok") {
+      var acts = document.createElement("div"); acts.className = "paste-acts";
+      var act = function (label, fn) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost"; b.textContent = label;
+        b.setAttribute("aria-label", label + ": " + r.item); b.addEventListener("click", fn); acts.appendChild(b);
+      };
+      if (lvl === "warn" && !r.system) {
+        ["Heating", "Cooling"].forEach(function (s) { act(s, function () { r.system = s; r.picked = true; drawPastePreview(); }); });
+        act("Both", function () {
+          var twin = {}; Object.keys(r).forEach(function (k) { twin[k] = r[k]; });
+          r.system = "Heating"; twin.system = "Cooling"; r.picked = twin.picked = true;
+          pasted.splice(pasted.indexOf(r) + 1, 0, twin); drawPastePreview();
+        });
+      } else if (lvl === "warn") act("Keep", function () { r.picked = true; refreshPasteRow(tr, r); });
+      act("Remove", function () { pasted.splice(pasted.indexOf(r), 1); drawPastePreview(); });
+      td.appendChild(acts);
+    }
     updatePasteButton();
   }
   function updatePasteButton() {
-    var good = pasted.filter(function (r) { return pasteLevel(r) !== "err"; }).length;
-    var bad = pasted.length - good;
+    var good = pasted.filter(function (r) { return pasteLevel(r) === "ok"; }).length;
+    var left = pasted.length - good;
     var btn = $("btnPasteAdd");
     btn.disabled = !good;
-    btn.textContent = good ? "Add " + good + " row" + (good === 1 ? "" : "s") + (bad ? " (skip " + bad + " with problems)" : "") : "Add rows";
+    btn.textContent = (good ? "Add " + good + " row" + (good === 1 ? "" : "s") : "Add rows") + (left ? " (" + left + " to check)" : "");
   }
-  function renderPastePreview() {
-    parsePaste();
+  function renderPastePreview() { parsePaste(); drawPastePreview(); }
+  function drawPastePreview() {
     var box = $("pastePreview");
     box.innerHTML = "";
     updatePasteButton();
     if (pasted.length) {
       var t = document.createElement("table");
       t.className = "paste-preview smart-preview";
-      var head = document.createElement("tr");
+      var head = document.createElement("tr"); head.className = "head-row";
       ["System", "Update", "Year", "Status"].forEach(function (h) {
         var th = document.createElement("th"); th.textContent = h; head.appendChild(th);
       });
@@ -1152,12 +1297,12 @@
       pasted.forEach(function (r) {
         var tr = document.createElement("tr");
         var tdS = document.createElement("td"); tdS.className = "c-sys";
-        var sel = systemSelect(r.system, false);
+        var sel = systemSelect(r.system, !r.system);
         sel.setAttribute("aria-label", "System for line " + r.line);
-        sel.addEventListener("change", function () { r.system = sel.value; r.picked = true; refreshPasteRow(tr, r); });
+        sel.addEventListener("change", function () { r.system = sel.value; r.picked = !!sel.value; refreshPasteRow(tr, r); });
         tdS.appendChild(sel);
-        var tdT = document.createElement("td");
-        var inT = document.createElement("input"); inT.type = "text"; inT.value = r.item; inT.setAttribute("aria-label", "Update text");
+        var tdT = document.createElement("td"); tdT.className = "c-item";
+        var inT = document.createElement("input"); inT.type = "text"; inT.maxLength = 140; inT.value = r.item; inT.setAttribute("aria-label", "Update text");
         inT.addEventListener("input", function () { r.item = inT.value; refreshPasteRow(tr, r); });
         tdT.appendChild(inT);
         var tdY = document.createElement("td"); tdY.className = "c-year";
@@ -1180,14 +1325,15 @@
   }
   $("pasteBox").addEventListener("input", renderPastePreview);
   $("btnPasteAdd").addEventListener("click", function () {
-    var add = pasted.filter(function (r) { return pasteLevel(r) !== "err"; });
+    var add = pasted.filter(function (r) { return pasteLevel(r) === "ok"; });
     if (!add.length) return;
     add.forEach(function (r) { state.rows.push({ id: newId(), system: r.system, item: clean(r.item), year: r.year }); });
-    var skipped = pasted.length - add.length;
+    pasted = pasted.filter(function (r) { return add.indexOf(r) === -1; });   // rows still to check stay in the preview
+    pasteIgnored = [];
     $("pasteBox").value = "";
-    renderPastePreview();
+    drawPastePreview();
     changed(true);
-    setStatus("Added " + add.length + " row" + (add.length === 1 ? "" : "s") + (skipped ? "; skipped " + skipped + " with problems." : "."));
+    setStatus("Added " + add.length + " row" + (add.length === 1 ? "" : "s") + "." + (pasted.length ? " " + pasted.length + " still to check in the paste list." : ""));
   });
   $("btnPasteCancel").addEventListener("click", function () { $("pasteBox").value = ""; renderPastePreview(); });
 
@@ -1273,8 +1419,10 @@
     var sysUserPicked = false;
     function updateNewSystemHint() {
       var text = clean($("newItem").value), hint = $("newSystemHint");
-      if (!text || !sel.value) { hint.textContent = ""; return; }
       var g = guessSystem(text);
+      if (text && isUpkeep(text)) { hint.textContent = "This looks like maintenance, not an update."; return; }
+      if (text && !sel.value && g.how === "choose") { hint.textContent = "Choose Heating or Cooling. If both were replaced, add one row for each."; return; }
+      if (!text || !sel.value || !g.system) { hint.textContent = ""; return; }
       hint.textContent = (g.how !== "other" && g.system !== sel.value)
         ? "This sounds like " + g.system + " — you have " + sel.value + " selected." : "";
     }
