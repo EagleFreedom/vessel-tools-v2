@@ -213,6 +213,7 @@
     cursor: pointer;
     border-radius: 3px;
   }
+  .toolbar button.clear { background: #fff; color: #b00020; border: 1px solid #b00020; }
   .toolbar button:hover { filter: brightness(1.2); }
   .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand-text); }
   .status.error { color: #b00020; }
@@ -574,7 +575,9 @@
   <div class="toolbar">
     <button type="button" id="btnSample" hidden>Load Sample</button>
     <button type="button" id="btnPrint">Print / Save PDF</button>
+    <button type="button" id="btnClear" class="clear">Clear figures</button>
   </div>
+  <p class="hint" style="margin:8px 0 0">Figures are saved in this browser only, until you clear them.</p>
   <p class="status" id="status" role="status"></p>
 </div>
 
@@ -612,6 +615,7 @@
       The buyer credit covers the updates not done in that option.
       Break-even = the sale price at which fixing it first nets the same as selling as-is.
       Where a low and high price are entered, results show the range and options are ranked on the midpoint.
+      Top options within 1% of the As-Is net proceeds are treated as too close to call.
     </p>
   </div>
 
@@ -630,7 +634,8 @@
   // BUILD 2026-12-28: three-update calculator added to clean repo; BUILD stamp only, no logic change.
   // BUILD 2026-12-28b: gold theme, shared branding, phone layout, phone format, address tidy, print fit from phones,
   // Seller Estimate cost basis, editable months for all updates. Formulas unchanged.
-  var BUILD = "2026-12-28b \u00b7 calculator";
+  // BUILD 2026-12-28c: top options within 1% are called too close; figures saved in the browser with a Clear button.
+  var BUILD = "2026-12-28c \u00b7 calculator";
 
   function $(id) { return document.getElementById(id); }
   function clean(s) { return (s == null ? "" : String(s)).trim(); }
@@ -998,7 +1003,9 @@
     var ranked = cols.slice().sort(function (p, q) { return byKey[q.key].mid - byKey[p.key].mid; });
     var best = ranked[0], second = ranked[1], bx = byKey[best.key], sx = byKey[second.key];
     var netA = r.netA, band = Math.max(1000, 0.005 * Math.max(netA, 0)), tk;
-    if (insideMargin(bx, sx)) {
+    // Too close to call: top two within 1% of the As-Is net (same rule as the earlier two-update page), or ranges overlap
+    var tie = bx.mid - sx.mid <= 0.01 * Math.max(netA, 0) || insideMargin(bx, sx);
+    if (tie) {
       var pair = [best, second].sort(function (p, q) { return p.letter < q.letter ? -1 : 1; });
       tk = "Options " + pair[0].letter + " and " + pair[1].letter + " are within about " + money(bx.mid - sx.mid) +
            " of each other, which is inside the margin of error of these estimates.";
@@ -1015,6 +1022,7 @@
     }
     setText("outTakeaway", tk);
     netRow.children[cols.indexOf(best) + 1].classList.add("higher");
+    if (tie) netRow.children[cols.indexOf(second) + 1].classList.add("higher");
     setStatus("");
     fit();
   }
@@ -1086,14 +1094,44 @@
     Object.keys(SAMPLE).forEach(function (k) { $(k).value = SAMPLE[k]; });
     MONEY_FIELDS.forEach(function (e) { formatMoneyField(e); });
     render();
+    saveFigures();
     setStatus("Sample loaded: Naperville single-family roof and HVAC replacement.");
   });
   $("btnPrint").addEventListener("click", function () { render(); fit(); window.print(); });
 
+  /* ---------- Figures saved in this browser (not the branding, and not the Prepared date) ---------- */
+  var FIG_KEY = "vessel.roi";
+  var FIG_IDS = Object.keys(SAMPLE);
+  function saveFigures() {
+    var o = {};
+    FIG_IDS.forEach(function (id) { o[id] = $(id).value; });
+    try { localStorage.setItem(FIG_KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable */ }
+  }
+  function loadFigures() {
+    var o;
+    try { o = JSON.parse(localStorage.getItem(FIG_KEY) || "null"); } catch (e) { o = null; }
+    if (!o || typeof o !== "object") return;
+    FIG_IDS.forEach(function (id) {
+      if (typeof o[id] !== "string") return;
+      var was = $(id).value; $(id).value = o[id];
+      if ($(id).tagName === "SELECT" && $(id).selectedIndex < 0) $(id).value = was;
+    });
+  }
+  $("btnClear").addEventListener("click", function () {
+    if (!window.confirm("Clear the address, figures and comps from this calculator? This cannot be undone.")) return;
+    FIG_IDS.forEach(function (id) {
+      var e = $(id);
+      if (e.tagName === "SELECT") e.value = "Agent Market Ballpark"; else e.value = e.defaultValue;
+    });
+    try { localStorage.removeItem(FIG_KEY); } catch (e) { /* storage unavailable */ }
+    render();
+    setStatus("Figures cleared. Your branding was kept.");
+  });
+
   // Live updates
   FIELDS.forEach(function (e) {
-    e.addEventListener("input", render);
-    e.addEventListener("change", render);
+    e.addEventListener("input", function () { render(); saveFigures(); });
+    e.addEventListener("change", function () { render(); saveFigures(); });
   });
 
   // Branding fields save themselves (shared block); this formats the phone first and redraws the sheet
@@ -1102,9 +1140,10 @@
     if (document.activeElement !== $("agentPhone")) $("agentPhone").value = formatPhone($("agentPhone").value);
     render();
   };
-  $("address").addEventListener("change", function () { $("address").value = tidyAddress($("address").value); render(); });
+  $("address").addEventListener("change", function () { $("address").value = tidyAddress($("address").value); render(); saveFigures(); });
 
   // Init
+  loadFigures();
   $("buildStamp").textContent = BUILD;
   $("prepared").value = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
   MONEY_FIELDS.forEach(function (e) { formatMoneyField(e); });
