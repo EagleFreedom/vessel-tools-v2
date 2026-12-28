@@ -159,6 +159,7 @@
   .ack-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 14px; }
   .ack-text:empty { display: none; }
   .sign-row { display: flex; gap: 18px; margin-top: 22px; }
+  .sign-row[hidden] { display: none; }
   .sign-field { flex: 1 1 0; }
   .sign-field.wide { flex: 2 1 0; }
   .sign-line { border-bottom: 1px solid var(--text); height: 22px; }
@@ -421,6 +422,7 @@
     <div id="ackEditor" hidden>
       <p class="hint" style="margin-top:6px">Paste brokerage-provided acknowledgment wording (optional). Blank lines for seller name, signature and date print below it.</p>
       <textarea id="ackBox" spellcheck="false" aria-label="Seller acknowledgment wording"></textarea>
+      <p style="margin:8px 0 0"><label class="toggle"><input type="checkbox" id="sig2Toggle"> Add a second seller signature line</label></p>
     </div>
   </div>
 
@@ -501,12 +503,17 @@
       <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Seller signature</div></div>
       <div class="sign-field"><div class="sign-line"></div><div class="sign-label">Date</div></div>
     </div>
+    <div class="sign-row" id="sign2Row" hidden>
+      <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Second seller name</div></div>
+      <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Second seller signature</div></div>
+      <div class="sign-field"><div class="sign-line"></div><div class="sign-label">Date</div></div>
+    </div>
   </div>
 
   <div class="footer-spacer"></div>
   <div class="reserved reserved-footer"><span class="reserved-label screen-only">Reserved for brokerage marketing</span></div>
   <p class="brand-footer" id="brandFooterLine"></p>
-  <p class="build-stamp" style="font-size:10px;color:#555;text-align:right;margin:4px 0 0">Build <span id="buildStamp"></span></p>
+  <p class="build-stamp screen-only" style="font-size:10px;color:#555;text-align:right;margin:4px 0 0">Build <span id="buildStamp"></span></p>
 </div>
 
 <!--
@@ -717,6 +724,7 @@
     brand = {};
     Object.keys(BRAND_DEFAULTS).forEach(function (k) { brand[k] = (k in b) ? b[k] : BRAND_DEFAULTS[k]; });
     Object.keys(AG_FIELDS).forEach(function (k) { $(AG_FIELDS[k]).value = brand[k] || ""; });
+    $("agPhone").value = formatPhone($("agPhone").value);
     $("agInclude").checked = !!b.include;
     $("brandAccent").value = /^#[0-9a-f]{6}$/i.test(brand.accent) ? brand.accent : BRAND_DEFAULTS.accent;
     $("brandFooter").checked = brand.showFooter !== false;
@@ -728,6 +736,14 @@
     brand.accent = $("brandAccent").value;
     brand.showFooter = $("brandFooter").checked;
     try { localStorage.setItem(BRAND_KEY, JSON.stringify(brand)); } catch (e) { /* storage unavailable */ }
+  }
+  // Phone: typed or pasted digits shown as (224)-325-5871
+  function formatPhone(v) {
+    var d = String(v || "").replace(/\D/g, "").slice(0, 10);
+    if (!d) return "";
+    if (d.length <= 3) return "(" + d;
+    if (d.length <= 6) return "(" + d.slice(0, 3) + ")-" + d.slice(3);
+    return "(" + d.slice(0, 3) + ")-" + d.slice(3, 6) + "-" + d.slice(6);
   }
   function applyBrandVars() {
     var root = document.documentElement.style;
@@ -1274,7 +1290,10 @@
 
   // Branding: save as typed; accent, logo upload/remove, presets, footer toggle
   Object.keys(AG_FIELDS).forEach(function (k) {
-    $(AG_FIELDS[k]).addEventListener("input", function () { saveAgent(); renderAgent(); fit(); });
+    $(AG_FIELDS[k]).addEventListener("input", function () {
+      if (k === "phone") $("agPhone").value = formatPhone($("agPhone").value);
+      saveAgent(); renderAgent(); fit();
+    });
   });
   $("agInclude").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
   $("brandAccent").addEventListener("input", function () { saveAgent(); applyBrandVars(); });
@@ -1321,11 +1340,13 @@
     var on = $("ackToggle").checked;
     $("ackEditor").hidden = !on;
     $("ack").hidden = !on;
+    $("sign2Row").hidden = !(on && $("sig2Toggle").checked);
     $("ackText").textContent = $("ackBox").value.trim() === "" ? "" : $("ackBox").value;
     fit();
   }
   $("ackToggle").addEventListener("change", updateAck);
   $("ackBox").addEventListener("input", updateAck);
+  $("sig2Toggle").addEventListener("change", updateAck);
 
   // ===== REVIEW GATE (non-printing) =====
   function isReviewed() { return $("reviewed").checked && clean($("reviewDate").value) !== ""; }
