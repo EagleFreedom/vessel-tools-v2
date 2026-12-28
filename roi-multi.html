@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>As-Is vs. Pre-Listing Updates Net Comparison (Up to Three Updates)</title>
 <style>
-  /* ===== Vessel R.E. color scheme (matches vessel.html / vessel-roi.html) ===== */
+  /* ===== Gold Standard theme (same values as the updates page and maintenance log) ===== */
   :root {
-    --brand:      #334155;  /* neutral dark slate */
-    --brand-tint: #eef2f6;  /* light slate wash for the highest-net cell */
-    --on-brand:   #ffffff;
-    --text:       #1a1a1a;
+    --bg:         #FBF7EE;  /* cream, screen only: printed pages stay white */
+    --ink:        #1F2A24;
+    --brand:      #D4A94A;  /* gold: fills and lines, dark ink on top */
+    --brand-text: #7a5a12;  /* gold for text */
+    --brand-tint: #f6edd9;  /* wash for the highest-net cell */
+    --on-brand:   #1F2A24;
+    --primary:    #2F4A3A;  /* deep green buttons */
+    --on-primary: #ffffff;
+    --text:       var(--ink);
     --rule:       #b5b5b5;
-    --label-bg:   #f5f7fa;
+    --label-bg:   #E7EEDF;  /* light sage */
     --fine-print: #444444;
   }
 
@@ -25,7 +30,7 @@
     font-size: 12.5px;
     line-height: 1.3;
     color: var(--text);
-    background: #f2f2f2;
+    background: var(--bg);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -54,7 +59,7 @@
   .header .left  { flex: 1 1 55%; min-width: 0; }
   .header .right { flex: 1 1 45%; min-width: 0; text-align: right; }
   h1.title {
-    color: var(--brand);
+    color: var(--brand-text);
     font-size: 19px;
     font-weight: bold;
     line-height: 1.22;
@@ -66,7 +71,7 @@
   .logo { display: flex; justify-content: flex-end; margin: 0 0 4px; }
   .logo img { display: block; height: auto; max-height: 46px; max-width: 100%; width: auto; margin-left: auto; }
 
-  .agent-name { color: var(--brand); font-size: 14px; font-weight: bold; margin: 0; line-height: 1.3; }
+  .agent-name { color: var(--brand-text); font-size: 14px; font-weight: bold; margin: 0; line-height: 1.3; }
   .agent-line { font-size: 13px; margin: 0; line-height: 1.25; }
   #outBrokerage { white-space: nowrap; }
   .logo .logo-text { font-size: 14px; font-weight: bold; color: var(--text); line-height: 1.3; text-align: right; }
@@ -89,7 +94,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .comps .lbl { color: var(--brand); font-weight: bold; }
+  .comps .lbl { color: var(--brand-text); font-weight: bold; }
 
   /* ===== Comparison table (4 option columns) ===== */
   table.cmp {
@@ -120,7 +125,7 @@
     padding: 1px 5px;
     border: 1px solid var(--brand);
     border-radius: 3px;
-    color: var(--brand);
+    color: var(--brand-text);
     font-size: 10px;
     line-height: 1.25;
     white-space: normal;
@@ -128,17 +133,17 @@
   }
   table.cmp tr.subtotal td { border-top: 2px solid var(--rule); }
   table.cmp tr.net td { border-top: 2px solid var(--brand); font-size: 14px; font-weight: bold; }
-  table.cmp tr.net td.label { color: var(--brand); }
+  table.cmp tr.net td.label { color: var(--brand-text); }
   table.cmp td.higher { background: var(--brand-tint); }
   table.cmp tr.factors td { border-top: 0; padding: 2px 7px 4px; font-size: 10.5px; color: var(--fine-print); }
   table.cmp tr.diff td { font-size: 14px; font-weight: bold; }
-  table.cmp tr.diff td.num { color: var(--brand); }
+  table.cmp tr.diff td.num { color: var(--brand-text); }
   table.cmp tr.diff td.num small { display: block; font-size: 11px; font-weight: normal; color: var(--text); }
 
   /* ===== Result lines ===== */
   .results { margin: 14px 0 0; }
   .results p { margin: 0 0 5px; font-size: 12.5px; }
-  .results .breakeven b { color: var(--brand); }
+  .results .breakeven b { color: var(--brand-text); }
   .results .takeaway {
     border: 1px solid var(--brand);
     border-radius: 3px;
@@ -169,11 +174,11 @@
     background: #fff;
     box-shadow: 0 1px 6px rgba(0,0,0,.15);
   }
-  .editor h2 { color: var(--brand); font-size: 15px; margin: 0 0 4px; }
+  .editor h2 { color: var(--brand-text); font-size: 15px; margin: 0 0 4px; }
   .editor .hint { font-size: 12px; color: var(--fine-print); margin: 0 0 10px; }
   .editor .field-hint { display: block; font-size: 10.5px; font-weight: normal; color: var(--fine-print); margin-top: 2px; }
   .editor fieldset { border: 1px solid #ddd; border-radius: 3px; margin: 0 0 10px; padding: 8px 10px 10px; }
-  .editor legend { color: var(--brand); font-weight: bold; font-size: 12.5px; padding: 0 4px; }
+  .editor legend { color: var(--brand-text); font-weight: bold; font-size: 12.5px; padding: 0 4px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
   .grid4 { grid-template-columns: repeat(4, 1fr); }
   .grid .span2 { grid-column: span 2; }
@@ -193,15 +198,15 @@
   .editor input.invalid { border-color: #b00020; background: #fff3f5; }
   .editor .derived { font-size: 13px; padding: 6px 0 0; font-weight: normal; }
   .editor details.helper { margin-top: 10px; border: 1px dashed var(--rule); border-radius: 3px; padding: 6px 10px; }
-  .editor details.helper summary { cursor: pointer; color: var(--brand); font-weight: bold; font-size: 12px; }
+  .editor details.helper summary { cursor: pointer; color: var(--brand-text); font-weight: bold; font-size: 12px; }
   .editor details.helper[open] summary { margin-bottom: 6px; }
   .editor details.helper .hint { margin: 0 0 6px; }
   .editor .field-error { display: block; font-size: 10.5px; font-weight: normal; color: #b00020; margin-top: 2px; }
   .editor .helper-note { font-size: 11.5px; color: #b00020; margin: 6px 0 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
   .toolbar button {
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--primary);
+    color: var(--on-primary);
     border: 0;
     padding: 8px 18px;
     font: bold 13px Arial, sans-serif;
@@ -209,14 +214,23 @@
     border-radius: 3px;
   }
   .toolbar button:hover { filter: brightness(1.2); }
-  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand); }
+  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand-text); }
   .status.error { color: #b00020; }
 
   @media print {
     body { background: #fff; }
     .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); }
-    .editor { display: none !important; }
+    .editor, .screen-only { display: none !important; }
+    .cmp-wrap { overflow: visible !important; }
   }
+  .editor input[hidden] { display: none; }
+  .vr-print-footer { display: none !important; }        /* this page prints its own footer line below */
+  .brand-footer { font-size: 8pt; text-align: right; color: var(--fine-print); margin: 10px 0 0; }
+  html.vr-no-footer .brand-footer { display: none; }
+  .build-stamp { font-size: 10px; color: #555; text-align: right; margin: 4px 0 0; }
+  .swipe-hint { display: none; }
+  body.print-mode .screen-only { display: none !important; }
+  body.print-mode .page { width: 7.5in; padding: 0; }   /* printable width of a letter page */
   /* ===== vessel-roi-multi additions ===== */
   table.cmp.cols5 { font-size: 11.5px; }
   table.cmp.cols5 th, table.cmp.cols5 td { padding: 5px 6px; }
@@ -225,7 +239,228 @@
   table.cmp td.num .cap { display: block; font-size: 10px; color: var(--fine-print); white-space: normal; }
   .editor .derived-line { font-size: 12px; color: var(--text); margin: 6px 0 0; }
   .editor .warn { font-size: 11.5px; color: #b00020; margin: 6px 0 0; }
+
+  /* ===== Phone layout: screen only, switched off while the print size is measured ===== */
+  @media screen and (max-width: 700px) {
+    .editor { width: auto; margin: 12px 0 0; padding: 14px; }
+    .editor .grid, .editor .grid4, .editor .vr-brand-grid { grid-template-columns: 1fr; }
+    .editor .grid .span2, .editor .grid .span3 { grid-column: auto; }
+    .editor label { font-size: 13px; }
+    .editor .hint, .editor .derived-line { font-size: 13px; }
+    .editor input:not([type=checkbox]):not([type=color]):not([type=file]), .editor select {
+      font-size: 16px; min-height: 44px; padding: 9px 10px; }
+    .editor .vr-brand input[type=color] { width: 100%; height: 44px; }
+    .editor .vr-brand .vr-check { min-height: 44px; }
+    .editor .vr-brand .vr-check input { width: 24px; height: 24px; }
+    .editor .vr-brand > summary { min-height: 44px; line-height: 44px; }
+    .editor .vr-brand button { min-height: 44px; }
+    .toolbar { flex-direction: column; }
+    .toolbar button { width: 100%; min-height: 44px; font-size: 14.5px; }
+    body:not(.print-mode) .page { width: auto; min-height: 0; margin: 12px 0; padding: 14px; box-shadow: none; }
+    body:not(.print-mode) .header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    body:not(.print-mode) .header .right { text-align: left; }
+    body:not(.print-mode) .logo { justify-content: flex-start; }
+    body:not(.print-mode) .logo img { margin-left: 0; }
+    body:not(.print-mode) .logo .logo-text { text-align: left; }
+    body:not(.print-mode) .comps p { white-space: normal; }
+    body:not(.print-mode) .cmp-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    body:not(.print-mode) table.cmp.wide { width: 560px; }
+    body:not(.print-mode) table.cmp.cols5 { width: 660px; }
+    body:not(.print-mode) table.cmp th:first-child, body:not(.print-mode) table.cmp td.label { position: sticky; left: 0; z-index: 1; }
+    body:not(.print-mode) .swipe-hint.on { display: block; font-size: 12px; color: var(--fine-print); margin: 0 0 6px; }
+  }
 </style>
+<!-- ===== Vessel R.E. shared branding: identical block on every page. Settings live in localStorage["vessel-brand"]
+     (accent, logo, name, phone, email, brokerage, photo, showFooter); they are never written into exported files. Also: ?demo=1 shows sample buttons, ?advanced=1 shows advanced panels. ===== -->
+<style id="vr-brand-css">
+  .vr-print-footer { display: none; }
+  .logo-placeholder { display: inline-block; font: 11px Arial, Helvetica, sans-serif; color: #444; border: 1px dashed #b5b5b5; border-radius: 3px; padding: 6px 12px; }
+  html:not(.vr-demo) [data-demo] { display: none !important; }
+  html:not(.vr-advanced) [data-advanced] { display: none !important; }
+  details.vr-brand { border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; padding: 6px 10px; margin: 0 0 10px; background: #fff; }
+  details.vr-brand > summary { cursor: pointer; font-weight: bold; font-size: 13px; color: var(--brand-text); }
+  .vr-brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; margin-top: 8px; }
+  .vr-brand label { display: block; font-size: 12px; font-weight: bold; color: var(--ink); }
+  .vr-brand input[type=text], .vr-brand input[type=email], .vr-brand input[type=tel], .vr-brand input:not([type]) {
+    display: block; width: 100%; margin-top: 2px; padding: 5px 7px; font: 13px Arial, sans-serif; border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; background: #fff; color: var(--ink); }
+  .vr-brand input[type=color] { display: block; width: 64px; height: 34px; margin-top: 2px; padding: 0 2px; border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; background: #fff; }
+  .vr-brand .vr-check { display: flex; align-items: center; gap: 6px; font-weight: normal; }
+  .vr-brand .vr-check input { width: 18px; height: 18px; margin: 0; }
+  .vr-brand-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .vr-brand button { background: var(--primary); color: var(--on-primary); border: 0; border-radius: 3px; padding: 6px 12px; font: bold 12px Arial, sans-serif; cursor: pointer; }
+  .vr-brand button.vr-ghost { background: #fff; color: var(--brand-text); border: 1px solid var(--brand); }
+  .vr-brand .vr-note { font-size: 11.5px; color: #444; margin: 8px 0 0; }
+  .vr-brand .vr-logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+  .vr-brand .vr-logo-prev img { display: block; max-height: 34px; max-width: 150px; }
+  @media print {
+    details.vr-brand, .logo-placeholder { display: none !important; }
+    .vr-print-footer { display: block; position: fixed; right: 0; bottom: 0; font: 8pt Arial, Helvetica, sans-serif; color: #444; }
+    html.vr-no-footer .vr-print-footer { display: none !important; }
+  }
+</style>
+<script id="vr-brand-js">
+(function () {
+  "use strict";
+  var KEY = "vessel-brand", GOLD = "#d4a94a", BG = "#fbf7ee", INK = "#1f2a24";
+  var TEXT_FIELDS = [["name", "Agent name"], ["phone", "Phone"], ["email", "Email"], ["brokerage", "Brokerage"]];
+  var root = document.documentElement, q = location.search;
+  if (/[?&]demo=1(&|$)/.test(q)) root.classList.add("vr-demo");
+  if (/[?&]advanced=1(&|$)/.test(q)) root.classList.add("vr-advanced");
+
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function store(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function hex(v) {
+    v = String(v || "").trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(v)) v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9a-f]{6}$/.test(v) ? v : "";
+  }
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function toHex(c) { return "#" + c.map(function (x) { x = Math.max(0, Math.min(255, Math.round(x))); return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex(x.map(function (v, i) { return v + (y[i] - v) * t; })); }
+  function lum(h) {
+    var w = [0.2126, 0.7152, 0.0722];
+    return rgb(h).reduce(function (s, v, i) { v /= 255; return s + w[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0);
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  // Saved settings. Agent fields that were never saved stay undefined so each page keeps its own default.
+  function get() {
+    var o = load(), b = { accent: hex(o.accent) || GOLD, logo: typeof o.logo === "string" ? o.logo : "", showFooter: o.showFooter !== false };
+    TEXT_FIELDS.forEach(function (f) { if (typeof o[f[0]] === "string") b[f[0]] = o[f[0]]; });  // absent = page default
+    if (typeof o.photo === "string" && o.photo) b.photo = o.photo;   // agent photo (maintenance log message bubble)
+    return b;
+  }
+  // Accent -> fill, darker shade, readable text color (never gold-on-cream), light wash and the text color on a fill.
+  function palette(accent) {
+    if (accent === GOLD) return { brand: GOLD, dark: "#a8812c", text: "#7a5a12", tint: "#f6edd9", on: INK };
+    var text = accent, n = 0;
+    while ((contrast(text, "#ffffff") < 4.5 || contrast(text, BG) < 4.5) && n++ < 30) text = mix(text, "#000000", 0.08);
+    return { brand: accent, dark: mix(accent, "#000000", 0.2), text: text, tint: mix(accent, "#ffffff", 0.88),
+      on: contrast(accent, "#ffffff") >= contrast(accent, INK) ? "#ffffff" : INK };
+  }
+  function apply(b) {
+    var p = palette(b.accent);
+    root.style.setProperty("--brand", p.brand);
+    root.style.setProperty("--brand-dark", p.dark);
+    root.style.setProperty("--brand-text", p.text);
+    root.style.setProperty("--brand-tint", p.tint);
+    root.style.setProperty("--on-brand", p.on);
+    root.classList.toggle("vr-no-footer", !b.showFooter);
+  }
+  apply(get());
+
+  function notify() {
+    var b = get();
+    apply(b);
+    sync();
+    if (typeof window.vesselBrandRender === "function") window.vesselBrandRender(b);
+  }
+  function set(key, val) {
+    var o = load();
+    if (val === undefined) delete o[key]; else o[key] = val;
+    store(o);
+    notify();
+  }
+  window.VesselBrand = { get: get, set: set, palette: palette, placeholder: placeholder, KEY: KEY, GOLD: GOLD };
+  window.addEventListener("storage", function (e) { if (e.key === KEY) notify(); });
+  // Neutral stand-in shown where the logo goes until the agent uploads one (not printed).
+  function placeholder() { var s = document.createElement("span"); s.className = "logo-placeholder"; s.textContent = "Your logo"; return s; }
+
+  /* ---------- Branding panel: fills any <details data-brand-panel>. Fields a page already has (data-brand="name" ...) are reused. ---------- */
+  function mk(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var panels = [];
+  function readLogo(file, done, fail) {
+    if (!/^image\/(png|jpe?g|gif|webp|svg\+xml)$/i.test(file.type)) { fail("Logo must be a PNG, JPG, GIF, WEBP or SVG image."); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { fail("Could not read that image file."); };
+    reader.onload = function () {
+      var src = String(reader.result);
+      if (file.type === "image/svg+xml") { done(src); return; }
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalHeight <= 300) { done(src); return; }
+        var c = document.createElement("canvas"), s = 300 / img.naturalHeight;
+        c.width = Math.round(img.naturalWidth * s); c.height = 300;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        done(c.toDataURL("image/png"));
+      };
+      img.onerror = function () { fail("Could not read that image file."); };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  }
+  function build(panel) {
+    var grid = panel.querySelector(".vr-brand-grid") || panel.appendChild(mk("div", { "class": "vr-brand-grid" }));
+    var first = grid.firstChild;
+    var color = mk("input", { type: "color", "data-brand": "accent", "aria-label": "Accent color" });
+    color.addEventListener("input", function () { set("accent", hex(color.value) || GOLD); });
+    var file = mk("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", hidden: "hidden" });
+    var msg = mk("span", { "class": "vr-note", "data-brand-msg": "1" });
+    var prev = mk("span", { "class": "vr-logo-prev", "data-brand-logo-preview": "1" });
+    var up = mk("button", { type: "button", "data-brand-action": "upload-logo", text: "Upload logo" });
+    var rm = mk("button", { type: "button", "class": "vr-ghost", "data-brand-action": "remove-logo", text: "Remove logo" });
+    up.addEventListener("click", function () { file.click(); });
+    rm.addEventListener("click", function () { set("logo", undefined); msg.textContent = "Logo removed."; });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      file.value = "";
+      if (!f) return;
+      readLogo(f, function (src) {
+        var o = load(); o.logo = src;
+        if (!store(o)) { msg.textContent = "That logo is too large to save on this device."; return; }
+        msg.textContent = "Logo saved."; notify();
+      }, function (m) { msg.textContent = m; });
+    });
+    grid.insertBefore(mk("label", null, ["Accent color", color]), first);
+    grid.insertBefore(mk("label", null, ["Logo", mk("span", { "class": "vr-logo-row" }, [up, rm, prev]), msg, file]), first);
+    TEXT_FIELDS.forEach(function (f) {
+      var inp = panel.querySelector('[data-brand="' + f[0] + '"]');
+      if (!inp) {
+        inp = mk("input", { type: f[0] === "email" ? "email" : f[0] === "phone" ? "tel" : "text", maxlength: "120", "data-brand": f[0], autocomplete: "off" });
+        grid.appendChild(mk("label", null, [f[1], inp]));
+      }
+      inp.addEventListener("input", function () { set(f[0], inp.value.trim()); });
+    });
+    var foot = mk("input", { type: "checkbox", "data-brand": "showFooter" });
+    foot.addEventListener("change", function () { set("showFooter", foot.checked); });
+    grid.appendChild(mk("label", { "class": "vr-check" }, [foot, "Show footer on printed pages"]));
+    var gold = mk("button", { type: "button", "class": "vr-ghost", "data-brand-action": "gold", text: "Gold Standard" });
+    gold.addEventListener("click", function () { set("accent", undefined); });
+    panel.appendChild(mk("div", { "class": "vr-brand-actions" }, [gold]));
+    panel.appendChild(mk("p", { "class": "vr-note", text: "Saved on this device and shared by the maintenance log, the updates page and this calculator." }));
+    panels.push(panel);
+  }
+  function sync() {
+    var b = get();
+    panels.forEach(function (p) {
+      var c = p.querySelector('[data-brand="accent"]'); if (c) c.value = b.accent;
+      var f = p.querySelector('[data-brand="showFooter"]'); if (f) f.checked = b.showFooter;
+      TEXT_FIELDS.forEach(function (t) {
+        var inp = p.querySelector('[data-brand="' + t[0] + '"]');
+        if (inp && b[t[0]] !== undefined && document.activeElement !== inp && inp.value !== b[t[0]]) inp.value = b[t[0]];
+      });
+      var pv = p.querySelector("[data-brand-logo-preview]");
+      if (pv) { pv.innerHTML = ""; if (b.logo) { var im = new Image(); im.alt = "Uploaded logo"; im.src = b.logo; pv.appendChild(im); } }
+      var rmb = p.querySelector('[data-brand-action="remove-logo"]'); if (rmb) rmb.hidden = !b.logo;
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var name = typeof BRAND_NAME !== "undefined" ? BRAND_NAME : "Vessel R.E.";
+    document.body.appendChild(mk("div", { "class": "vr-print-footer", "aria-hidden": "true", text: "Record maintained via " + name }));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-brand-panel]"), build);
+    sync();
+    if (typeof window.vesselBrandRender === "function") window.vesselBrandRender(get());
+  });
+})();
+</script>
 </head>
 <body>
 
@@ -234,24 +469,15 @@
   <h2>Net Comparison Inputs: Up to Three Updates</h2>
   <p class="hint">Compare selling As-Is with each update done alone and with all updates together. Fill in Update 1; Updates 2 and 3 are optional. Sale prices take an optional low and high; one number means low = high. Dollar fields accept 585000, $585,000 or blank (blank = $0). Enter moves to the next field. This panel does not print.</p>
 
-  <fieldset>
-    <legend>Agent</legend>
-    <div class="grid">
-      <label>Agent name <input id="agentName" autocomplete="name"></label>
-      <label>Phone <input id="agentPhone" autocomplete="tel"></label>
-      <label>Email <input id="agentEmail" autocomplete="email"></label>
-      <label class="span2">Brokerage <input id="agentBrokerage" autocomplete="organization"></label>
-      <label>Prepared <input id="prepared"></label>
+  <details class="vr-brand" data-brand-panel>
+    <summary>Branding (your name, logo and color)</summary>
+    <div class="vr-brand-grid">
+      <label>Agent name <input id="agentName" type="text" data-brand="name" maxlength="120" autocomplete="name"></label>
+      <label>Phone <input id="agentPhone" type="tel" data-brand="phone" maxlength="20" autocomplete="tel"></label>
+      <label>Email <input id="agentEmail" type="email" data-brand="email" maxlength="120" autocomplete="email"></label>
+      <label>Brokerage <input id="agentBrokerage" type="text" data-brand="brokerage" maxlength="120" autocomplete="organization"></label>
     </div>
-    <div class="logo-row">
-      <div class="toolbar">
-        <button type="button" id="btnLogo">Upload your brokerage logo</button>
-        <button type="button" id="btnLogoRemove" hidden>Remove logo</button>
-      </div>
-      <p class="hint" id="logoStatus">PNG or JPG. Your name, brokerage, phone, email and logo are saved in this browser only.</p>
-      <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden>
-    </div>
-  </fieldset>
+  </details>
 
   <fieldset>
     <legend>Property, As-Is sale and costs</legend>
@@ -261,6 +487,7 @@
       <label>As-Is expected sale price <input id="asIsPrice" inputmode="decimal" data-money></label>
       <label>As-Is extra months on market <input id="asIsMonths" inputmode="decimal"></label>
       <label>Monthly holding cost <input id="monthly" inputmode="decimal" data-money></label>
+      <label>Prepared <input id="prepared"></label>
     </div>
     <p class="warn" id="holdNote" hidden></p>
   </fieldset>
@@ -274,6 +501,7 @@
         <select id="u1Basis">
           <option>Actual Contractor Quote</option>
           <option selected>Agent Market Ballpark</option>
+          <option>Seller Estimate</option>
         </select>
       </label>
       <label>Months to complete <input id="u1Months" inputmode="decimal"></label>
@@ -292,6 +520,7 @@
         <select id="u2Basis">
           <option>Actual Contractor Quote</option>
           <option selected>Agent Market Ballpark</option>
+          <option>Seller Estimate</option>
         </select>
       </label>
       <label>Months to complete <input id="u2Months" inputmode="decimal"></label>
@@ -310,6 +539,7 @@
         <select id="u3Basis">
           <option>Actual Contractor Quote</option>
           <option selected>Agent Market Ballpark</option>
+          <option>Seller Estimate</option>
         </select>
       </label>
       <label>Months to complete <input id="u3Months" inputmode="decimal"></label>
@@ -324,9 +554,10 @@
     <div class="grid grid4">
       <label>Sale price, all updates: low <input id="allLo" inputmode="decimal" data-money></label>
       <label>High (optional) <input id="allHi" inputmode="decimal" data-money></label>
-      <div class="span2">
+      <label>Months to complete all <input id="allMonths" inputmode="decimal"></label>
+      <div>
         <p class="derived-line">Total renovation cost: <b id="totalCostView">$0</b></p>
-        <p class="derived-line">Months to complete (sum): <b id="totalMonthsView">0</b></p>
+        <p class="derived-line">Leave months blank to add them up (<b id="totalMonthsView">0</b>). Enter fewer if the work overlaps.</p>
       </div>
     </div>
   </fieldset>
@@ -370,7 +601,8 @@
     <p id="outComp2"><span class="lbl">Ref. comp:</span> <span></span></p>
   </div>
 
-  <table class="cmp" id="cmp"></table>
+  <p class="swipe-hint screen-only" id="swipeHint">Swipe the table sideways to see every option.</p>
+  <div class="cmp-wrap" id="cmpWrap" tabindex="0" role="region" aria-label="Comparison table"><table class="cmp" id="cmp"></table></div>
 
   <div class="results">
     <div id="outBreakevens"></div>
@@ -386,7 +618,8 @@
   <div class="footer">
     <p>Estimates for seller planning only. Not an appraisal, not a guaranteed net sheet. Based on figures entered by the listing agent.</p>
     <p class="note">Completed updates can be added to the Property Updates &amp; Improvements Summary.</p>
-    <p class="build-stamp" style="font-size:10px;color:#555;margin:4px 0 0">Build <span id="buildStamp"></span></p>
+    <p class="brand-footer">Prepared with Vessel R.E. Not affiliated with any brokerage. Brokerage names and logos belong to their owners.</p>
+    <p class="build-stamp screen-only">Build <span id="buildStamp"></span></p>
   </div>
 </div>
 
@@ -395,7 +628,9 @@
   "use strict";
 
   // BUILD 2026-12-28: three-update calculator added to clean repo; BUILD stamp only, no logic change.
-  var BUILD = "2026-12-28 · roi-multi (clean repo)";
+  // BUILD 2026-12-28b: gold theme, shared branding, phone layout, phone format, address tidy, print fit from phones,
+  // Seller Estimate cost basis, editable months for all updates. Formulas unchanged.
+  var BUILD = "2026-12-28b \u00b7 calculator";
 
   function $(id) { return document.getElementById(id); }
   function clean(s) { return (s == null ? "" : String(s)).trim(); }
@@ -406,74 +641,77 @@
     return e;
   }
 
-  /* ---------- Agent profile + logo (saved in this browser only) ---------- */
-  var PROFILE_KEY = "vesselRoi.agentProfile";
-  var PROFILE_FIELDS = ["agentName", "agentBrokerage", "agentPhone", "agentEmail"];
-  var profileLogo = "";                          // data:image/png|jpeg URI or ""
-  function loadProfile() {
-    var p = {};
-    try { p = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}") || {}; } catch (e) { p = {}; }
-    PROFILE_FIELDS.forEach(function (id) { if (typeof p[id] === "string") $(id).value = p[id]; });
-    profileLogo = /^data:image\/(png|jpeg);base64,/.test(p.logo || "") ? p.logo : "";
+  /* ---------- Branding: shared with the other Vessel pages (localStorage "vessel-brand") ---------- */
+  // Details saved by the earlier version of this page are copied over once, without replacing anything newer.
+  (function () {
+    try {
+      var old = JSON.parse(localStorage.getItem("vesselRoi.agentProfile") || "null");
+      if (!old) return;
+      var b = JSON.parse(localStorage.getItem("vessel-brand") || "{}") || {};
+      [["name", "agentName"], ["brokerage", "agentBrokerage"], ["phone", "agentPhone"], ["email", "agentEmail"], ["logo", "logo"]].forEach(function (f) {
+        if (!b[f[0]] && typeof old[f[1]] === "string" && old[f[1]]) b[f[0]] = old[f[1]];
+      });
+      localStorage.setItem("vessel-brand", JSON.stringify(b));
+      localStorage.removeItem("vesselRoi.agentProfile");
+    } catch (e) { /* storage unavailable */ }
+  })();
+  // Phone shown as (224)-555-0100, same as the updates page
+  function formatPhone(v) {
+    var d = String(v || "").replace(/\D/g, "").slice(0, 10);
+    if (!d) return "";
+    if (d.length <= 3) return "(" + d;
+    if (d.length <= 6) return "(" + d.slice(0, 3) + ")-" + d.slice(3);
+    return "(" + d.slice(0, 3) + ")-" + d.slice(3, 6) + "-" + d.slice(6);
   }
-  function saveProfile() {
-    var p = { logo: profileLogo };
-    PROFILE_FIELDS.forEach(function (id) { p[id] = $(id).value; });
-    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); return true; }
-    catch (e) { return false; }
+  // Address: capital letters and the usual commas, applied when the box is left. Mixed-case words are kept as typed.
+  var STATES = " AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY ";
+  function tidyAddress(text) {
+    var s = clean(text).replace(/\s+/g, " ").replace(/\s+,/g, ",");
+    if (!/^\d/.test(s) && !/,/.test(s)) return s;
+    var allCaps = s === s.toUpperCase();
+    var SUFFIX = /^(street|st|avenue|ave|lane|ln|road|rd|drive|dr|court|ct|circle|cir|boulevard|blvd|way|place|pl|terrace|ter|trail|trl|parkway|pkwy|highway|hwy)\.?$/i;
+    var w = s.split(" "), zip = /^\d{5}(-\d{4})?$/.test(w[w.length - 1]) ? w.length - 1 : w.length, st = zip - 1;
+    var code = (w[st] || "").replace(/,$/, ""), hasState = st > 1 && STATES.indexOf(" " + code.toUpperCase() + " ") !== -1 &&
+      (!SUFFIX.test(code) || zip < w.length && w.slice(1, st).some(function (x) { return SUFFIX.test(x.replace(/,$/, "")); }));
+    w = w.map(function (x, i) {
+      if (hasState && i === st) return x.toUpperCase();
+      if (/^(n|s|e|w|ne|nw|se|sw)[.,]*$/i.test(x)) return x.toUpperCase();
+      if (/^#?\d+(st|nd|rd|th),?$/i.test(x)) return x.toLowerCase();
+      if (/^#?\d+[a-z],?$/i.test(x)) return x.toUpperCase();
+      if (x !== x.toLowerCase() && !(allCaps && /[A-Z]{2}/.test(x))) return x;
+      return x.toLowerCase().replace(/(^|[-(])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    });
+    if (hasState && !/,$/.test(w[st - 1]) && !SUFFIX.test(w[st - 1])) {
+      w[st - 1] += ",";
+      if (s.indexOf(",") === -1) {                       // one clear street ending: add the comma after it
+        var ends = [];
+        w.forEach(function (x, i) { if (i > 1 && i < st - 1 && SUFFIX.test(x)) ends.push(i); });
+        if (ends.length === 1 && !/^(n|s|e|w|ne|nw|se|sw|apt|unit|suite|ste|#.*)\.?$/i.test(w[ends[0] + 1])) w[ends[0]] += ",";
+      }
+    }
+    return w.join(" ");
   }
-  // Header: uploaded logo if any; otherwise the brokerage name as plain text.
+  // Header: uploaded logo if any; otherwise the brokerage name as plain text (never an empty box).
   var shownLogo = null;
   function renderLogo() {
-    var slot = $("logo"), brokerage = clean($("agentBrokerage").value);
-    $("btnLogoRemove").hidden = !profileLogo;
-    if (profileLogo) {
+    var slot = $("logo"), brokerage = clean($("agentBrokerage").value), logo = window.VesselBrand.get().logo;
+    if (logo) {
       $("outBrokerage").style.display = brokerage ? "" : "none";
-      if (shownLogo === profileLogo) return;
+      if (shownLogo === logo) return;
       var img = new Image();
       img.alt = brokerage || "Brokerage logo";
       img.onerror = function () { slot.innerHTML = ""; };
-      img.src = profileLogo;
+      img.onload = fit;
+      img.src = logo;
       slot.innerHTML = "";
       slot.appendChild(img);
-      shownLogo = profileLogo;
+      shownLogo = logo;
     } else {
       shownLogo = null;
       slot.innerHTML = "";
-      if (brokerage) slot.appendChild(Object.assign(document.createElement("div"), { className: "logo-text", textContent: brokerage }));
+      if (brokerage) slot.appendChild(el("div", "logo-text", brokerage));
       $("outBrokerage").style.display = "none";  // shown once, in the logo slot
     }
-  }
-  function logoMsg(text, isError) {
-    var e = $("logoStatus");
-    e.textContent = text;
-    e.style.color = isError ? "#b00020" : "";
-  }
-  function useLogoFile(file) {
-    if (!file) return;
-    if (!/^image\/(png|jpeg)$/i.test(file.type)) { logoMsg("Logo must be a PNG or JPG file.", true); return; }
-    var reader = new FileReader();
-    reader.onload = function () {
-      var img = new Image();
-      img.onload = function () {
-        // Shrink to 300px tall max so it fits in browser storage
-        var src = reader.result, maxH = 300;
-        if (img.naturalHeight > maxH) {
-          var c = document.createElement("canvas"), k = maxH / img.naturalHeight;
-          c.width = Math.round(img.naturalWidth * k); c.height = maxH;
-          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-          src = file.type === "image/png" ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.9);
-        }
-        var prev = profileLogo;
-        profileLogo = src;
-        if (!saveProfile()) { profileLogo = prev; logoMsg("Could not save the logo in this browser (storage full or blocked).", true); return; }
-        logoMsg("Logo saved in this browser.");
-        render();
-      };
-      img.onerror = function () { logoMsg("Could not read that image file.", true); };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
   }
   /* ---------- Number parsing (guards blank / non-numeric) ---------- */
   // Returns { ok, value, blank }. Accepts "585000", "$585,000", " 6 % ". Blank -> 0 (ok).
@@ -489,19 +727,20 @@
   // Net = (Price - Credit) x (1 - s) - UpgradeCost - Holding, evaluated at the low and high price.
   // Credit in a scenario = sum of credits for the updates NOT done in it.
   // Holding = monthly holding cost x months (As-Is: extra months on market; each update: its
-  // months to complete; All: the sum of months).
+  // months to complete; All: the sum of months, or the agent's own figure when entered).
   // Break-even = (NetA + Cost + Holding) / (1 - s) + credit still given in that scenario.
   function computeMulti(i) {
     var s = i.sellPct / 100;
     var totalCredit = 0, totalCost = 0, totalMonths = 0;
     i.updates.forEach(function (u) { totalCredit += u.credit; totalCost += u.cost; totalMonths += u.months; });
 
+    var allMonths = i.allMonths == null ? totalMonths : i.allMonths;
     var scen = [{ key: "asis", price: { lo: i.asIsPrice, hi: i.asIsPrice }, credit: totalCredit, cost: 0, months: i.asIsMonths }];
     i.updates.forEach(function (u, k) {
       scen.push({ key: "u" + k, update: u, price: { lo: u.lo, hi: u.hi }, credit: totalCredit - u.credit, cost: u.cost, months: u.months });
     });
     if (i.updates.length > 1) {
-      scen.push({ key: "all", price: { lo: i.allLo, hi: i.allHi }, credit: 0, cost: totalCost, months: totalMonths });
+      scen.push({ key: "all", price: { lo: i.allLo, hi: i.allHi }, credit: 0, cost: totalCost, months: allMonths });
     }
 
     scen.forEach(function (c) {
@@ -626,6 +865,8 @@
     var am = readNum("asIsMonths", "As-Is extra months", errors);
     var mo = readNum("monthly", "Monthly holding cost", errors);
     var all = updates.length > 1 ? readRange("allLo", "allHi", "all-updates sale price", errors) : null;
+    var allMo = updates.length > 1 ? readNum("allMonths", "Months to complete all", errors) : null;
+    if (updates.length <= 1) $("allMonths").classList.remove("invalid");
     if (updates.length <= 1) { $("allLo").classList.remove("invalid"); $("allHi").classList.remove("invalid"); }
 
     if (!ap.ok || ap.value <= 0) errors.push("Enter the As-Is expected sale price");
@@ -643,7 +884,8 @@
 
     var inp = {
       sellPct: sp.value, monthly: mo.value, asIsPrice: ap.value, asIsMonths: am.value,
-      updates: updates, allLo: all ? all.lo : 0, allHi: all ? all.hi : 0
+      updates: updates, allLo: all ? all.lo : 0, allHi: all ? all.hi : 0,
+      allMonths: allMo && !allMo.blank ? allMo.value : null
     };
     var ok = !errors.length, r = null;
     if (ok) {
@@ -664,6 +906,8 @@
     var t = $("cmp");
     t.innerHTML = "";
     t.classList.toggle("cols5", cols.length >= 5);
+    t.classList.toggle("wide", cols.length >= 4);
+    $("swipeHint").classList.toggle("on", cols.length >= 4);
     var cg = el("colgroup"), labelW = cols.length >= 5 ? 20 : cols.length === 4 ? 25 : cols.length === 3 ? 31 : 40;
     var c0 = el("col"); c0.style.width = labelW + "%"; cg.appendChild(c0);
     cols.forEach(function () { var c = el("col"); c.style.width = ((100 - labelW) / cols.length) + "%"; cg.appendChild(c); });
@@ -778,9 +1022,13 @@
   /* ---------- One-page print fit (10in printable = 960px) ---------- */
   function fit() {
     var page = document.querySelector(".page");
+    document.body.classList.add("print-mode");           // measure at print width, without the phone layout
+    var prev = page.style.minHeight; page.style.minHeight = "0";
     var cs = getComputedStyle(page);
     var h = page.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    var z = h > 960 ? Math.max(0.6, 952 / h) : 1;
+    page.style.minHeight = prev;
+    document.body.classList.remove("print-mode");
+    var z = h > 950 ? Math.max(0.6, 940 / h) : 1;
     document.documentElement.style.setProperty("--fit", z);
   }
   window.addEventListener("beforeprint", fit);
@@ -826,7 +1074,7 @@
     sellPct: "6", asIsPrice: "585,000", asIsMonths: "1", monthly: "3,000",
     u1Name: "Roof replacement", u1Cost: "16,500", u1Basis: "Actual Contractor Quote", u1Months: "0.4",  u1Credit: "10,000", u1Lo: "600,000", u1Hi: "",
     u2Name: "HVAC replacement", u2Cost: "11,800", u2Basis: "Agent Market Ballpark",   u2Months: "0.25", u2Credit: "6,000",  u2Lo: "592,000", u2Hi: "",
-    u3Name: "", u3Cost: "", u3Basis: "Agent Market Ballpark", u3Months: "", u3Credit: "", u3Lo: "", u3Hi: "",
+    u3Name: "", u3Cost: "", u3Basis: "Agent Market Ballpark", u3Months: "", u3Credit: "", u3Lo: "", u3Hi: "", allMonths: "",
     allLo: "609,000", allHi: "",
     compNote: "4BR/2.5BA two-story, 2,600-2,900 sq ft, built 1990s, closed within 6 months, within 1 mile",
     comp1: "SAMPLE: Comp 1, roof replaced 2023, furnace and AC replaced 2022, closed $609,500 (10/2026)",
@@ -848,20 +1096,17 @@
     e.addEventListener("change", render);
   });
 
-  // Agent profile: save as typed; logo upload/remove (same browser storage as vessel-roi-2.html)
-  PROFILE_FIELDS.forEach(function (id) { $(id).addEventListener("input", saveProfile); });
-  $("btnLogo").addEventListener("click", function () { $("logoFile").click(); });
-  $("logoFile").addEventListener("change", function () {
-    var f = this.files && this.files[0]; this.value = ""; useLogoFile(f);
-  });
-  $("btnLogoRemove").addEventListener("click", function () {
-    profileLogo = ""; saveProfile(); logoMsg("Logo removed."); render();
-  });
+  // Branding fields save themselves (shared block); this formats the phone first and redraws the sheet
+  $("agentPhone").addEventListener("input", function () { $("agentPhone").value = formatPhone($("agentPhone").value); });
+  window.vesselBrandRender = function () {
+    if (document.activeElement !== $("agentPhone")) $("agentPhone").value = formatPhone($("agentPhone").value);
+    render();
+  };
+  $("address").addEventListener("change", function () { $("address").value = tidyAddress($("address").value); render(); });
 
   // Init
   $("buildStamp").textContent = BUILD;
   $("prepared").value = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  loadProfile();
   MONEY_FIELDS.forEach(function (e) { formatMoneyField(e); });
   render();
   setStatus("");

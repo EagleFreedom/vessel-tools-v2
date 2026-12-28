@@ -631,7 +631,8 @@
   // empty logo box no longer prints; old kitchen/bath items sorted by their text.
   // BUILD 2026-12-28c: paste reads vaguer wording, splits lines with several updates, flags maintenance, and asks before adding yellow rows.
   // BUILD 2026-12-28d: fixes known misspellings and capitalizes entries; the change is shown before adding.
-  var BUILD = "2026-12-28d \u00b7 spelling";
+  // BUILD 2026-12-28e: near-miss spelling, address capitals and commas, other pages' branding settings kept.
+  var BUILD = "2026-12-28e \u00b7 spelling, address";
   document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
 
   /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
@@ -754,6 +755,7 @@
     var b = {};
     try { b = JSON.parse(localStorage.getItem(BRAND_KEY) || "{}") || {}; } catch (e) { b = {}; }
     brand = {};
+    Object.keys(b).forEach(function (k) { brand[k] = b[k]; });   // keep settings other pages saved (such as the agent photo)
     Object.keys(BRAND_DEFAULTS).forEach(function (k) { brand[k] = (k in b) ? b[k] : BRAND_DEFAULTS[k]; });
     Object.keys(AG_FIELDS).forEach(function (k) { $(AG_FIELDS[k]).value = brand[k] || ""; });
     $("agPhone").value = formatPhone($("agPhone").value);
@@ -1141,10 +1143,89 @@
     "countertopps": "countertops",
     "countertps": "countertops"
   };
+  // Address: capital letters and the usual commas, applied when the box is left. Mixed-case words are kept as typed.
+  var STATES = " AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY ";
+  function tidyAddress(text) {
+    var s = clean(text).replace(/\s+/g, " ").replace(/\s+,/g, ",");
+    if (!/^\d/.test(s) && !/,/.test(s)) return s;
+    var allCaps = s === s.toUpperCase();
+    var SUFFIX = /^(street|st|avenue|ave|lane|ln|road|rd|drive|dr|court|ct|circle|cir|boulevard|blvd|way|place|pl|terrace|ter|trail|trl|parkway|pkwy|highway|hwy)\.?$/i;
+    var w = s.split(" "), zip = /^\d{5}(-\d{4})?$/.test(w[w.length - 1]) ? w.length - 1 : w.length, st = zip - 1;
+    var code = (w[st] || "").replace(/,$/, ""), hasState = st > 1 && STATES.indexOf(" " + code.toUpperCase() + " ") !== -1 &&
+      (!SUFFIX.test(code) || zip < w.length && w.slice(1, st).some(function (x) { return SUFFIX.test(x.replace(/,$/, "")); }));
+    w = w.map(function (x, i) {
+      if (hasState && i === st) return x.toUpperCase();
+      if (/^(n|s|e|w|ne|nw|se|sw)[.,]*$/i.test(x)) return x.toUpperCase();
+      if (/^#?\d+(st|nd|rd|th),?$/i.test(x)) return x.toLowerCase();
+      if (/^#?\d+[a-z],?$/i.test(x)) return x.toUpperCase();
+      if (x !== x.toLowerCase() && !(allCaps && /[A-Z]{2}/.test(x))) return x;
+      return x.toLowerCase().replace(/(^|[-(])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    });
+    if (hasState && !/,$/.test(w[st - 1]) && !SUFFIX.test(w[st - 1])) {
+      w[st - 1] += ",";
+      if (s.indexOf(",") === -1) {                       // one clear street ending: add the comma after it
+        var ends = [];
+        w.forEach(function (x, i) { if (i > 1 && i < st - 1 && SUFFIX.test(x)) ends.push(i); });
+        if (ends.length === 1 && !/^(n|s|e|w|ne|nw|se|sw|apt|unit|suite|ste|#.*)\.?$/i.test(w[ends[0] + 1])) w[ends[0]] += ",";
+      }
+    }
+    return w.join(" ");
+  }
   var ACRONYM = { "ac": "AC", "a/c": "A/C", "hvac": "HVAC", "lvp": "LVP", "lvt": "LVT", "led": "LED", "ev": "EV", "w/d": "W/D" };
+  // Near-misses: one letter wrong, missing, extra or swapped in a word this page knows ("kitcehen").
+  // Real words that are one letter away ("casement", "single") are never touched, nor are names inside an entry.
+  var KNOWN_WORDS = (" " +
+    "kitchen kitchens bathroom bathrooms bedroom bedrooms basement cabinet cabinets counter counters countertop countertops backsplash granite " +
+    "quartz island appliance appliances refrigerator dishwasher microwave cooktop disposal washer dryers laundry furnace furnaces boiler " +
+    "thermostat thermostats radiator radiators cooling heating heater heaters conditioner conditioning condenser tankless insulation insulated " +
+    "ventilation electrical electric wiring outlets lighting generator charger chandelier shingle shingles gutter gutters downspout downspouts " +
+    "skylight skylights window windows sliding exterior interior siding stucco chimney soffit fascia decking patios porches toilet toilets shower " +
+    "showers bathtub vanity vanities faucet faucets plumbing softener drainage ejector foundation structural waterproofed waterproofing " +
+    "crawlspace flooring floors hardwood laminate carpet carpets carpeting painted painting drywall baseboard baseboards molding driveway " +
+    "landscaping sunroom addition garage fencing doorbell sprinkler sprinklers irrigation detector detectors security replaced installed upgraded " +
+    "updated remodeled refinished repaired renovated rebuilt ");
+  var REAL_WORDS = (" " +
+    "addiction additions audition backslash bailer bakeboard bakeboards basemen basements bashment batement bathtubs boiled boilers boilery " +
+    "bowler broiler cabined caret carets carnet carnets carped carpel carpels carper carpers carpetings chandeliers changer charge charged " +
+    "chargers charges charier charmer charter charver chimley chimneys chounter chounters chunter chunters coaling codling coiling cointer " +
+    "cointers colling condense condensed condensers condensery condenses conditioned conditioners conditionings cooing cooking cooktops coolings " +
+    "cooming cooping coulter coulters counted countess courter courters couter couters cowling crawlspaces crooling dacking deckings deckoing " +
+    "decoking defector defectors deking desking detecter detecters dishwashers disposals docking doorbells drainages driers driveways dryer " +
+    "drywalls drywell ducking dyers ejectors elector electricals electrics erector exteriors facet facets facia fasci fasciae fascial fascias " +
+    "fascio fascis fauces fencings fending flooding floods floor floorings flors flouring flours fluors foundations furnaced galage garaged " +
+    "garages garagey garbage gavage generators getter getters granita granites gunter gunters gutser gutsers gutted guttery guttier guttler " +
+    "guttlers gutzer gutzers hardwoods harewood harwood hater haters hating header headers heading healer healers healing heaper heapers heaping " +
+    "hearer hearers hearing hearting heated heather heathers heatings heaver heavers heaving hefter hefters hefting henting heting inferior " +
+    "inland insolated insolation installer instilled insulate insulates insulations insulted interiors irrigations irritation islands laminae " +
+    "laminated laminates landscapings lichting ligating lightings lightning melding microwaved microwaves milding modding moldings molting " +
+    "moulding outjets outlers outlet outsets pained paining painter paintings panted panting parches pathos patins patio patois perches plumbings " +
+    "pluming plumping poaches pointed pointing pooches potches pouches printed printing quart quarte quarto quarts quartzy radiatory rebuild " +
+    "refinisher refinishes refrigerators refrigeratory relaced remodeler remodelled renovate renovates repairer replace replacer replaces " +
+    "replated replayed shewer shewers shingled shingler shinglers shingly shoder shoders shoer shoers shorer shorers shover shovers showed " +
+    "showery showier sidings sidling siling sinding single singles sining siping siring siting sizing slicing slidings sliming sliping sliving " +
+    "slower sniding soffits softened softeners sower sowers sprinkle sprinkled sprinkles stower stowers stuccos sunroof sunrooms swingle swingles " +
+    "tackless taskless thankless toile toiled toiler toilers toiles tonlet tonlets undated ungraded updarted update updater updates upgrade " +
+    "upgrader upgrades uprated vanitied ventilations wairing waring washed washen washers washery washes washier waster waterproofer " +
+    "waterproofings weiring widow widows wifing wiling windowy windrow windrows wining winnow winnows wiping wirings wisher wising witing wiving " +
+    "wring ");
+  var KNOWN_LIST = KNOWN_WORDS.trim().split(" ");
+  function oneOff(a, b) {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    var x = a.slice(i, a.length - j), y = b.slice(i, b.length - j);
+    return x.length <= 1 && y.length <= 1 || x.length === 2 && y === x[1] + x[0];
+  }
+  function nearMiss(k) {
+    if (k.length < 5 || KNOWN_WORDS.indexOf(" " + k + " ") !== -1 || REAL_WORDS.indexOf(" " + k + " ") !== -1) return "";
+    var hits = KNOWN_LIST.filter(function (w) { return w[0] === k[0] && oneOff(k, w); });
+    return hits.length === 1 ? hits[0] : "";
+  }
   function fixSpelling(text) {
-    return clean(text).replace(/\bdish washer/gi, "dishwasher").replace(/[A-Za-z]+/g, function (w) {
+    return clean(text).replace(/\bdish washer/gi, "dishwasher").replace(/[A-Za-z]+/g, function (w, at) {
       var k = w.toLowerCase(), good = Object.prototype.hasOwnProperty.call(SPELLING, k) ? SPELLING[k] : "";
+      if (!good && (at === 0 || w === k || w === w.toUpperCase())) good = nearMiss(k);
       if (!good) return w;
       return w.length > 1 && w === w.toUpperCase() ? good.toUpperCase() : /^[A-Z]/.test(w) ? good.charAt(0).toUpperCase() + good.slice(1) : good;
     });
@@ -1694,6 +1775,11 @@
     state.property.address = $("propAddress").value;
     $("propAddress").classList.toggle("bad", !clean($("propAddress").value));
     changed(false);
+  });
+  $("propAddress").addEventListener("change", function () {
+    var v = tidyAddress($("propAddress").value);
+    if (v === $("propAddress").value) return;
+    $("propAddress").value = v; state.property.address = v; changed(false);
   });
   $("propType").addEventListener("change", function () { state.property.type = $("propType").value; changed(false); });
   $("propYearBuilt").addEventListener("input", function () {

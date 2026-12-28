@@ -6,9 +6,8 @@ Static single-file pages. All data stays in the visitor's browser.
 |---|---|
 | index.html | Links to the tools |
 | updates.html | Property Updates & Improvements Summary |
-| roi.html | As-Is vs. pre-listing net comparison, one update |
-| roi-2.html | As-Is vs. pre-listing net comparison, two updates |
-| roi-multi.html | As-Is vs. pre-listing net comparison, up to three updates |
+| roi-multi.html | As-Is vs. pre-listing net comparison, one to three updates |
+| roi.html, roi-2.html | Retired one- and two-update versions, kept for reference, not linked |
 | maintenance.html | Home maintenance log (schema_version 3) |
 
 One live file per tool, edited in place. No versions in file names. Rules are in CLAUDE.md.
