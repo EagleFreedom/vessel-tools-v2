@@ -493,6 +493,15 @@
   .sug-why { font-size: 12.5px; margin-top: 3px; }
   .sug-why a { color: var(--brand-text); display: inline-block; }
   .sug-why .tag { margin-left: 0; margin-right: 6px; }
+  .row[data-task] { position: relative; }
+  button.tag-btn { position: relative; padding: 0 6px; font: bold 11px/1.35 Arial, sans-serif; cursor: pointer; }
+  button.tag-btn::after { content: ""; position: absolute; top: -15px; right: -8px; bottom: -15px; left: -8px; }   /* 44px tap area */
+  button.tag-btn:hover, button.tag-btn[aria-expanded="true"] { filter: none; box-shadow: 0 0 0 2px var(--brand); }
+  .tag-bubble { position: absolute; z-index: 20; width: 280px; max-width: 100%; background: #fff; color: var(--text); border: 1px solid var(--brand);
+    border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.18); padding: 10px 12px; font-size: 13px; font-weight: normal; line-height: 1.4; }
+  .tag-bubble::before { content: ""; position: absolute; top: -7px; left: var(--tip, 14px); width: 12px; height: 12px; background: #fff;
+    border-left: 1px solid var(--brand); border-top: 1px solid var(--brand); transform: rotate(45deg); }
+  .tag-bubble a { display: block; margin-top: 4px; color: var(--brand-text); }
   .replace-form { border: 1px dashed var(--brand); background: var(--brand-tint); padding: 10px; margin: 8px 0; }
   .replace-form h3 { margin-top: 0; }
   .card-actions { margin: 0 0 6px; }
@@ -500,6 +509,8 @@
     .add-here, .suggestion button, .snoozed button, .replace-form button, .card-actions button { min-height: 44px; }
     .replace-form input, .suggestion input { min-height: 44px; }
     .sug-why a { padding: 13px 0; }
+    button.tap-link { min-height: 44px; min-width: 44px; }
+    .tag-bubble a { padding: 13px 0; margin-top: 0; }
   }
 
   /* ===== Log maintenance window, task form, reminders, toast ===== */
@@ -1119,7 +1130,11 @@ const SYSTEM_MAP = [
   // BUILD 2026-12-28c: typed tasks are never findings; Add item on groups and empty cards; sourced reasons and Snooze on suggested
   // tasks; "Budget for replacement" ideas removed; "I replaced this"; key systems count; copy sends completed updates as rows.
   // BUILD 2026-12-28d: "Add item" buttons now say "Add component".
-  var BUILD = "2026-12-28d · v7 (replace, key systems, reasons, snooze)";
+  // BUILD 2026-12-28e: adding a component goes to "Your tasks" and opens its card; a group opened from the menu shows its items;
+  // Done asks whether the unit was replaced and updates the component; task rows show their schedule as text, changed with Edit.
+  // BUILD 2026-12-28f: "Why?" on accepted tasks shows the reason and source; tag list is Safety, Money, Resale, suggested from the task.
+  // BUILD 2026-12-28g: the "Why?" link is gone; tapping a task's tag opens its reason and source in a small bubble.
+  var BUILD = "2026-12-28g · v7 (tap a tag for the reason)";
   if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
@@ -1212,8 +1227,11 @@ const SYSTEM_MAP = [
   var TASK_TAGS = [
     { id: "safety", label: "Safety" }, { id: "defect", label: "Defect" }, { id: "repair", label: "Repair" },
     { id: "deferred-maintenance", label: "Deferred maintenance" }, { id: "evaluate", label: "Evaluate" },
-    { id: "upgrade", label: "Upgrade" }, { id: "plan-ahead", label: "Plan ahead" }
+    { id: "upgrade", label: "Upgrade" }, { id: "plan-ahead", label: "Plan ahead" },
+    { id: "money", label: "Money" }, { id: "resale", label: "Resale" }
   ];
+  // 2026-12-28f: the only tags offered in the dropdowns. The others still come from inspection reports and My plan and are kept.
+  var PICK_TAGS = ["safety", "money", "resale"];
   var ROLES = ["Owner", "Contractor", "Agent", "Inspector", "Other"];   // logged by / verified by
   var PAPER_NOTE = "Paper record on hand (not uploaded)";
   var DISCLAIMER = "Prepared with Vessel R.E. Not affiliated with any brokerage. Brokerage names and logos belong to their owners.";
@@ -2871,7 +2889,21 @@ const SYSTEM_MAP = [
     window.scrollTo(0, Math.max(0, window.scrollY + node.getBoundingClientRect().top - topInset() - 8));
   }
   // Home layer (and optionally one system group): open it and scroll to it.
+  // 2026-12-28e: opens a system's card and group and clears filters that could hide it
+  function showItemsIn(sid) {
+    var g = groupOf(sid);
+    ui.filter = "all";
+    ui.status = null;
+    ui.layers.systems = true;
+    if (g) ui.groupOpen[g.id] = true;
+    ui.sysOpen[sid] = true;
+  }
   function goSection(sec, gid) {
+    if (gid) {
+      ui.filter = "all";
+      ui.status = null;
+      groupById(gid).systems.forEach(function (sid) { if (compsInSystem(sid).length) showItemsIn(sid); });
+    }
     ui.section = gid ? sec + ":" + gid : sec;
     ui.layers[sec] = true;
     if (gid) ui.groupOpen[gid] = true;
@@ -3056,7 +3088,7 @@ const SYSTEM_MAP = [
   function dueRow(x) {
     var info = TASK_STATUS[x.st];
     return withDone(el("div", { class: "row due-row", "data-task": x.t.id }, [
-      el("div", { class: "grow" }, [el("b", { text: x.t.name }), x.t.tag ? tagEl(x.t.tag) : null,
+      el("div", { class: "grow" }, [el("b", { text: x.t.name }), taskTag(x.c, x.t),
         el("div", { class: "sub", text: taskOwnerLabel(x) + " \u00b7 due " + fmtMs(x.ms) })]),
       el("span", { class: "pill " + info.cls, text: info.label }),
       doneButton(x.t, x.st, "due")
@@ -3199,7 +3231,7 @@ const SYSTEM_MAP = [
       det.open = ui.groupOpen[g.id] !== false;
       det.addEventListener("toggle", function () { ui.groupOpen[g.id] = det.open; saveUi(); });
       var body = el("div", { class: "group-body" });
-      if (!shown.length) body.appendChild(el("p", { class: "empty", text: sids.length ? "No systems match these filters." : "All systems in this group are marked not applicable." }));
+      if (!shown.length) body.appendChild(el("p", { class: "empty", text: sids.length ? "No systems match these filters." + (nItems ? " " + plural(nItems, "item") + " hidden." : "") : "All systems in this group are marked not applicable." }));
       shown.forEach(function (sid) { body.appendChild(systemCard(sid, infos[sid])); });
       det.appendChild(body);
       box.appendChild(det);
@@ -3302,7 +3334,7 @@ const SYSTEM_MAP = [
     if (x.due && !x.t.one_time) sub.push("next " + fmtMs(x.due.ms));
     if (x.t.notes && !x.t.plan) sub.push(x.t.notes);
     return withDone(el("div", { class: "row", "data-task": x.t.id }, [
-      el("div", { class: "grow" }, [el("b", { text: x.t.name }), x.t.tag ? tagEl(x.t.tag) : null,
+      el("div", { class: "grow" }, [el("b", { text: x.t.name }), taskTag(x.c, x.t),
         x.t.plan ? el("span", { class: "tag", text: "My plan" }) : null,
         el("div", { class: "sub", text: sub.join(" \u00b7 ") })]),
       el("span", { class: "pill " + info.cls, text: info.label }),
@@ -3705,22 +3737,6 @@ const SYSTEM_MAP = [
       var d = taskDue(c, t), st = taskStatus(d), info = TASK_STATUS[st];
       if (count[st] != null) count[st]++;
       if (isTaskEditing(t, "card:" + c.id)) { rows.push(taskEditForm(c, t)); return; }
-      var errSpan = el("span", { class: "err" });
-      var editor = null;
-      if (!t.one_time) {
-        var yrs = t.interval_months % 12 === 0;
-        var num = el("input", { class: "months", type: "text", inputmode: "numeric", value: String(yrs ? t.interval_months / 12 : t.interval_months), "aria-label": "Repeat every, " + t.name });
-        var unit = unitSelect(yrs ? "years" : "months");
-        var apply = function () {
-          var m = toMonths(num.value, unit.value);
-          if (m == null) { errSpan.textContent = "Enter 1 month to 40 years."; num.classList.add("invalid"); return; }
-          if (t.interval_months !== m) { t.interval_months = m; markCustomized(t, t.name); }
-          touch(c); commit();
-        };
-        num.addEventListener("change", apply);
-        unit.addEventListener("change", apply);
-        editor = el("span", { class: "every" }, ["Every", num, unit]);
-      }
       var sub = [taskKindText(t)];
       if (!t.one_time) {
         sub.push("Last done: " + (d && d.last ? d.last.date : "not logged"));
@@ -3730,13 +3746,11 @@ const SYSTEM_MAP = [
       if (t.notes) sub.push(t.notes);
       rows.push(withDone(el("div", { class: "row", "data-task": t.id }, [
         el("div", { class: "grow" }, [
-          el("b", { text: t.name }), t.tag ? tagEl(t.tag) : null, t.plan ? el("span", { class: "tag", text: "My plan" }) : null,
-          el("div", { class: "sub", text: sub.join(" \u00b7 ") }),
-          errSpan
+          el("b", { text: t.name }), taskTag(c, t), t.plan ? el("span", { class: "tag", text: "My plan" }) : null,
+          el("div", { class: "sub", text: sub.join(" \u00b7 ") })
         ]),
         el("span", { class: "pill " + info.cls, "data-status": st, text: info.label }),
         doneButton(t, st, "card:" + c.id),
-        editor,
         taskEditButton(t, "card:" + c.id),
         confirmButton("Remove", function () { removeTask(c, t); })
       ]), { c: c, sid: compSys(c) }, t, "card:" + c.id));
@@ -3750,7 +3764,7 @@ const SYSTEM_MAP = [
       var sub = [taskKindText(t), "System task for " + sharedNames(t).join(", "), "Last done: " + (d && d.last ? d.last.date : "not logged")];
       if (d) sub.push("Next due: " + fmtMs(d.ms));
       rows.push(withDone(el("div", { class: "row", "data-task": t.id, "data-shared": "1" }, [
-        el("div", { class: "grow" }, [el("b", { text: t.name }), el("span", { class: "tag", text: sysLabel(t.systemId) + " system" }),
+        el("div", { class: "grow" }, [el("b", { text: t.name }), taskTag(c, t), el("span", { class: "tag", text: sysLabel(t.systemId) + " system" }),
           el("div", { class: "sub", text: sub.join(" \u00b7 ") })]),
         el("span", { class: "pill " + info.cls, "data-status": st, text: info.label }),
         doneButton(t, st, "card:" + c.id),
@@ -3822,23 +3836,24 @@ const SYSTEM_MAP = [
     return u ? "Old unit: " + [u.description, u.install_date ? "installed " + u.install_date : "install date unknown",
       typeof u.cost === "number" ? moneyInput(u.cost) : "", u.expected_life_years ? u.expected_life_years + "-yr expected life" : ""].filter(Boolean).join(", ") : "";
   }
-  // v = { install (parsed date), description, cost, by }
+  // v = { install (parsed date), description, cost, by; optional: task (the one-time task this completes), note }
   function replaceUnit(c, v) {
     var now = nowIso(), old = copyUnit(c), oldType = itemTypeFor(c.description), type = itemTypeFor(v.description);
-    var e = { id: uid("e"), component_id: c.id, task_id: null, date: v.install.text, type: "replacement", new_install_date: v.install.text, old_unit: old,
-      description: v.description, cost: v.cost, performed_by: v.by, evidence: "", next_due: "", verification: "owner-entered", source: "",
+    var e = { id: uid("e"), component_id: c.id, task_id: v.task ? v.task.id : null, date: v.date || v.install.text, type: "replacement", new_install_date: v.install.text, old_unit: old,
+      description: v.description, cost: v.cost, performed_by: v.by, evidence: v.note || "", next_due: "", verification: "owner-entered", source: "",
       logged_by_role: "Owner", created_at: now, last_modified: now };
     if (clean(state.property.owner)) e.logged_by_name = clean(state.property.owner);
     ownFiles(c).forEach(function (f) { f.old_unit = e.id; });   // the old unit's papers are no evidence for the new one
     putUnit(c, { description: v.description, install_date: v.install.text, cost: v.cost,
       expected_life_years: (oldType && oldType.id) === (type && type.id) ? old.expected_life_years : lifeFor(compSys(c), v.description) });
     state.events.push(e);
+    if (v.task) { v.task.done = true; v.task.done_date = e.date; v.task.done_event_id = e.id; }
     // repeating tasks start again from the new install date
     (c.tasks || []).forEach(function (t) {
       if (t.one_time || t.done || isInactive(t)) return;
       delete t.next_due; delete t.next_due_base;
       var d = taskDue(c, t);
-      t.next_due = fmtMs(addMonths(v.install.ms, t.interval_months));
+      t.next_due = fmtMs(addMonths(v.startMs || v.install.ms, t.interval_months));
       t.next_due_base = d && d.last ? d.last.date : "";
     });
     if ((oldType && oldType.id) !== (type && type.id)) {   // a different kind of unit gets its own suggestions
@@ -3922,6 +3937,49 @@ const SYSTEM_MAP = [
   }
 
   /* ---------- Tasks: helpers ---------- */
+  // the tags to choose from, plus the task's own tag if it is an older one
+  function tagSelect(current) {
+    var ids = PICK_TAGS.concat(current && PICK_TAGS.indexOf(current) < 0 ? [current] : []);
+    return el("select", { "aria-label": "Tag" }, [el("option", { value: "", text: "No tag" })]
+      .concat(ids.map(function (id) { return el("option", { value: id, text: tagLabel(id) }); })));
+  }
+  function sharedComps(t) { return (t.components || []).map(compById).filter(Boolean); }
+  // A task's tag: its own, else the one its reason suggests. With a reason it is a button that opens a small bubble (2026-12-28g).
+  function taskTag(c, t) {
+    var r = reasonFor(c || sharedComps(t)[0], t), id = t.tag || (r ? r.tag : "");
+    if (!id) return null;
+    if (!r) return tagEl(id);
+    var bubble = el("span", { class: "tag-bubble", hidden: "hidden", role: "note", "data-tag-bubble": t.id }, [r.text + " ",
+      el("a", { href: r.src.url, target: "_blank", rel: "noopener", text: "Source: " + r.src.name })]);
+    var btn = el("button", { type: "button", class: "tag tag-btn tag-" + id, "data-action": "tag-reason", "aria-expanded": "false",
+      "aria-label": tagLabel(id) + ": why " + t.name, text: tagLabel(id), onclick: function () {
+        var open = bubble.hidden;
+        closeTagBubble();
+        if (!open) return;
+        bubble.hidden = false;
+        btn.setAttribute("aria-expanded", "true");
+        bubble.style.top = (btn.offsetTop + btn.offsetHeight + 9) + "px";
+        var room = bubble.offsetParent ? bubble.offsetParent.clientWidth - bubble.offsetWidth : 0;
+        var left = Math.max(0, Math.min(btn.offsetLeft - 10, room));
+        bubble.style.left = left + "px";
+        bubble.style.setProperty("--tip", (btn.offsetLeft - left + btn.offsetWidth / 2 - 7) + "px");
+        openBubble = { btn: btn, box: bubble };
+      } });
+    return el("span", null, [btn, bubble]);
+  }
+  var openBubble = null;
+  function closeTagBubble() {
+    if (!openBubble) return;
+    openBubble.box.hidden = true;
+    openBubble.btn.setAttribute("aria-expanded", "false");
+    openBubble = null;
+  }
+  document.addEventListener("click", function (e) {
+    if (openBubble && !openBubble.box.contains(e.target) && !openBubble.btn.contains(e.target)) closeTagBubble();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && openBubble) { var b = openBubble.btn; closeTagBubble(); b.focus(); }
+  });
   function tagEl(id) { return el("span", { class: "tag tag-" + id, text: tagLabel(id) }); }
   function unitSelect(v) {
     var s = el("select", { class: "unit", "aria-label": "Unit" }, [el("option", { value: "months", text: "months" }), el("option", { value: "years", text: "years" })]);
@@ -3992,7 +4050,7 @@ const SYSTEM_MAP = [
       cb.checked = true;
       return { cb: cb, label: el("label", { class: "check" }, [cb, r.label]) };
     });
-    var tag = el("select", { "aria-label": "Tag" }, [el("option", { value: "", text: "No tag" })].concat(TASK_TAGS.map(function (x) { return el("option", { value: x.id, text: x.label }); })));
+    var tag = tagSelect("");
     var tagNote = el("span", { class: "note" });
     tag.addEventListener("change", function () {
       tagNote.textContent = tag.value === "plan-ahead" ? "Plan ahead items are ideas: a one-time one gets no due date and never shows as due." : "";
@@ -4078,8 +4136,25 @@ const SYSTEM_MAP = [
       value: once ? (t.due || "") : d ? fmtMs(d.ms) : "" });
     var nextShown = clean(next.value);
     var last = el("input", { type: "text", maxlength: "10", placeholder: "MM/DD/YYYY", "aria-label": "Last done", value: d && d.last ? d.last.date : "" });
-    var tag = el("select", { "aria-label": "Tag" }, [el("option", { value: "", text: "No tag" })].concat(TASK_TAGS.map(function (x) { return el("option", { value: x.id, text: x.label }); })));
-    tag.value = t.tag || "";
+    // 2026-12-28e: a new interval or last done date moves Next due right away, unless Next due itself was changed here
+    var startP = parseDate(t.start, true), firstP = parseDate(t.first_due, true);
+    var autoFirst = !firstP.ok || firstP.blank || (startP.ok && !startP.blank && firstP.ms === addMonths(startP.ms, t.interval_months));
+    function followSchedule() {
+      var m = toMonths(num.value, unit.value), l = parseDate(last.value, true);
+      if (once || m == null || !l.ok || clean(next.value) !== nextShown) return;
+      var from = !l.blank ? l.ms : autoFirst && startP.ok && !startP.blank ? startP.ms : null;
+      if (from == null) return;
+      next.value = nextShown = fmtMs(addMonths(from, m));
+    }
+    [num, last].forEach(function (x) { x.addEventListener("input", followSchedule); });
+    unit.addEventListener("change", followSchedule);
+    var tag = tagSelect(t.tag);
+    var why = reasonFor(c || sharedComps(t)[0], t), tagHint = null;
+    tag.value = t.tag || (why ? why.tag : "");
+    if (why && t.tag && t.tag !== why.tag) {
+      tagHint = el("button", { type: "button", class: "linkish tap-link", "data-action": "suggested-tag", text: "Suggested: " + tagLabel(why.tag),
+        onclick: function () { tag.value = why.tag; tagHint.remove(); } });
+    }
     var err = el("span", { class: "err", role: "alert" });
     var form = el("form", { class: "task-edit", novalidate: "novalidate", "data-edit-task": t.id }, [
       el("div", { class: "grid" }, [
@@ -4087,7 +4162,7 @@ const SYSTEM_MAP = [
         once ? null : el("label", null, ["Repeat every", el("span", { class: "every" }, [num, unit])]),
         el("label", null, [once ? "Due date" : "Next due", next]),
         once ? null : el("label", null, ["Last done (optional)", last]),
-        el("label", null, ["Tag (optional)", tag])
+        el("div", null, [el("label", null, ["Tag (optional)", tag]), tagHint])
       ]),
       t.seeded || t.customized ? el("p", { class: "note", text: "A starting task you edit is kept as you set it; later imports and re-seeding won\u2019t change it." }) : null,
       err,
@@ -4110,12 +4185,14 @@ const SYSTEM_MAP = [
       if (tag.value) t.tag = tag.value; else delete t.tag;
       if (once) t.due = nd.blank ? "" : nd.text;
       else {
+        var newInterval = t.interval_months !== m;
+        if (newInterval && autoFirst) delete t.first_due;   // it was only start + the old interval
         t.interval_months = m;
         var curLast = d && d.last ? d.last.date : "";
         if (ld.blank) delete t.last_done;
         else if (ld.text !== curLast || t.last_done) t.last_done = ld.text;
         // the next due field counts as set by hand only if the owner changed it; otherwise it follows last done + interval
-        var keepOverride = clean(next.value) === nextShown && t.next_due ? { v: t.next_due, b: t.next_due_base } : null;
+        var keepOverride = !newInterval && clean(next.value) === nextShown && t.next_due ? { v: t.next_due, b: t.next_due_base } : null;
         delete t.next_due; delete t.next_due_base;
         var d2 = taskDue(c, t);
         if (keepOverride && d2 && clean(t.last_done || "") === clean(curLast) && keepOverride.b === (d2.last ? d2.last.date : "")) {
@@ -4175,6 +4252,7 @@ const SYSTEM_MAP = [
       text: "Trapped food can clog the filter and leave dishes dirty." }
   ];
   function reasonFor(c, t) {
+    if (!c) return null;
     var n = clean(t.seed_name || t.name).toLowerCase(), type = itemTypeFor(c.description);
     return TASK_REASONS.filter(function (r) {
       return r.names.some(function (x) { return x.toLowerCase() === n; }) && (!r.types || (!!type && r.types.indexOf(type.id) >= 0));
@@ -4311,9 +4389,13 @@ const SYSTEM_MAP = [
     return "service";
   }
   // o = { c (item or null), sid }. Records the event; a one-time task closes, a recurring one restarts from that date.
+  // 2026-12-28e: a plan item or a one-time replacement task on a component asks if the unit itself was replaced.
+  var PLANNING_STEP = /^(get a quote|plan for|evaluat|budget)/i;
+  function asksReplaced(o, t) { return !!o.c && !!t.one_time && (!!t.plan || t.tag === "upgrade" || isReplacementTask(t)); }
+  function keptUnitType(t) { return PLANNING_STEP.test(clean(t.name)) ? "inspection" : t.tag === "upgrade" ? "upgrade" : "service"; }
   function logTaskDone(o, t, dateText, cost, note) {
     var now = nowIso();
-    var e = { id: uid("e"), component_id: o.c ? o.c.id : "", task_id: t.id, date: dateText, type: eventTypeFor(t), description: t.name,
+    var e = { id: uid("e"), component_id: o.c ? o.c.id : "", task_id: t.id, date: dateText, type: asksReplaced(o, t) ? keptUnitType(t) : eventTypeFor(t), description: t.name,
       cost: cost, performed_by: "", evidence: note || "", next_due: "", verification: "owner-entered", source: "",
       logged_by_role: "Owner", created_at: now, last_modified: now };
     if (clean(state.property.owner)) e.logged_by_name = clean(state.property.owner);
@@ -4329,11 +4411,23 @@ const SYSTEM_MAP = [
     var note = el("input", { type: "text", maxlength: "200", "aria-label": "Note (optional)" });
     var err = el("span", { class: "err", role: "alert" }), cErr = el("span", { class: "err" });
     wireMoney(cost, cErr);
+    var ask = asksReplaced(o, t), swap = null, unit = null, sErr = el("span", { class: "err" }), uErr = el("span", { class: "err" }), unitBox = null;
+    if (ask) {
+      swap = el("select", { "data-swap": "1" }, [el("option", { value: "", text: "Choose\u2026" }),
+        el("option", { value: "yes", text: "Yes, there is a new one" }), el("option", { value: "no", text: "No, it is the same one" })]);
+      unit = el("input", { type: "text", maxlength: "160", placeholder: "e.g. brand and type" });
+      unitBox = el("label", { class: "span3", hidden: "hidden" }, ["New unit", unit,
+        el("span", { class: "note", text: "Its age restarts from the date above. The old one is kept in History." }), uErr]);
+      swap.addEventListener("change", function () { unitBox.hidden = swap.value !== "yes"; sErr.textContent = ""; });
+    }
     var form = el("form", { class: "done-panel", novalidate: "novalidate", "data-done-panel": t.id }, [
+      ask ? el("p", { class: "hint", text: "For: " + o.c.description }) : null,
       el("div", { class: "grid" }, [
         el("label", null, ["Date", date]),
         el("label", null, ["Cost (optional)", cost, cErr]),
-        el("label", null, ["Note (optional)", note])
+        el("label", null, ["Note (optional)", note]),
+        ask ? el("label", { class: "span3" }, ["Did you replace \u201c" + o.c.description + "\u201d itself?", swap, sErr]) : null,
+        unitBox
       ]),
       err,
       el("div", { class: "toolbar" }, [
@@ -4352,7 +4446,21 @@ const SYSTEM_MAP = [
       var d = parseDate(date.value, true), cm = moneyError(cost.value);
       err.textContent = !d.ok ? "Date: " + d.msg : d.blank ? "Enter the date it was done." : isFuture(d) ? FUTURE_MSG : "";
       cErr.textContent = cm;
-      if (!d.ok || d.blank || isFuture(d) || cm) return;
+      if (ask) sErr.textContent = swap.value ? "" : "Choose Yes or No.";
+      if (!d.ok || d.blank || isFuture(d) || cm || (ask && !swap.value)) return;
+      if (ask && swap.value === "yes") {
+        var inst = parseDate(date.value, false), was = parseDate(o.c.install_date, false);
+        uErr.textContent = clean(unit.value) ? "" : "Enter a short description of the new unit.";
+        if (was.ok && !was.blank && inst.ms < was.ms) err.textContent = "That date is before the old unit was installed (" + was.text + ").";
+        if (uErr.textContent || err.textContent) return;
+        replaceUnit(o.c, { install: inst, date: d.text, startMs: d.prec === "year" ? 0 : d.ms, description: clean(unit.value), cost: parseMoney(cost.value).value, by: "", task: t, note: clean(note.value) });
+        doneOpen = null;
+        openCards[o.c.id] = true;
+        showItemsIn(compSys(o.c));
+        commit();
+        toast("Updated. \u201c" + o.c.description + "\u201d is now the current unit; the old one is in History.");
+        return;
+      }
       logTaskDone(o, t, d.text, parseMoney(cost.value).value, clean(note.value));
       doneOpen = null;
       commit();
@@ -4895,6 +5003,7 @@ const SYSTEM_MAP = [
     var seededNames = rec.tasks.map(function (t) { return t.name; });
     state.components.push(rec);
     resetComponentForm();
+    showItemsIn(compSys(rec));
     commit();
     var msg = "Added \u201c" + rec.description + "\u201d to " + sysLabel(rec.systemId) + " with " + rec.tasks.length +
       " suggested task" + (rec.tasks.length === 1 ? "" : "s") + ".";
@@ -4902,7 +5011,12 @@ const SYSTEM_MAP = [
     setLocalStatus("compStatus", msg);
     showSeedStep(rec.id, seededNames);
     storeFiles(rec, files).then(function (r) { afterFiles(r, msg); });
-    $("cSystem").focus();
+    // 2026-12-28e: go down to "Your tasks" (or the saved message), not back to the top of the form
+    if (!$("seedStep").hidden) {
+      scrollToEl($("seedStep"));
+      var firstChoice = $("seedStep").querySelector("select");
+      if (firstChoice) firstChoice.focus({ preventScroll: true });
+    } else revealNode($("compStatus"));
   });
   // Suggest the system from the description (SYSTEM_MAP) until the owner picks one.
   $("cDesc").addEventListener("input", function () {
@@ -6222,7 +6336,7 @@ const SYSTEM_MAP = [
     var seen = {};
     return sortedEvents(function (x) {
       return NEW_INSTALL_TYPES.indexOf(x.e.type) >= 0 && !!clean(eventText(x)) && !isFuture(parseDate(x.e.date, true)) &&
-        !/\bfilters?\b|\bbatter(y|ies)\b/i.test(eventText(x)) && !/^(get a quote|plan for|evaluat|budget)/i.test(clean(eventText(x)));
+        !/\bfilters?\b|\bbatter(y|ies)\b/i.test(eventText(x)) && !PLANNING_STEP.test(clean(eventText(x)));
     }).map(function (x) { return { sid: x.sid, ms: x.ms, line: [sysLabel(x.sid), updateWording(eventText(x), x.e.type), eventYear(x.e)].join("\t") }; })
       .filter(function (r) { var k = r.line.toLowerCase(); if (seen[k]) return false; seen[k] = true; return true; })
       .sort(function (a, b) { return sysIndex(a.sid) - sysIndex(b.sid) || b.ms - a.ms; });
