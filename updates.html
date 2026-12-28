@@ -630,7 +630,8 @@
   // BUILD 2026-12-28b: signature lines always print (1 or 2 sellers, also in Content only); phone print size and footer fixed;
   // empty logo box no longer prints; old kitchen/bath items sorted by their text.
   // BUILD 2026-12-28c: paste reads vaguer wording, splits lines with several updates, flags maintenance, and asks before adding yellow rows.
-  var BUILD = "2026-12-28c \u00b7 paste matching";
+  // BUILD 2026-12-28d: fixes known misspellings and capitalizes entries; the change is shown before adding.
+  var BUILD = "2026-12-28d \u00b7 spelling";
   document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
 
   /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
@@ -955,7 +956,7 @@
   }
 
   function addRow() {
-    var sys = $("newSystem").value, item = clean($("newItem").value), year = clean($("newYear").value);
+    var sys = $("newSystem").value, item = tidyText($("newItem").value), year = clean($("newYear").value);
     $("newSystem").classList.toggle("bad", !sys);
     $("newItem").classList.toggle("bad", !item);
     $("newYear").classList.toggle("bad", !validYear(year));
@@ -1022,14 +1023,139 @@
     if (!UPKEEP.test(text)) return false;
     return /\bfilters?\b/i.test(text) || !NEW_WORK.test(text);
   }
-  // Common misspellings: used for matching only; the text itself is left as typed
+  // Known misspellings only (no guessing). Pasted rows show what was changed before they are added.
+  var SPELLING = {
+    "furnance": "furnace",
+    "furnase": "furnace",
+    "furnice": "furnace",
+    "furnise": "furnace",
+    "furnce": "furnace",
+    "furance": "furnace",
+    "furnances": "furnaces",
+    "furnases": "furnaces",
+    "refridgerator": "refrigerator",
+    "refrigarator": "refrigerator",
+    "refridgerater": "refrigerator",
+    "refrigirator": "refrigerator",
+    "fridgerator": "refrigerator",
+    "refrigerater": "refrigerator",
+    "frige": "fridge",
+    "fridg": "fridge",
+    "dishwaser": "dishwasher",
+    "dishwaher": "dishwasher",
+    "diswasher": "dishwasher",
+    "dishwahser": "dishwasher",
+    "microwve": "microwave",
+    "micowave": "microwave",
+    "mircowave": "microwave",
+    "watter": "water",
+    "heator": "heater",
+    "heatter": "heater",
+    "vannity": "vanity",
+    "vanitiy": "vanity",
+    "vanitty": "vanity",
+    "guter": "gutter",
+    "guttter": "gutter",
+    "guters": "gutters",
+    "guttters": "gutters",
+    "carpt": "carpet",
+    "carpert": "carpet",
+    "carpit": "carpet",
+    "insullation": "insulation",
+    "insulaton": "insulation",
+    "insualtion": "insulation",
+    "cabnet": "cabinet",
+    "cabinate": "cabinet",
+    "cabnets": "cabinets",
+    "cabinates": "cabinets",
+    "windo": "window",
+    "windw": "window",
+    "windos": "windows",
+    "windws": "windows",
+    "windwos": "windows",
+    "pluming": "plumbing",
+    "plumming": "plumbing",
+    "bathrom": "bathroom",
+    "bathrooom": "bathroom",
+    "bathrrom": "bathroom",
+    "bathroms": "bathrooms",
+    "bedrom": "bedroom",
+    "bedrrom": "bedroom",
+    "kithcen": "kitchen",
+    "kichen": "kitchen",
+    "kitchn": "kitchen",
+    "kitchin": "kitchen",
+    "shinges": "shingles",
+    "shingels": "shingles",
+    "sidding": "siding",
+    "flooing": "flooring",
+    "floring": "flooring",
+    "hardwod": "hardwood",
+    "laminite": "laminate",
+    "laminent": "laminate",
+    "tolet": "toilet",
+    "toliet": "toilet",
+    "tiolet": "toilet",
+    "showr": "shower",
+    "shwoer": "shower",
+    "fawcet": "faucet",
+    "faucett": "faucet",
+    "fawcets": "faucets",
+    "faucetts": "faucets",
+    "apliance": "appliance",
+    "applience": "appliance",
+    "apliances": "appliances",
+    "appliences": "appliances",
+    "electical": "electrical",
+    "electrial": "electrical",
+    "eletrical": "electrical",
+    "thermastat": "thermostat",
+    "thermostate": "thermostat",
+    "conditoner": "conditioner",
+    "condtioner": "conditioner",
+    "conditoning": "conditioning",
+    "basment": "basement",
+    "basemnt": "basement",
+    "celing": "ceiling",
+    "cieling": "ceiling",
+    "replced": "replaced",
+    "repalced": "replaced",
+    "relpaced": "replaced",
+    "replacd": "replaced",
+    "instaled": "installed",
+    "instlled": "installed",
+    "installd": "installed",
+    "upgraed": "upgraded",
+    "upgrded": "upgraded",
+    "remodled": "remodeled",
+    "remoldeled": "remodeled",
+    "refinshed": "refinished",
+    "chimeny": "chimney",
+    "chimmney": "chimney",
+    "skylite": "skylight",
+    "dryier": "dryer",
+    "wahser": "washer",
+    "granit": "granite",
+    "foundaton": "foundation",
+    "drivway": "driveway",
+    "countertopps": "countertops",
+    "countertps": "countertops"
+  };
+  var ACRONYM = { "ac": "AC", "a/c": "A/C", "hvac": "HVAC", "lvp": "LVP", "lvt": "LVT", "led": "LED", "ev": "EV", "w/d": "W/D" };
+  function fixSpelling(text) {
+    return clean(text).replace(/\bdish washer/gi, "dishwasher").replace(/[A-Za-z]+/g, function (w) {
+      var k = w.toLowerCase(), good = Object.prototype.hasOwnProperty.call(SPELLING, k) ? SPELLING[k] : "";
+      if (!good) return w;
+      return w.length > 1 && w === w.toUpperCase() ? good.toUpperCase() : /^[A-Z]/.test(w) ? good.charAt(0).toUpperCase() + good.slice(1) : good;
+    });
+  }
+  // Spelling, common abbreviations (ac to AC) and a capital first letter
+  function tidyText(text) {
+    var out = fixSpelling(text).replace(/(^|[\s(,&+])(a\/c|w\/d|ac|hvac|lvp|lvt|led|ev)(?=$|[\s),.;:&+\/])/gi, function (m, pre, a) { return pre + ACRONYM[a.toLowerCase()]; });
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
   function forMatching(text) {
-    return clean(text)
-      .replace(/\bfurn(ance|ace|ase|ice|is|ess)(s?)\b/gi, "furnace$2")
-      .replace(/\b(re)?frid?ge?rator(s?)\b/gi, "refrigerator$2").replace(/\bdish\s+washer/gi, "dishwasher")
-      .replace(/\bwatter\b/gi, "water").replace(/\bheator\b/gi, "heater").replace(/\bvann?itt?y\b/gi, "vanity")
-      .replace(/\bgutt?ers?\b/gi, "gutters").replace(/\bcarpt?ett?\b/gi, "carpet").replace(/\binsullation\b/gi, "insulation")
-      .replace(/\b(cabnets?|cabinates?|cabinetry)\b/gi, "cabinets").replace(/\bwindos?\b/gi, "windows").replace(/\bplum(m?)ing\b/gi, "plumbing")
+    return fixSpelling(text)
       // "main floor", "2nd level" are places, not flooring
       .replace(/\b(main|first|second|third|1st|2nd|3rd|upper|lower|ground|top)\s+(floors?|levels?)\b/gi, " ");
   }
@@ -1152,6 +1278,8 @@
 
   var pasted = [], pasteIgnored = [];
   var RANGE = /^\s*(-|\u2013|\u2014|\/|to|thru|through)\s*$/i;
+  // Live entry: tidy when leaving the box, so the change is seen before adding
+  $("newItem").addEventListener("change", function () { $("newItem").value = tidyText($("newItem").value); });
   var ACTION_END = /\b(replaced|installed|upgraded|updated|redone|remodeled|refinished|added)\s*$/i;
   var ACTION_START = /^(new|replaced|installed|upgraded|updated|added)\b/i;
 
@@ -1221,11 +1349,12 @@
         out = readFreeText(t.replace(/\t+/g, " "));
       }
       out.forEach(function (o) {
-        var item = clean(o.item), note = o.note || "";
+        var typed = clean(o.item), item = tidyText(typed), note = o.note || "";
         if (isUpkeep(item)) note = "Looks like maintenance, not an update";
         else if (/\boriginal\b/i.test(item) && !NEW_WORK.test(item)) note = "Original item, not an update";
         else if (o.g.how === "other" && TOO_VAGUE.test(item)) note = "Too vague: say what was updated";
-        pasted.push({ line: i + 1, item: item, year: o.year, system: o.g.system, how: o.g.how, hits: o.g.hits, note: note, picked: false });
+        pasted.push({ line: i + 1, item: item, year: o.year, system: o.g.system, how: o.g.how, hits: o.g.hits, note: note, picked: false,
+                      was: item.toLowerCase() !== typed.toLowerCase() ? typed : "" });
       });
     });
   }
@@ -1255,6 +1384,10 @@
     var msg = document.createElement("span");
     msg.textContent = (lvl === "err" ? "Problem: " : lvl === "warn" ? "Check: " : "") + pasteStatus(r);
     td.appendChild(msg);
+    if (r.was) {
+      var fixed = document.createElement("div"); fixed.className = "pill-note"; fixed.textContent = "Spelling fixed. You typed: " + r.was;
+      td.appendChild(fixed);
+    }
     if (lvl !== "ok") {
       var acts = document.createElement("div"); acts.className = "paste-acts";
       var act = function (label, fn) {
