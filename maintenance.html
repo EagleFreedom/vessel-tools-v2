@@ -433,7 +433,8 @@
   .passport tbody { break-inside: avoid; page-break-inside: avoid; }
   .passport tr.ev td { border-top: 0; font-size: 10.5px; color: #222; background: #fcfcfc; }
   .passport tr.ev ul { margin: 0; padding-left: 16px; }
-  .passport .src { display: block; font-size: 10px; color: var(--fine-print); margin-top: 2px; }
+  .passport .badge { white-space: normal; }   /* 2026-12-28b: long evidence labels wrap instead of being cut off */
+  .passport .src { display: block; overflow-wrap: anywhere; font-size: 10px; color: var(--fine-print); margin-top: 2px; }
   .passport .legend { margin: 0 0 8px; font-size: 10.5px; }
   .passport .footer { color: var(--fine-print); font-size: 10.5px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--rule); }
 
@@ -1095,7 +1096,9 @@ const SYSTEM_MAP = [
      CONSTANTS
      ========================================================= */
   // BUILD 2026-12-28: v7 imported into the clean repo; BUILD stamp added, no logic change.
-  var BUILD = "2026-12-28 · v7 (clean repo)";
+  // BUILD 2026-12-28b: evidence rules on all forms; filter changes log as Service; open tabs stay in sync; deleting a completion
+  // reopens its one-time task; no future "done" dates; Passport evidence labels wrap.
+  var BUILD = "2026-12-28b · v7 (evidence rules, tab sync, undo, dates)";
   if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
@@ -1588,7 +1591,36 @@ const SYSTEM_MAP = [
       return false;
     }
   }
-  function save() { state.schema_version = SCHEMA_VERSION; return storeSet(STORE_KEY, JSON.stringify(state)); }
+  var lastRaw = null, syncing = false;   // the log text this tab last read or wrote; true while showing another tab's changes
+  function save() {
+    if (syncing) return true;
+    state.schema_version = SCHEMA_VERSION;
+    var raw = JSON.stringify(state);
+    if (!storeSet(STORE_KEY, raw)) return false;
+    lastRaw = raw;
+    return true;
+  }
+  // 2026-12-28b: when another tab saves the log, load its copy here, so a later save from this tab doesn't overwrite it.
+  function syncFromOtherTab() {
+    var raw = storeGet(STORE_KEY);
+    if (!raw || raw === lastRaw) return;
+    var r;
+    try { r = validateLog(JSON.parse(raw), null); } catch (e) { return; }
+    if (!r.ok || r.version !== SCHEMA_VERSION) return;
+    lastRaw = raw;
+    state = r.data;
+    // forms left open in this tab point at the new copy of their record
+    if (editingCard && !compById(editingCard)) endInlineEdit();
+    if (verifyTarget) {
+      var vt = verifyTarget, live = vt.kind === "component" ? compById(vt.c.id) : state.events.filter(function (e) { return e.id === vt.e.id; })[0];
+      if (!live) closeVerify();
+      else if (vt.kind === "component") vt.c = live; else vt.e = live;
+    }
+    $("address").value = state.property.address;
+    $("owner").value = state.property.owner || "";
+    syncing = true;
+    try { renderAssumptions(); renderRules(); render(); } finally { syncing = false; }
+  }
   function saveAgent() { return storeSet(AGENT_KEY, JSON.stringify(agent)); }
   function saveUi() { storeSet(UI_KEY, JSON.stringify(ui)); }
 
@@ -1626,6 +1658,7 @@ const SYSTEM_MAP = [
     try {
       var rawLog = storeGet(STORE_KEY);
       if (rawLog) {
+        lastRaw = rawLog;
         var r = validateLog(JSON.parse(rawLog), null);
         if (r.ok) {
           state = r.data;
@@ -2991,7 +3024,10 @@ const SYSTEM_MAP = [
         e.paper_record ? el("div", { class: "logged-by", "data-paper": "1", text: PAPER_NOTE }) : null
       ]),
       badgeBox(e),
-      canVerify(e) ? verifyButton({ kind: "event", e: e }) : null
+      canVerify(e) ? verifyButton({ kind: "event", e: e }) : null,
+      // whole-system entries have no item card, so they are deleted here
+      x.c ? null : el("span", { onclick: function (ev) { ev.stopPropagation(); }, onkeydown: function (ev) { ev.stopPropagation(); } },
+        [confirmButton("Delete", function () { deleteEvent(e); })])
     ]);
     function open() { if (x.c) openComponent(x.c.id); else openSystem(x.sid); }
     r.addEventListener("click", open);
@@ -3675,15 +3711,26 @@ const SYSTEM_MAP = [
         ]),
         badgeBox(e),
         canVerify(e) ? verifyButton({ kind: "event", e: e }) : null,
-        confirmButton("Delete", function () {
-          state.events = state.events.filter(function (x) { return x.id !== e.id; });
-          (c.files || []).forEach(function (f) { if (f.event_id === e.id) delete f.event_id; });
-          commit();
-        })
+        confirmButton("Delete", function () { deleteEvent(e); })
       ]));
     });
     p.appendChild(fold(c.id, "history", "History (" + evs.length + ")", hRows));
     return p;
+  }
+
+  // 2026-12-28b: deletes a history entry; a one-time task that entry completed is open again.
+  function deleteEvent(e) {
+    var reopened = "";
+    state.events = state.events.filter(function (x) { return x.id !== e.id; });
+    state.components.forEach(function (c) { (c.files || []).forEach(function (f) { if (f.event_id === e.id) delete f.event_id; }); });
+    allTaskItems().forEach(function (x) {
+      if (!x.t.done || x.t.done_event_id !== e.id) return;
+      delete x.t.done; delete x.t.done_date; delete x.t.done_event_id;
+      reopened = x.t.name;
+      if (x.c) touch(x.c);
+    });
+    commit();
+    toast("Entry deleted." + (reopened ? " \u201c" + reopened + "\u201d is open again." : ""));
   }
 
   /* ---------- Tasks: helpers ---------- */
@@ -3869,6 +3916,7 @@ const SYSTEM_MAP = [
       if (!once && m == null) { err.textContent = "Repeat every 1 month to 40 years (whole numbers)."; return; }
       if (!nd.ok) { err.textContent = (once ? "Due date: " : "Next due: ") + nd.msg; return; }
       if (!once && !ld.ok) { err.textContent = "Last done: " + ld.msg; return; }
+      if (!once && isFuture(ld)) { err.textContent = FUTURE_MSG; return; }
       var before = JSON.stringify(t), startName = t.name;
       t.name = nm;
       if (tag.value) t.tag = tag.value; else delete t.tag;
@@ -3899,6 +3947,9 @@ const SYSTEM_MAP = [
   /* ---------- Suggested tasks: starting tasks the owner accepts, dates or hides ---------- */
   var sugOpen = null;   // { id, mode: "did" | "add" }
   function todayMs() { return parseDate(todayText(), true).ms; }
+  // 2026-12-28b: every "done" date must be today or earlier. d = a parsed date.
+  function isFuture(d) { return d.ok && !d.blank && d.ms > todayMs(); }
+  var FUTURE_MSG = "The date it was done can\u2019t be in the future.";
   function suggestedSection(c) {
     var sug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; });
     var hid = (c.tasks || []).filter(function (t) { return !t.done && t.status === "hidden"; });
@@ -3985,9 +4036,13 @@ const SYSTEM_MAP = [
       onclick: function () { doneOpen = isDoneOpen(t, where) ? null : { id: t.id, where: where }; render(); } });
   }
   function withDone(row, o, t, where) { if (isDoneOpen(t, where)) row.appendChild(donePanel(o, t)); return row; }
+  // 2026-12-28b: a repeating task ("Replace filter") is upkeep, not a replacement of the item itself.
+  function isReplacementTask(t) {
+    return t.tag === "plan-ahead" || (!!t.one_time && /replac/i.test(t.name) && !/filter|batter/i.test(t.name));
+  }
   function eventTypeFor(t) {
     if (t.tag === "upgrade") return "upgrade";
-    if (t.tag === "plan-ahead" || /replac/i.test(t.name)) return "replacement";
+    if (isReplacementTask(t)) return "replacement";
     if (t.one_time && FINDING_TAGS.indexOf(t.tag) >= 0) return "repair";
     return "service";
   }
@@ -4031,9 +4086,9 @@ const SYSTEM_MAP = [
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var d = parseDate(date.value, true), cm = moneyError(cost.value);
-      err.textContent = !d.ok ? "Date: " + d.msg : d.blank ? "Enter the date it was done." : "";
+      err.textContent = !d.ok ? "Date: " + d.msg : d.blank ? "Enter the date it was done." : isFuture(d) ? FUTURE_MSG : "";
       cErr.textContent = cm;
-      if (!d.ok || d.blank || cm) return;
+      if (!d.ok || d.blank || isFuture(d) || cm) return;
       logTaskDone(o, t, d.text, parseMoney(cost.value).value, clean(note.value));
       doneOpen = null;
       commit();
@@ -4128,6 +4183,7 @@ const SYSTEM_MAP = [
         picked.forEach(function (r) {
           var p = parseDate(r.date.value, true);
           if (!p.ok || p.blank) { r.err.textContent = p.ok ? "Enter the date." : "Date: " + p.msg; bad = true; }
+          else if (isFuture(p)) { r.err.textContent = FUTURE_MSG; bad = true; }
         });
         if (bad) return;
         picked.forEach(function (r) { recordDoneByOwner(r.x, parseDate(r.date.value, true).text); });
@@ -4425,20 +4481,24 @@ const SYSTEM_MAP = [
       .map(function (x) { return x.value; }) : [];
   }
   // "Document attached" is never a manual choice: it comes from saved files. A record that has it keeps it (shown, not selectable).
+  function isAutoTier(id) { return id === "receipt-photo" || id === "inspector-noted"; }
   function fillTierSelect(sel, current) {
     sel.innerHTML = "";
     TIERS.forEach(function (t) {
-      if (t.id !== "receipt-photo") sel.appendChild(el("option", { value: t.id, text: t.label }));
-      else if (current === t.id) sel.appendChild(el("option", { value: t.id, text: t.label + " \u2014 from attached files", disabled: "disabled" }));
+      // 2026-12-28b: Inspector-noted is not a manual choice either; it is set with Verify (inspector + license number)
+      if (!isAutoTier(t.id)) sel.appendChild(el("option", { value: t.id, text: t.label }));
+      else if (current === t.id) sel.appendChild(el("option", { value: t.id, disabled: "disabled",
+        text: t.label + (t.id === "receipt-photo" ? " \u2014 from attached files" : "") }));
     });
   }
   // A tier above owner-entered cannot be chosen until a source is filled in.
   function syncTierEl(sel, src, note) {
     var hasSource = !!clean(src.value);
-    Array.prototype.forEach.call(sel.options, function (o, i) { o.disabled = (i > 0 && !hasSource) || o.value === "receipt-photo"; });
+    Array.prototype.forEach.call(sel.options, function (o, i) { o.disabled = (i > 0 && !hasSource) || isAutoTier(o.value); });
     if (!hasSource && sel.selectedIndex > 0) sel.selectedIndex = 0;
     note.textContent = (hasSource ? "" : "Add a source to choose a label above Owner-entered (unverified). ") +
-      "Document attached (unverified) is set automatically when a file is saved.";
+      "Permit-referenced needs the permit number. Document attached is set automatically when a file is saved; " +
+      "Inspector-noted is set with Verify, by an inspector with a license number.";
   }
   function syncTier() { syncTierEl($("cTier"), $("cSource"), $("note-cTier")); }
 
@@ -4478,6 +4538,11 @@ const SYSTEM_MAP = [
     v.verification = raw.tier;
     if (tierIndex(v.verification) > 0 && !v.source) errs.source = "A source is required for a label above Owner-entered (unverified).";
     v.evidence = clean(raw.evidence);
+    // 2026-12-28b: raising a level here follows the same rules as Verify (raw.prevTier = the level the record already has)
+    if (v.verification !== raw.prevTier && !errs.source) {
+      if (v.verification === "permit-referenced" && !/\d/.test(v.source + " " + v.evidence)) errs.source = "Add the permit number here or in Notes.";
+      if (v.verification === "inspector-noted") errs.source = "Inspector-noted is set with Verify, by an inspector with a license number.";
+    }
     v.paper_record = !!raw.paper;
     return { ok: !Object.keys(errs).length, v: v, errs: errs };
   }
@@ -4681,10 +4746,12 @@ const SYSTEM_MAP = [
     wireMoney(f.cost, errs.cost);
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      c = compById(c.id) || c;   // the log may have been reloaded from another tab
       var raw = {};
       Object.keys(errs).forEach(function (k) { raw[k] = f[k].value; });
       raw.also = alsoValues(also);
       raw.paper = paper.checked;
+      raw.prevTier = c.verification;
       var r = checkComponentInput(raw);
       Object.keys(errs).forEach(function (k) { errs[k].textContent = r.errs[k] || ""; f[k].classList.toggle("invalid", !!r.errs[k]); });
       if (!r.ok) return;
@@ -4849,8 +4916,8 @@ const SYSTEM_MAP = [
       refreshTasks();
       f.task.value = t.id;
       f.date.value = todayText();
-      // Plan ahead or replacement tasks -> Replacement; Upgrade -> Upgrade; anything else -> Service
-      f.type.value = t.tag === "upgrade" ? "upgrade" : (t.tag === "plan-ahead" || /replac/i.test(t.name)) ? "replacement" : "service";
+      // Plan ahead or one-time replacement tasks -> Replacement; Upgrade -> Upgrade; anything else -> Service
+      f.type.value = t.tag === "upgrade" ? "upgrade" : isReplacementTask(t) ? "replacement" : "service";
       f.desc.value = t.name;
       f.next.value = "";   // a recurring task restarts its interval from the date saved
       showNewInstall();
@@ -4891,6 +4958,7 @@ const SYSTEM_MAP = [
       var d = parseDate(f.date.value, true);
       if (!o || !task) { setErr("comp", "Pick the task to mark done."); return; }
       if (!d.ok || d.blank) { setErr("date", d.ok ? "Enter the date it was done." : "Date: " + d.msg); return; }
+      if (isFuture(d)) { setErr("date", FUTURE_MSG); return; }
       var ev = pushEvent(o, { task_id: task.id, date: d.text, type: f.type.value, description: clean(f.desc.value) || task.name, cost: null,
         performed_by: "", evidence: "", next_due: "", verification: "owner-entered", source: "" });
       finishTask(o, task, d.text, ev.id);
@@ -4907,7 +4975,7 @@ const SYSTEM_MAP = [
       if (!o) bad("comp", "Choose a component (add one first if the list is empty).");
       var task = currentTask();
       var d = parseDate(f.date.value, true);
-      if (!d.ok) bad("date", "Date: " + d.msg); else if (d.blank) bad("date", "Enter the date the work was done.");
+      if (!d.ok) bad("date", "Date: " + d.msg); else if (d.blank) bad("date", "Enter the date the work was done."); else if (isFuture(d)) bad("date", FUTURE_MSG);
       var desc = clean(f.desc.value) || (task ? task.name : "");
       if (!desc) bad("desc", "Describe the work, or pick a task.");
       var cm = moneyError(f.cost.value);
@@ -4918,6 +4986,8 @@ const SYSTEM_MAP = [
       var tier = f.tier.value, source = clean(f.source.value), evidence = clean(f.evidence.value);
       // Permit-referenced needs a permit number; Inspector-noted needs a source. Document attached comes only from saved files.
       if (tier === "permit-referenced" && !/\d/.test(evidence)) bad("evidence", "Add the permit number in Notes (permit number, documents).");
+      if (tier === "inspector-noted" && (f.lbRole.value !== "Inspector" || !clean(f.lbLicense.value)))   // 2026-12-28b
+        bad("tier", "Inspector-noted needs Logged by (role) set to Inspector and a license number.");
       if (tier === "inspector-noted" && !source) bad("source", "Add a source (e.g. \u201cInspection report, 11/2026\u201d).");
       var ni = c && NEW_INSTALL_TYPES.indexOf(f.type.value) >= 0 ? parseDate(f.newInstall.value, false) : { ok: true, blank: true };
       if (!ni.ok) bad("newInstall", "New install date: " + ni.msg);
@@ -6297,6 +6367,10 @@ const SYSTEM_MAP = [
   });
   showView(ui.view);
   render();
+  window.addEventListener("storage", function (e) { if (e.key === STORE_KEY) syncFromOtherTab(); });
+  window.addEventListener("focus", syncFromOtherTab);
+  window.addEventListener("pageshow", syncFromOtherTab);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) syncFromOtherTab(); });
   if (migrated) setStatus("Your saved log was updated for this version." + importNotes(migrated, 0));
 
   // Exposed for testing in the console.
