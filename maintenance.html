@@ -1,20 +1,27 @@
 <!DOCTYPE html>
-<!-- BUILD: 2026-12-28 | clean-repo baseline; feedback button hidden until FEEDBACK_EMAIL is set -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vessel: Home Maintenance Log</title>
+<title>Home Maintenance Log · Vessel R.E.</title>
 <style>
-  /* ===== Vessel R.E. color scheme: neutral palette ===== */
   :root {
-    --brand:      #2c5f82;  /* calm blue accent */
-    --brand-tint: #eaf2f7;
-    --on-brand:   #ffffff;
-    --text:       #1a1a1a;
+    /* ===== Vessel R.E. Gold Standard. The accent (--brand and the colors made from it) is set from
+       localStorage["vessel-brand"] by the shared branding block; gold is never used as text on cream. ===== */
+    --bg:         #FBF7EE;  /* page background (cream) */
+    --ink:        #1F2A24;  /* body text */
+    --brand:      #D4A94A;  /* accent (gold): rules, borders, header fills */
+    --brand-dark: #A8812C;
+    --brand-text: #7A5A12;  /* the accent as text (readable on cream and white) */
+    --brand-tint: #F6EDD9;  /* light accent wash */
+    --on-brand:   #1F2A24;  /* text on an accent fill */
+    --primary:    #2F4A3A;  /* buttons */
+    --on-primary: #FFFFFF;
+    --surface:    #E7EEDF;  /* label and System column shading */
+    --text:       var(--ink);
     --rule:       #b5b5b5;
-    --label-bg:   #f5f7fa;
     --fine-print: #444444;
+    --label-bg:   var(--surface);
     --error:      #b00020;
     --green:  #1e6b34; --green-bg:  #e5f3e9;
     --yellow: #7a5600; --yellow-bg: #fff3d1;
@@ -32,7 +39,7 @@
     font-size: 14px;
     line-height: 1.35;
     color: var(--text);
-    background: #f2f2f2;
+    background: var(--bg);
     overflow-x: hidden;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -57,7 +64,7 @@
     background: var(--brand); color: var(--on-brand);
     padding: 8px 12px;
   }
-  .topbar button { background: transparent; border: 1px solid rgba(255,255,255,.75); padding: 7px 12px; }
+  .topbar button { background: transparent; border: 1px solid currentColor; padding: 7px 12px; }
   .topbar .where { font-weight: bold; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .beta-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -81,7 +88,7 @@
     display: flex; align-items: center; justify-content: center;
     font-weight: bold; font-size: 20px;
   }
-  .mark-name { color: var(--brand); font-weight: bold; font-size: 15px; line-height: 1.15; }
+  .mark-name { color: var(--brand-text); font-weight: bold; font-size: 15px; line-height: 1.15; }
   .mark-name small { display: block; color: var(--fine-print); font-weight: normal; font-size: 11px; }
   .sb-title { color: var(--text); font-size: 18px; margin: 0 4px 12px; }
   .nav { display: flex; flex-direction: column; gap: 2px; }
@@ -95,7 +102,7 @@
     padding: 10px 10px; font: 14px Arial, sans-serif;
   }
   button.nav-item:hover { filter: none; background: var(--label-bg); }
-  button.nav-item.active { background: var(--brand-tint); border-left-color: var(--brand); color: var(--brand); font-weight: bold; }
+  button.nav-item.active { background: var(--brand-tint); border-left-color: var(--brand); color: var(--brand-text); font-weight: bold; }
   .nav-item .count {
     min-width: 26px; text-align: center; padding: 1px 7px; border-radius: 999px;
     background: var(--brand); color: var(--on-brand); font-size: 12px; font-weight: bold;
@@ -128,7 +135,7 @@
   .header .left  { flex: 1 1 260px; min-width: 0; }
   .header .right { flex: 1 1 220px; min-width: 0; text-align: right; }
   h1.title {
-    color: var(--brand);
+    color: var(--brand-text);
     font-size: 19px;
     font-weight: bold;
     line-height: 1.22;
@@ -138,7 +145,7 @@
   .prop-meta { font-size: 12.5px; margin: 0; line-height: 1.35; }
   .logo { display: flex; justify-content: flex-end; margin: 0 0 4px; }
   .logo img { display: block; height: auto; max-height: 46px; max-width: 100%; width: auto; margin-left: auto; }
-  .agent-name { color: var(--brand); font-size: 14px; font-weight: bold; margin: 0; line-height: 1.3; }
+  .agent-name { color: var(--brand-text); font-size: 14px; font-weight: bold; margin: 0; line-height: 1.3; }
   .agent-line { font-size: 13px; margin: 0; line-height: 1.25; overflow-wrap: anywhere; }
   @media (max-width: 559px) {
     .header .right { text-align: left; }
@@ -146,8 +153,8 @@
     .logo img { margin-left: 0; }
   }
 
-  h2 { color: var(--brand); font-size: 16px; margin: 0 0 6px; }
-  h3 { color: var(--brand); font-size: 13.5px; margin: 12px 0 6px; }
+  h2 { color: var(--brand-text); font-size: 16px; margin: 0 0 6px; }
+  h3 { color: var(--brand-text); font-size: 13.5px; margin: 12px 0 6px; }
   .hint { font-size: 12.5px; color: var(--fine-print); margin: 0 0 10px; }
 
   /* ===== Form controls ===== */
@@ -183,8 +190,8 @@
 
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   button, .btn {
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--primary);
+    color: var(--on-primary);
     border: 0;
     padding: 9px 14px;
     font: bold 13px Arial, sans-serif;
@@ -194,15 +201,15 @@
     display: inline-block;
   }
   button:hover, .btn:hover { filter: brightness(1.2); }
-  button.ghost, .btn.ghost { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+  button.ghost, .btn.ghost { background: #fff; color: var(--brand-text); border: 1px solid var(--brand); }
   button.small, .btn.small { padding: 5px 10px; font-size: 12px; }
   button.danger { background: #fff; color: var(--error); border: 1px solid var(--error); }
-  .status { font-size: 13px; min-height: 17px; margin: 8px 0 0; color: var(--brand); white-space: pre-line; }
+  .status { font-size: 13px; min-height: 17px; margin: 8px 0 0; color: var(--brand-text); white-space: pre-line; }
   .status.error { color: var(--error); }
   #copyOut { height: 120px; font: 12px/1.4 Consolas, "Courier New", monospace; margin-top: 8px; white-space: pre; }
 
   details.panel > summary {
-    cursor: pointer; color: var(--brand); font-weight: bold; font-size: 13px; list-style: none;
+    cursor: pointer; color: var(--brand-text); font-weight: bold; font-size: 13px; list-style: none;
   }
   details.panel > summary::-webkit-details-marker { display: none; }
   details.panel > summary::before { content: "+ "; }
@@ -215,7 +222,7 @@
   .summary { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   button.chip {
-    background: #fff; color: var(--brand); border: 1px solid var(--brand);
+    background: #fff; color: var(--brand-text); border: 1px solid var(--brand);
     border-radius: 999px; padding: 6px 12px; font-size: 12.5px;
   }
   button.chip[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
@@ -229,14 +236,29 @@
     font-size: 11px;
     font-weight: bold;
     white-space: nowrap;
-    color: var(--brand);
+    color: var(--brand-text);
     background: #fff;
   }
   .badge.t0 { color: var(--gray); border-color: #999; }
-  .badge.t1 { color: var(--brand); }
-  .badge.t2 { color: var(--brand); background: var(--brand-tint); }
+  .badge.t1 { color: var(--brand-text); }
+  .badge.t2 { color: var(--brand-text); background: var(--brand-tint); }
   .badge.t3 { color: var(--on-brand); background: var(--brand); }
-  .badge.idea { color: var(--brand); background: var(--brand-tint); border-style: dashed; }
+  .badge.idea { color: var(--brand-text); background: var(--brand-tint); border-style: dashed; }
+  .badge-box { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; max-width: 100%; }
+  .verified-by { font-size: 11px; color: var(--fine-print); text-align: right; overflow-wrap: anywhere; }
+  .logged-by { font-size: 12px; color: var(--fine-print); overflow-wrap: anywhere; }
+  .seed-step, .review { border: 2px solid var(--brand); background: #fff; padding: 12px; margin: 12px 0; }
+  .seed-step h3, .review h2 { margin-top: 0; }
+  .step-row, .review-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-top: 1px solid #eee; }
+  .step-row .grow, .review-row .grow { flex: 1 1 180px; min-width: 0; }
+  .step-row select, .step-row input, .review-row input[type=text] { width: auto; max-width: 150px; margin: 0; display: inline-block; }
+  .review-row input[type=checkbox] { width: 20px; height: 20px; margin: 0; }
+  .row > .done-panel, .row > .sug-form { flex: 1 1 100%; }
+  .done-panel, .sug-form { border: 1px dashed var(--brand); background: var(--brand-tint); padding: 8px 10px; margin: 4px 0; }
+  .done-panel .toolbar, .sug-form .toolbar { margin-top: 6px; align-items: center; }
+  .row.suggestion b { font-weight: bold; }
+  .task-edit { border: 1px dashed var(--brand); padding: 10px; margin: 6px 0; background: var(--brand-tint); }
+  .portability { border: 1px solid var(--brand); background: var(--brand-tint); padding: 10px 12px; margin: 0 0 14px; font-size: 13.5px; }
 
   /* ===== Ideas to consider ===== */
   .idea-row { border: 1px solid #e3e3e3; border-left: 3px solid var(--brand); padding: 8px 10px; margin: 0 0 8px; font-size: 13.5px; }
@@ -255,7 +277,7 @@
 
   /* Collapsible sections inside a card */
   details.fold { border-top: 1px solid #eee; }
-  details.fold > summary { list-style: none; cursor: pointer; padding: 11px 0; color: var(--brand); font-weight: bold; font-size: 13.5px; }
+  details.fold > summary { list-style: none; cursor: pointer; padding: 11px 0; color: var(--brand-text); font-weight: bold; font-size: 13.5px; }
   details.fold > summary::-webkit-details-marker { display: none; }
   details.fold > summary::before { content: "+ "; }
   details.fold[open] > summary::before { content: "\2212  "; }
@@ -280,7 +302,7 @@
   button.badge.idea:hover { filter: none; text-decoration: underline; }
   .legend { font-size: 11.5px; color: var(--fine-print); margin: 0 0 10px; }
   details.labels-help { font-size: 12px; color: var(--fine-print); min-width: 0; }
-  details.labels-help > summary { cursor: pointer; color: var(--brand); text-decoration: underline; list-style: none; display: inline; font-weight: normal; }
+  details.labels-help > summary { cursor: pointer; color: var(--brand-text); text-decoration: underline; list-style: none; display: inline; font-weight: normal; }
   details.labels-help > summary::-webkit-details-marker { display: none; }
   details.labels-help p { margin: 4px 0 0; padding: 6px 8px; background: var(--label-bg); border-left: 3px solid var(--brand); }
 
@@ -289,7 +311,7 @@
   .card > summary { list-style: none; cursor: pointer; padding: 10px 12px; }
   .card > summary::-webkit-details-marker { display: none; }
   .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
-  .sys { color: var(--brand); font-weight: bold; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
+  .sys { color: var(--brand-text); font-weight: bold; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
   .desc { font-weight: bold; font-size: 15px; margin: 3px 0 6px; overflow-wrap: anywhere; }
   .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; font-size: 13px; margin: 0 0 8px; }
   @media (min-width: 600px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -313,8 +335,8 @@
     border: 0; border-bottom: 3px solid transparent; border-radius: 0;
     padding: 10px 10px 7px; font: bold 13px Arial, sans-serif;
   }
-  button.tab:hover { filter: none; color: var(--brand); }
-  button.tab[aria-selected="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+  button.tab:hover { filter: none; color: var(--brand-text); }
+  button.tab[aria-selected="true"] { color: var(--brand-text); border-bottom-color: var(--brand); }
 
   dl.detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; margin: 8px 0; font-size: 13px; }
   @media (min-width: 600px) { dl.detail { grid-template-columns: minmax(150px, 34%) minmax(0, 1fr); gap: 4px 12px; } }
@@ -331,6 +353,19 @@
 
   /* File picker */
   .filepick { margin-top: 10px; }
+  /* "Take photo" / "Choose file": a real label over a real file input (no script click), so phones open the camera */
+  label.file-btn { position: relative; overflow: hidden; display: inline-block; margin: 0; }
+  label.file-btn input[type=file] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0;
+    opacity: 0; cursor: pointer; font-size: 40px; }
+  .filepick .file-err { margin: 6px 0 0; font-size: 13px; }
+  .filepick .file-busy { margin: 4px 0 0; }
+  img.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 3px; border: 1px solid var(--rule); flex: 0 0 auto; }
+  .move-offer { margin: 0; padding: 8px 10px; background: var(--yellow-bg); border: 1px solid var(--yellow); font-size: 13px; }
+  .move-offer button { margin-left: 6px; }
+  .item-type { border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; margin: 0 0 10px; background: #fff; }
+  .item-type .it-tasks .row input { width: auto; display: inline-block; margin: 0; }
+  .item-type .it-tasks .row input.months { width: 70px; }
+  .agent-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 13px; }
   .filepick-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
   .filepick-row label { flex: 0 1 160px; }
 
@@ -349,9 +384,9 @@
   .life-grid { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 4px 10px; align-items: center; font-size: 13px; }
   @media (min-width: 640px) { .life-grid { grid-template-columns: minmax(0, 1fr) 90px minmax(0, 1fr) 90px; } }
   .life-grid input { margin: 0; }
-  .life-grid .grp { grid-column: 1 / -1; color: var(--brand); font-weight: bold; margin-top: 8px; }
+  .life-grid .grp { grid-column: 1 / -1; color: var(--brand-text); font-weight: bold; margin-top: 8px; }
   .task-grid { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 4px 8px; align-items: center; font-size: 13px; }
-  .task-grid .sysrow { grid-column: 1 / -1; color: var(--brand); font-weight: bold; margin-top: 8px; }
+  .task-grid .sysrow { grid-column: 1 / -1; color: var(--brand-text); font-weight: bold; margin-top: 8px; }
   .task-grid input { margin: 0; }
 
   /* ===== Message bubble (placeholder) ===== */
@@ -405,14 +440,14 @@
   /* ===== Home: layers, system cards, component rows ===== */
   details.layer > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
   details.layer > summary::-webkit-details-marker { display: none; }
-  details.layer > summary::before { content: "+"; color: var(--brand); font-weight: bold; width: 14px; flex: 0 0 auto; }
+  details.layer > summary::before { content: "+"; color: var(--brand-text); font-weight: bold; width: 14px; flex: 0 0 auto; }
   details.layer[open] > summary::before { content: "\2212"; }
   details.layer > summary h2 { margin: 0; flex: 1 1 auto; min-width: 0; }
   details.layer[open] > summary { margin-bottom: 10px; }
   .count-inline { color: var(--fine-print); font-size: 13px; font-weight: normal; }
   details.group { margin: 0 0 10px; }
   details.group > summary { list-style: none; cursor: pointer; padding: 8px 10px; background: var(--label-bg); border-left: 4px solid var(--brand);
-    font-weight: bold; color: var(--brand); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+    font-weight: bold; color: var(--brand-text); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
   details.group > summary::-webkit-details-marker { display: none; }
   details.group > summary .sub { color: var(--fine-print); font-weight: normal; font-size: 12px; }
   .group-body { padding: 8px 0 0; }
@@ -423,7 +458,7 @@
   .sys-name { font-weight: bold; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
   .sys-meta { font-size: 12.5px; color: var(--fine-print); margin-top: 3px; overflow-wrap: anywhere; }
   .sys-body { padding: 0 12px 12px; border-top: 1px dashed #ddd; }
-  .sys-body h4 { margin: 12px 0 4px; font-size: 12px; color: var(--brand); text-transform: uppercase; letter-spacing: .03em; }
+  .sys-body h4 { margin: 12px 0 4px; font-size: 12px; color: var(--brand-text); text-transform: uppercase; letter-spacing: .03em; }
   .pill.mini { font-size: 11px; padding: 1px 7px; }
   details.comp-row { border-left-width: 3px; margin: 8px 0; }
   details.comp-row > summary { padding: 8px 10px; }
@@ -431,22 +466,22 @@
   .row-name { font-weight: bold; min-width: 0; overflow-wrap: anywhere; }
   .row-facts { font-size: 12.5px; color: var(--fine-print); margin: 3px 0 5px; }
   .chip-dup { background: var(--yellow-bg); color: var(--yellow); border: 1px solid var(--yellow); border-radius: 999px; font-size: 11px; font-weight: bold; padding: 1px 7px; }
-  button.linkish { background: none; border: 0; color: var(--brand); padding: 0; font: bold 12px Arial, sans-serif; text-decoration: underline; cursor: pointer; text-align: left; }
+  button.linkish { background: none; border: 0; color: var(--brand-text); padding: 0; font: bold 12px Arial, sans-serif; text-decoration: underline; cursor: pointer; text-align: left; }
   button.linkish:hover { filter: none; }
   .dup-box { border: 1px solid var(--yellow); background: var(--yellow-bg); padding: 8px 10px; margin: 8px 0; font-size: 13px; }
   .assign { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; font-weight: bold; margin: -4px 0 10px 4px; }
   .assign select { width: auto; max-width: 100%; display: inline-block; margin: 0; padding: 4px 6px; }
-  .due-head { margin: 10px 0 2px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: .03em; color: var(--brand); }
+  .due-head { margin: 10px 0 2px; font-size: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: .03em; color: var(--brand-text); }
   .set-due { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
   .set-due input { width: 124px; display: inline-block; margin: 0; padding: 4px 6px; }
   details.also-box { border: 1px dashed var(--rule); padding: 6px 10px; margin-top: 10px; }
-  details.also-box > summary { cursor: pointer; font-size: 12px; font-weight: bold; color: var(--brand); }
+  details.also-box > summary { cursor: pointer; font-size: 12px; font-weight: bold; color: var(--brand-text); }
   .also-box label { display: inline-flex; align-items: center; gap: 6px; font-weight: normal; margin: 4px 12px 2px 0; }
   .also-box input { width: auto; margin: 0; }
   button.nav-item.nav-sub { padding-left: 24px; font-size: 13px; }
   .nav .nav-label { margin-top: 12px; }
   .layer-group { margin: 0 0 12px; }
-  h2.layer-group-head { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--brand); margin: 16px 2px 6px;
+  h2.layer-group-head { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--brand-text); margin: 16px 2px 6px;
     padding-left: 8px; border-left: 4px solid var(--brand); }
 
   /* ===== Log maintenance window, task form, reminders, toast ===== */
@@ -481,6 +516,197 @@
     .logo img { margin-left: auto; }
   }
 </style>
+<!-- ===== Vessel R.E. shared branding: identical block on every page. Settings live in localStorage["vessel-brand"]
+     (accent, logo, name, phone, email, brokerage, photo, showFooter); they are never written into exported files. Also: ?demo=1 shows sample buttons, ?advanced=1 shows advanced panels. ===== -->
+<style id="vr-brand-css">
+  .vr-print-footer { display: none; }
+  .logo-placeholder { display: inline-block; font: 11px Arial, Helvetica, sans-serif; color: #444; border: 1px dashed #b5b5b5; border-radius: 3px; padding: 6px 12px; }
+  html:not(.vr-demo) [data-demo] { display: none !important; }
+  html:not(.vr-advanced) [data-advanced] { display: none !important; }
+  details.vr-brand { border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; padding: 6px 10px; margin: 0 0 10px; background: #fff; }
+  details.vr-brand > summary { cursor: pointer; font-weight: bold; font-size: 13px; color: var(--brand-text); }
+  .vr-brand-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 12px; margin-top: 8px; }
+  .vr-brand label { display: block; font-size: 12px; font-weight: bold; color: var(--ink); }
+  .vr-brand input[type=text], .vr-brand input[type=email], .vr-brand input[type=tel], .vr-brand input:not([type]) {
+    display: block; width: 100%; margin-top: 2px; padding: 5px 7px; font: 13px Arial, sans-serif; border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; background: #fff; color: var(--ink); }
+  .vr-brand input[type=color] { display: block; width: 64px; height: 34px; margin-top: 2px; padding: 0 2px; border: 1px solid var(--rule, #b5b5b5); border-radius: 3px; background: #fff; }
+  .vr-brand .vr-check { display: flex; align-items: center; gap: 6px; font-weight: normal; }
+  .vr-brand .vr-check input { width: 18px; height: 18px; margin: 0; }
+  .vr-brand-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .vr-brand button { background: var(--primary); color: var(--on-primary); border: 0; border-radius: 3px; padding: 6px 12px; font: bold 12px Arial, sans-serif; cursor: pointer; }
+  .vr-brand button.vr-ghost { background: #fff; color: var(--brand-text); border: 1px solid var(--brand); }
+  .vr-brand .vr-note { font-size: 11.5px; color: #444; margin: 8px 0 0; }
+  .vr-brand .vr-logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+  .vr-brand .vr-logo-prev img { display: block; max-height: 34px; max-width: 150px; }
+  @media print {
+    details.vr-brand, .logo-placeholder { display: none !important; }
+    .vr-print-footer { display: block; position: fixed; right: 0; bottom: 0; font: 8pt Arial, Helvetica, sans-serif; color: #444; }
+    html.vr-no-footer .vr-print-footer { display: none !important; }
+  }
+</style>
+<script id="vr-brand-js">
+(function () {
+  "use strict";
+  var KEY = "vessel-brand", GOLD = "#d4a94a", BG = "#fbf7ee", INK = "#1f2a24";
+  var TEXT_FIELDS = [["name", "Agent name"], ["phone", "Phone"], ["email", "Email"], ["brokerage", "Brokerage"]];
+  var root = document.documentElement, q = location.search;
+  if (/[?&]demo=1(&|$)/.test(q)) root.classList.add("vr-demo");
+  if (/[?&]advanced=1(&|$)/.test(q)) root.classList.add("vr-advanced");
+
+  function load() {
+    try { var o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function store(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+  function hex(v) {
+    v = String(v || "").trim().toLowerCase();
+    if (/^#[0-9a-f]{3}$/.test(v)) v = "#" + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return /^#[0-9a-f]{6}$/.test(v) ? v : "";
+  }
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function toHex(c) { return "#" + c.map(function (x) { x = Math.max(0, Math.min(255, Math.round(x))); return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
+  function mix(a, b, t) { var x = rgb(a), y = rgb(b); return toHex(x.map(function (v, i) { return v + (y[i] - v) * t; })); }
+  function lum(h) {
+    var w = [0.2126, 0.7152, 0.0722];
+    return rgb(h).reduce(function (s, v, i) { v /= 255; return s + w[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0);
+  }
+  function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+
+  // Saved settings. Agent fields that were never saved stay undefined so each page keeps its own default.
+  function get() {
+    var o = load(), b = { accent: hex(o.accent) || GOLD, logo: typeof o.logo === "string" ? o.logo : "", showFooter: o.showFooter !== false };
+    TEXT_FIELDS.forEach(function (f) { if (typeof o[f[0]] === "string") b[f[0]] = o[f[0]]; });  // absent = page default
+    if (typeof o.photo === "string" && o.photo) b.photo = o.photo;   // agent photo (maintenance log message bubble)
+    return b;
+  }
+  // Accent -> fill, darker shade, readable text color (never gold-on-cream), light wash and the text color on a fill.
+  function palette(accent) {
+    if (accent === GOLD) return { brand: GOLD, dark: "#a8812c", text: "#7a5a12", tint: "#f6edd9", on: INK };
+    var text = accent, n = 0;
+    while ((contrast(text, "#ffffff") < 4.5 || contrast(text, BG) < 4.5) && n++ < 30) text = mix(text, "#000000", 0.08);
+    return { brand: accent, dark: mix(accent, "#000000", 0.2), text: text, tint: mix(accent, "#ffffff", 0.88),
+      on: contrast(accent, "#ffffff") >= contrast(accent, INK) ? "#ffffff" : INK };
+  }
+  function apply(b) {
+    var p = palette(b.accent);
+    root.style.setProperty("--brand", p.brand);
+    root.style.setProperty("--brand-dark", p.dark);
+    root.style.setProperty("--brand-text", p.text);
+    root.style.setProperty("--brand-tint", p.tint);
+    root.style.setProperty("--on-brand", p.on);
+    root.classList.toggle("vr-no-footer", !b.showFooter);
+  }
+  apply(get());
+
+  function notify() {
+    var b = get();
+    apply(b);
+    sync();
+    if (typeof window.vesselBrandRender === "function") window.vesselBrandRender(b);
+  }
+  function set(key, val) {
+    var o = load();
+    if (val === undefined) delete o[key]; else o[key] = val;
+    store(o);
+    notify();
+  }
+  window.VesselBrand = { get: get, set: set, palette: palette, placeholder: placeholder, KEY: KEY, GOLD: GOLD };
+  window.addEventListener("storage", function (e) { if (e.key === KEY) notify(); });
+  // Neutral stand-in shown where the logo goes until the agent uploads one (not printed).
+  function placeholder() { var s = document.createElement("span"); s.className = "logo-placeholder"; s.textContent = "Your logo"; return s; }
+
+  /* ---------- Branding panel: fills any <details data-brand-panel>. Fields a page already has (data-brand="name" ...) are reused. ---------- */
+  function mk(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === "text") n.textContent = attrs[k]; else n.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var panels = [];
+  function readLogo(file, done, fail) {
+    if (!/^image\/(png|jpe?g|gif|webp|svg\+xml)$/i.test(file.type)) { fail("Logo must be a PNG, JPG, GIF, WEBP or SVG image."); return; }
+    var reader = new FileReader();
+    reader.onerror = function () { fail("Could not read that image file."); };
+    reader.onload = function () {
+      var src = String(reader.result);
+      if (file.type === "image/svg+xml") { done(src); return; }
+      var img = new Image();
+      img.onload = function () {
+        if (img.naturalHeight <= 300) { done(src); return; }
+        var c = document.createElement("canvas"), s = 300 / img.naturalHeight;
+        c.width = Math.round(img.naturalWidth * s); c.height = 300;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        done(c.toDataURL("image/png"));
+      };
+      img.onerror = function () { fail("Could not read that image file."); };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  }
+  function build(panel) {
+    var grid = panel.querySelector(".vr-brand-grid") || panel.appendChild(mk("div", { "class": "vr-brand-grid" }));
+    var first = grid.firstChild;
+    var color = mk("input", { type: "color", "data-brand": "accent", "aria-label": "Accent color" });
+    color.addEventListener("input", function () { set("accent", hex(color.value) || GOLD); });
+    var file = mk("input", { type: "file", accept: "image/png,image/jpeg,image/gif,image/webp,image/svg+xml", hidden: "hidden" });
+    var msg = mk("span", { "class": "vr-note", "data-brand-msg": "1" });
+    var prev = mk("span", { "class": "vr-logo-prev", "data-brand-logo-preview": "1" });
+    var up = mk("button", { type: "button", "data-brand-action": "upload-logo", text: "Upload logo" });
+    var rm = mk("button", { type: "button", "class": "vr-ghost", "data-brand-action": "remove-logo", text: "Remove logo" });
+    up.addEventListener("click", function () { file.click(); });
+    rm.addEventListener("click", function () { set("logo", undefined); msg.textContent = "Logo removed."; });
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      file.value = "";
+      if (!f) return;
+      readLogo(f, function (src) {
+        var o = load(); o.logo = src;
+        if (!store(o)) { msg.textContent = "That logo is too large to save on this device."; return; }
+        msg.textContent = "Logo saved."; notify();
+      }, function (m) { msg.textContent = m; });
+    });
+    grid.insertBefore(mk("label", null, ["Accent color", color]), first);
+    grid.insertBefore(mk("label", null, ["Logo", mk("span", { "class": "vr-logo-row" }, [up, rm, prev]), msg, file]), first);
+    TEXT_FIELDS.forEach(function (f) {
+      var inp = panel.querySelector('[data-brand="' + f[0] + '"]');
+      if (!inp) {
+        inp = mk("input", { type: f[0] === "email" ? "email" : f[0] === "phone" ? "tel" : "text", maxlength: "120", "data-brand": f[0], autocomplete: "off" });
+        grid.appendChild(mk("label", null, [f[1], inp]));
+      }
+      inp.addEventListener("input", function () { set(f[0], inp.value.trim()); });
+    });
+    var foot = mk("input", { type: "checkbox", "data-brand": "showFooter" });
+    foot.addEventListener("change", function () { set("showFooter", foot.checked); });
+    grid.appendChild(mk("label", { "class": "vr-check" }, [foot, "Show footer on printed pages"]));
+    var gold = mk("button", { type: "button", "class": "vr-ghost", "data-brand-action": "gold", text: "Gold Standard" });
+    gold.addEventListener("click", function () { set("accent", undefined); });
+    panel.appendChild(mk("div", { "class": "vr-brand-actions" }, [gold]));
+    panel.appendChild(mk("p", { "class": "vr-note", text: "Saved on this device and shared by the maintenance log, the updates page and both ROI calculators." }));
+    panels.push(panel);
+  }
+  function sync() {
+    var b = get();
+    panels.forEach(function (p) {
+      var c = p.querySelector('[data-brand="accent"]'); if (c) c.value = b.accent;
+      var f = p.querySelector('[data-brand="showFooter"]'); if (f) f.checked = b.showFooter;
+      TEXT_FIELDS.forEach(function (t) {
+        var inp = p.querySelector('[data-brand="' + t[0] + '"]');
+        if (inp && b[t[0]] !== undefined && document.activeElement !== inp && inp.value !== b[t[0]]) inp.value = b[t[0]];
+      });
+      var pv = p.querySelector("[data-brand-logo-preview]");
+      if (pv) { pv.innerHTML = ""; if (b.logo) { var im = new Image(); im.alt = "Uploaded logo"; im.src = b.logo; pv.appendChild(im); } }
+      var rmb = p.querySelector('[data-brand-action="remove-logo"]'); if (rmb) rmb.hidden = !b.logo;
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    var name = typeof BRAND_NAME !== "undefined" ? BRAND_NAME : "Vessel R.E.";
+    document.body.appendChild(mk("div", { "class": "vr-print-footer", "aria-hidden": "true", text: "Record maintained via " + name }));
+    Array.prototype.forEach.call(document.querySelectorAll("[data-brand-panel]"), build);
+    sync();
+    if (typeof window.vesselBrandRender === "function") window.vesselBrandRender(get());
+  });
+})();
+</script>
 </head>
 <body>
 
@@ -524,12 +750,18 @@
       </div>
       <div class="right">
         <div class="logo" id="logo"></div>
+        <p class="agent-name" id="hdrAgent"></p>
+        <p class="agent-line" id="hdrBrokerage"></p>
+        <p class="agent-line" id="hdrContact"></p>
       </div>
     </div>
 
     <div class="grid" id="propFields">
       <label class="span2">Property address
         <input id="address" type="text" maxlength="120" placeholder="123 Main St, Naperville, IL 60540" autocomplete="off" enterkeyhint="next">
+      </label>
+      <label>Property owner (optional)
+        <input id="owner" type="text" maxlength="100" placeholder="Owner name" autocomplete="off" enterkeyhint="next">
       </label>
       <label>As of
         <input type="date" id="asOf" enterkeyhint="done">
@@ -539,10 +771,11 @@
 
     <div class="toolbar">
       <button type="button" id="btnExport">Export JSON</button>
+      <button type="button" id="btnSnapshot">Export read-only record (HTML)</button>
       <button type="button" id="btnImport">Import JSON</button>
       <button type="button" id="btnCopy">Copy for Updates Sheet</button>
       <button type="button" id="btnPrint">Print Passport</button>
-      <button type="button" class="ghost" id="btnSample">Load test data</button>
+      <button type="button" class="ghost" id="btnSample" data-demo>Load test data</button>
       <span id="clearSlot"></span>
     </div>
     <label class="note" style="margin-top:8px">Import mode
@@ -559,6 +792,8 @@
 
   <!-- ===================== HOME: layers, top to bottom ===================== -->
   <div class="view" id="viewHome">
+    <section class="sheet review" id="reviewPanel" hidden aria-labelledby="reviewHead"></section>
+
     <details class="sheet layer" id="layer-due" data-layer="due">
       <summary><h2>Due &amp; upcoming <span class="count-inline" id="dueCount"></span></h2></summary>
       <div class="toolbar" style="margin-top:0"><button type="button" class="small ghost" id="btnDueAddTask">Add task</button></div>
@@ -639,6 +874,7 @@
           <input id="cDesc" type="text" maxlength="160" placeholder="Architectural asphalt shingles" enterkeyhint="next">
           <span class="err" id="err-cDesc"></span>
         </label>
+        <p class="move-offer span3" id="moveOffer" hidden></p>
         <label>Install date
           <input id="cInstall" type="text" maxlength="10" placeholder="MM/YYYY or YYYY" enterkeyhint="next">
           <span class="note">Leave blank if unknown.</span>
@@ -672,6 +908,7 @@
           <select id="cTier" enterkeyhint="next"></select>
           <span class="note" id="note-cTier"></span>
         </label>
+        <label class="check span2"><input type="checkbox" id="cPaper"> Paper record on hand (not uploaded)</label>
         <details class="labels-help" data-nonav="1"><summary>What do these labels mean?</summary><p data-labels-help></p></details>
         <label class="span2">Notes (permit number, documents)
           <input id="cEvidence" type="text" maxlength="200" placeholder="e.g. Warranty card in the kitchen drawer" enterkeyhint="done">
@@ -685,26 +922,28 @@
       </div>
       <p class="status" id="compStatus" role="status"></p>
     </form>
+    <div class="seed-step" id="seedStep" hidden></div>
   </section>
 
   <!-- ===================== VIEW: SETTINGS (assumptions) ===================== -->
   <section class="sheet view" id="viewSettings" hidden>
+    <p class="portability" id="portability">Your record belongs to you. Export everything at any time (JSON for data, PDF for print). If this service ever shuts down, nothing you've entered is trapped.</p>
+    <div class="toolbar" style="margin-top:0"><button type="button" class="small ghost" id="btnReopenReview">Reopen import review</button></div>
+    <p class="status" id="reviewStatus" role="status"></p>
+    <details class="vr-brand" data-brand-panel><summary>Branding</summary><div class="vr-brand-grid"></div></details>
+    <div class="agent-photo" data-nonav="1"><span>Agent photo (message bubble)</span>
+      <label class="btn small ghost file-btn">Upload photo<input type="file" id="photoFile" accept="image/*" aria-label="Upload agent photo"></label>
+      <button type="button" class="small ghost" id="btnPhotoRemove">Remove photo</button>
+    </div>
     <h2>Settings: starting assumptions, edit as needed</h2>
     <h3>Expected life per system (years)</h3>
     <p class="hint">Used as the default when you add a component. Changing a value here does not change components already added; edit the component instead.</p>
     <div class="life-grid" id="lifeGrid"></div>
-    <h3>Default recurring tasks</h3>
-    <p class="hint">Seeded onto each new component of that system. Interval in months (1 to 480). A task with “only for items containing” words goes only on items whose description has one of them as a whole word (e.g. “dryer”); “not for items containing” words keep it off (e.g. “strip” for heat strips). When two or more items in one system get the same task, it becomes one task for the whole system.</p>
-    <div class="task-grid" id="taskGrid"></div>
-    <div class="grid" style="margin-top:10px">
-      <label>System <select id="ntSystem"></select></label>
-      <label>Task <input id="ntName" type="text" maxlength="80"></label>
-      <label>Every (months) <input id="ntMonths" type="text" inputmode="numeric"><span class="err" id="err-nt"></span></label>
-      <label class="span3">Only for items containing (optional, comma-separated) <input id="ntMatch" type="text" maxlength="120" placeholder="e.g. dryer"></label>
-      <label class="span3">Not for items containing (optional, comma-separated) <input id="ntExclude" type="text" maxlength="120" placeholder="e.g. strip"></label>
-    </div>
+    <h3>Item library: expected life and suggested tasks by item type</h3>
+    <p class="hint">The item type is found from the description (whole words, plurals OK; the first matching row wins). It sets the expected life and the suggested tasks of new items. Leave life blank to use the system's expected life above. Interval in months (1 to 480). When two or more items in one system get the same task, it becomes one task for the whole system once added.</p>
+    <div id="itemLib"></div>
     <div class="toolbar">
-      <button type="button" class="small" id="btnAddDefaultTask">Add default task</button>
+      <button type="button" class="small" id="btnAddItemType">Add item type</button>
       <button type="button" class="small ghost" id="btnDedupe">Remove duplicate tasks</button>
       <span id="resetSlot"></span>
     </div>
@@ -729,6 +968,9 @@
     </div>
     <div class="right">
       <div class="logo" id="ppLogo"></div>
+      <p class="agent-name" id="ppAgent"></p>
+      <p class="agent-line" id="ppBrokerage"></p>
+      <p class="agent-line" id="ppContact"></p>
     </div>
   </div>
   <p class="legend" id="ppLegend"></p>
@@ -737,7 +979,9 @@
     <thead><tr><th>System</th><th>Component</th><th>Installed</th><th>Age / life remaining</th><th>Evidence</th></tr></thead>
     <tbody id="ppEmpty"></tbody>
   </table>
-  <p class="footer">Records as entered by the owner. Evidence label shown for each item; a label is not a guarantee. Not an inspection or appraisal.</p>
+  <p class="footer">Records as entered by the owner or agent. Evidence label shown for each item; a label is not a guarantee. Not an inspection or appraisal.</p>
+  <p class="build-stamp" style="font-size:10px;color:#555;margin:4px 0 0">Build <span id="buildStamp"></span></p>
+  <p class="footer vr-disclaimer">Prepared with Vessel R.E. Not affiliated with any brokerage. Brokerage names and logos belong to their owners.</p>
 </div>
 
 <!-- ===================== FILE VIEWER ===================== -->
@@ -764,6 +1008,34 @@
     <div id="logMount" hidden></div>
   </div>
 </div>
+<!-- ===================== VERIFY WINDOW ===================== -->
+<div class="modal" id="verifyModal" hidden role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="verifyTitle">Verify</h2>
+      <button type="button" class="small ghost" id="verifyClose">Close</button>
+    </div>
+    <p class="hint" id="verifyWhat"></p>
+    <form id="verifyForm" novalidate>
+      <div class="grid">
+        <label>Who is verifying (name) <input id="vName" type="text" maxlength="100"><span class="err" id="err-vName"></span></label>
+        <label>Role <select id="vRole"></select></label>
+        <label>License number (optional) <input id="vLicense" type="text" maxlength="60"></label>
+        <label>Date <input id="vDate" type="text" maxlength="10" placeholder="MM/DD/YYYY"><span class="err" id="err-vDate"></span></label>
+        <label>What is the source?
+          <select id="vKind"><option value="">Choose&hellip;</option><option value="permit">Permit</option><option value="invoice">Invoice or receipt</option><option value="inspection">Inspection report</option><option value="other">Other</option></select>
+          <span class="err" id="err-vKind"></span></label>
+        <label class="span2"><span id="vSourceLabel">Source details (required)</span> <input id="vSource" type="text" maxlength="160" placeholder="Permit number, invoice number, report name&hellip;"><span class="err" id="err-vSource"></span></label>
+        <label class="span3">Note (optional) <input id="vNote" type="text" maxlength="200"></label>
+      </div>
+      <div class="toolbar">
+        <button type="submit" id="vSave">Save verification</button>
+        <button type="button" class="ghost" id="verifyCancel">Cancel</button>
+      </div>
+      <p class="status" id="verifyStatus" role="status"></p>
+    </form>
+  </div>
+</div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
 
 <!-- ===================== MESSAGE BUBBLE (placeholder) ===================== -->
@@ -779,11 +1051,10 @@
 </div>
 
 <script>
-/* ===== LOGO =====
-   Optional: paste a Base64-encoded image between the quotes below to show a logo
-   (raw Base64 or a full data:image/...;base64,... URI). Left blank by default. */
 /* Line under "Vessel R.E." in the sidebar. */
 const TAGLINE = "Home records";
+/* Name shown in the read-only record's footer: "Record maintained via BRAND_NAME". */
+const BRAND_NAME = "Vessel R.E.";
 
 /* ===== SYSTEM MAPPING (edit as needed) =====
    Used for imports and for manual items. Each line: [system id, or [primary id, also-serves id...], "comma-separated words"].
@@ -816,7 +1087,6 @@ const SYSTEM_MAP = [
   ["perimeter", "smoke detector, smoke alarm, smoke, co detector, co alarm, carbon monoxide, grading, swale, fence, sprinkler, irrigation, pool, spa, hot tub, garage door opener, opener, radon, radon mitigation, fireplace, retaining wall, security system"]
 ];
 
-const LOGO_B64 = "";
 
 (function () {
   "use strict";
@@ -824,6 +1094,9 @@ const LOGO_B64 = "";
   /* =========================================================
      CONSTANTS
      ========================================================= */
+  // BUILD 2026-12-28: v7 imported into the clean repo; BUILD stamp added, no logic change.
+  var BUILD = "2026-12-28 · v7 (clean repo)";
+  if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
   var AGENT_KEY = "vessel-maintenance-agent";
@@ -917,6 +1190,10 @@ const LOGO_B64 = "";
     { id: "deferred-maintenance", label: "Deferred maintenance" }, { id: "evaluate", label: "Evaluate" },
     { id: "upgrade", label: "Upgrade" }, { id: "plan-ahead", label: "Plan ahead" }
   ];
+  var ROLES = ["Owner", "Contractor", "Agent", "Inspector", "Other"];   // logged by / verified by
+  var PAPER_NOTE = "Paper record on hand (not uploaded)";
+  var DISCLAIMER = "Prepared with Vessel R.E. Not affiliated with any brokerage. Brokerage names and logos belong to their owners.";
+  var SOURCE_KINDS = { permit: "Permit", invoice: "Invoice or receipt", inspection: "Inspection report", other: "Other" };
   var FINDING_TAGS = ["safety", "defect", "repair", "deferred-maintenance", "evaluate"];   // inspection findings
   var MAX_INTERVAL = 480;   // 40 years
   var AUTO_EVAL = "evaluate-replacement";   // older automatic "Evaluate replacement" tasks (now an idea, see REPLACE_RULE)
@@ -929,10 +1206,39 @@ const LOGO_B64 = "";
     { id: "photo", label: "Photo" }, { id: "warranty", label: "Upload Warranty (if any)", short: "Warranty" }
   ];
   var ALL_FILE_KINDS = FILE_KINDS.concat([{ id: "other", label: "Other" }]);   // "other" comes from older records
-  var PROOF_KINDS = ["receipt", "invoice", "photo"];   // these make a record "Receipt/photo attached"
   var REMINDERS = [{ id: "1m", label: "1 month before" }, { id: "1w", label: "1 week before" }, { id: "1d", label: "1 day before" }];
   var FILE_TYPES = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
-  var MAX_FILE = 10 * 1024 * 1024;
+  var MAX_PDF = 10 * 1024 * 1024;     // PDFs are kept as they are
+  var MAX_PHOTO = 30 * 1024 * 1024;   // photos are shrunk before saving
+  var PHOTO_EDGE = 2000;              // longest side of a saved photo, px (JPEG, quality 0.8)
+
+  // Item library (editable in Settings): the item type found from the description sets expected life and
+  // suggested tasks. First matching row wins; words are whole words, plurals OK. "alt" = another system the type may sit in.
+  var DEFAULT_ITEM_TYPES = [
+    { id: "water-heater-tankless", label: "Water heater (tankless)", systemId: "water-heating", words: "tankless, tankless water heater, on-demand water heater",
+      exclude: "", life: 20, tasks: [{ name: "Descale", interval_months: 12 }] },
+    { id: "water-heater-tank", label: "Water heater (tank)", systemId: "water-heating", words: "water heater, hot water heater, hot water tank, heat pump water heater",
+      exclude: "", life: 12, tasks: [{ name: "Flush tank", interval_months: 12 }, { name: "Test pressure relief valve", interval_months: 12 },
+      { name: "Check anode rod", interval_months: 36 }] },
+    { id: "heat-pump", label: "Heat pump", systemId: "heating", alt: "cooling", words: "heat pump, mini split",
+      exclude: "strip, aux heat, auxiliary heat, emergency heat", life: 15,
+      tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 }] },
+    { id: "furnace", label: "Furnace", systemId: "heating", words: "furnace", exclude: "", life: 18,
+      tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 },
+      { name: "Test carbon monoxide detector", interval_months: 6 }] },
+    { id: "boiler", label: "Boiler", systemId: "heating", words: "boiler", exclude: "", life: null, tasks: [] },
+    { id: "air-conditioner", label: "Air conditioner", systemId: "cooling", words: "air conditioner, air conditioning, central air, ac, a/c, condenser",
+      exclude: "strip, aux heat", life: 15, tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 },
+      { name: "Clean outdoor coils", interval_months: 12 }] },
+    { id: "roof", label: "Roof", systemId: "roofing", words: "roof, roofing, shingle, gutter", exclude: "", life: 25,
+      tasks: [{ name: "Roof check", interval_months: 12 }, { name: "Gutter cleaning", interval_months: 6 }] },
+    { id: "dishwasher", label: "Dishwasher", systemId: "kitchen-appliances", words: "dishwasher", exclude: "", life: 10,
+      tasks: [{ name: "Clean filter", interval_months: 3 }] },
+    { id: "refrigerator", label: "Refrigerator", systemId: "kitchen-appliances", words: "refrigerator, fridge", exclude: "", life: 14,
+      tasks: [{ name: "Clean coils", interval_months: 12 }, { name: "Replace water filter", interval_months: 6 }] },
+    { id: "dryer-vent", label: "Dryer vent", systemId: "laundry", words: "dryer vent, dryer, clothes dryer", exclude: "", life: null,
+      tasks: [{ name: "Dryer vent cleaning", interval_months: 12 }] }
+  ];
   var TABS = [{ id: "details", label: "Details" }, { id: "documents", label: "Documents" }, { id: "maintenance", label: "Maintenance" }];
   var FILES_NOTE = "Files stay on this device. Export JSON backs up the records, not the files.";
 
@@ -982,7 +1288,6 @@ const LOGO_B64 = "";
     name: "", phone: "", email: "",
     brokerage: "", photo: ""
   };
-  var FEEDBACK_EMAIL = "";
 
   /* =========================================================
      SMALL HELPERS
@@ -1022,6 +1327,26 @@ const LOGO_B64 = "";
     var i = Math.max(0, tierIndex(id));
     return el("span", { class: "badge t" + i, text: TIERS[i].label });
   }
+  function normRole(r) {
+    var v = clean(r).toLowerCase();
+    if (!v) return "";
+    return ROLES.filter(function (x) { return x.toLowerCase() === v; })[0] || "Other";
+  }
+  // "Verified by Jane Doe, Inspector, 12/18/2026"
+  function verifiedText(x) {
+    return x && clean(x.verified_by) ? "Verified by " + [x.verified_by, x.verified_role, x.verified_at].filter(Boolean).join(", ") : "";
+  }
+  // "Logged by Joe Smith, Contractor, License 104-012345"
+  function loggedByText(e) {
+    var parts = [clean(e.logged_by_name), clean(e.logged_by_role), clean(e.logged_by_license) ? "License " + clean(e.logged_by_license) : ""].filter(Boolean);
+    return parts.length ? "Logged by " + parts.join(", ") : "";
+  }
+  // Evidence badge with "Verified by ..." under it
+  function badgeBox(x) {
+    var v = verifiedText(x);
+    return el("div", { class: "badge-box" }, [tierBadge(x.verification), v ? el("div", { class: "verified-by", text: v }) : null]);
+  }
+  function canVerify(x) { return tierIndex(x.verification) < TIERS.length - 1; }
   function sysIndex(id) { var i = ALL_SYSTEM_IDS.indexOf(id); return i < 0 ? 99 : i; }
   function isSysId(id) { return ALL_SYSTEM_IDS.indexOf(id) >= 0; }
   function sysLabel(id) {
@@ -1231,7 +1556,7 @@ const LOGO_B64 = "";
   function blankState() {
     return {
       schema_version: SCHEMA_VERSION,
-      property: { address: "" },
+      property: { address: "", owner: "" },
       life_table: clone(DEFAULT_LIFE),
       task_table: clone(DEFAULT_TASKS),
       components: [],
@@ -1364,15 +1689,49 @@ const LOGO_B64 = "";
     }
     return "";
   }
-  function fileProblem(f) {
-    if (!fileType(f)) return "\u201c" + f.name + "\u201d is not a PDF, JPG or PNG file. Choose a PDF, JPG or PNG.";
-    if (f.size > MAX_FILE) return "\u201c" + f.name + "\u201d is " + fmtSize(f.size) + ". The limit is 10 MB per file.";
-    if (f.size === 0) return "\u201c" + f.name + "\u201d is empty.";
-    return "";
+  function isPdfFile(f) { return f.type === "application/pdf" || /\.pdf$/i.test(f.name); }
+  function isImageFile(f) { return /^image\//i.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(f.name); }
+  function decodeImage(file) {
+    function viaImg() {
+      return new Promise(function (resolve, reject) {
+        var u = URL.createObjectURL(file), im = new Image();
+        im.onload = function () { resolve(im); };
+        im.onerror = function () { URL.revokeObjectURL(u); reject(new Error("decode")); };
+        im.src = u;
+      });
+    }
+    return window.createImageBitmap ? createImageBitmap(file).catch(viaImg) : viaImg();
+  }
+  // Photos (up to 30 MB) are saved as JPEG, quality 0.8, at most 2000 px on the long side. PDFs (up to 10 MB) are kept as they are.
+  // -> Promise of { file, thumb } or { error } in plain words.
+  function prepareFile(f) {
+    var name = "\u201c" + f.name + "\u201d";
+    if (!f.size) return Promise.resolve({ error: name + " is empty. Try again." });
+    if (isPdfFile(f)) {
+      if (f.size > MAX_PDF) return Promise.resolve({ error: name + " is " + fmtSize(f.size) + ". PDFs can be up to 10 MB." });
+      return Promise.resolve({ file: f.type === "application/pdf" ? f : new File([f], f.name, { type: "application/pdf" }) });
+    }
+    if (!isImageFile(f)) return Promise.resolve({ error: name + " is not a photo or a PDF. Choose a photo or a PDF file." });
+    if (f.size > MAX_PHOTO) return Promise.resolve({ error: "This photo is " + fmtSize(f.size) + ". Photos can be up to 30 MB." });
+    return decodeImage(f).then(function (img) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, PHOTO_EDGE / Math.max(w, h));
+      var cv = document.createElement("canvas");
+      cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k));
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      if (img.close) img.close();
+      return new Promise(function (resolve) { cv.toBlob(resolve, "image/jpeg", 0.8); });
+    }).then(function (blob) {
+      if (!blob) return { error: "We couldn't save this photo. Try again." };
+      var base = f.name.replace(/\.[^.]*$/, "") || "photo";
+      return { file: new File([blob], base + ".jpg", { type: "image/jpeg" }), thumb: URL.createObjectURL(blob) };
+    }, function () {
+      return { error: "We couldn't read this photo. Try again, or choose a JPG or PNG picture." };
+    });
   }
   // Writes the bytes to IndexedDB, then adds {id, name, type, size, kind, added} to the component.
-  // Files added to an item itself (Documents tab, Add component) upgrade an Owner-entered item to "Receipt/photo attached";
-  // extra.warranty sets the item's "Warranty through" date.
+  // The evidence label follows from the saved files (reconcileDocTiers); extra.warranty sets "Warranty through".
   function storeFiles(c, items, eventId, extra) {
     if (!items.length) {
       if (extra && extra.warranty) { c.warranty_end = extra.warranty; touch(c); commit(); }
@@ -1390,11 +1749,6 @@ const LOGO_B64 = "";
     })).then(function (metas) {
       var live = state.components.filter(function (x) { return x.id === c.id; })[0] || c;
       live.files = (live.files || []).concat(metas);
-      if (!eventId && (live.verification || "owner-entered") === "owner-entered" &&
-          metas.some(function (m) { return PROOF_KINDS.indexOf(m.kind) >= 0; })) {
-        live.verification = "receipt-photo";
-        if (!clean(live.source)) live.source = "Attached: " + metas.map(function (m) { return m.name; }).join(", ");
-      }
       if (extra && extra.warranty) live.warranty_end = extra.warranty;
       touch(live);
       commit();
@@ -1419,30 +1773,43 @@ const LOGO_B64 = "";
       warrantyBox.hidden = !(kindSel.value === "warranty" || pending.some(function (p) { return p.kind === "warranty"; }));
     }
     kindSel.addEventListener("change", showWarranty);
-    var cam = el("input", { type: "file", accept: "image/jpeg,image/png,image/*", capture: "environment", hidden: "hidden" });
-    var pick = el("input", { type: "file", accept: "application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png", multiple: "multiple", hidden: "hidden" });
-    var err = el("span", { class: "err", role: "alert" });
+    // Real file inputs inside labels (never hidden, never clicked by script): phones open the camera / file picker directly.
+    var cam = el("input", { type: "file", accept: "image/*", capture: "environment", class: "file-cover", "aria-label": "Take photo" });
+    var pick = el("input", { type: "file", accept: "application/pdf,image/*", multiple: "multiple", class: "file-cover", "aria-label": "Choose file" });
+    var err = el("p", { class: "err file-err", role: "alert" });
+    var busy = el("p", { class: "note file-busy", role: "status" });
     var list = el("div");
+    var recent = [];   // added right away (Documents tab): name + thumbnail until the list refreshes
     function changed() { draw(); showWarranty(); if (opts.onChange) opts.onChange(); }
     function take(files) {
-      var problems = [];
-      Array.prototype.forEach.call(files || [], function (f) {
-        var p = fileProblem(f);
-        if (p) { problems.push(p); return; }
-        var item = { file: f, kind: kindSel.value };
-        if (onPick) onPick(item); else pending.push(item);
+      var picked = Array.prototype.slice.call(files || []);
+      if (!picked.length) return;
+      var kind = kindSel.value;
+      err.textContent = "";
+      busy.textContent = picked.some(function (f) { return isImageFile(f) && !isPdfFile(f); }) ? "Preparing photo\u2026" : "Preparing file\u2026";
+      Promise.all(picked.map(prepareFile)).then(function (results) {
+        var problems = [];
+        results.forEach(function (r) {
+          if (r.error) { problems.push(r.error); return; }
+          var item = { file: r.file, kind: kind, thumb: r.thumb || "" };
+          if (onPick) { recent.push(item); onPick(item); } else pending.push(item);
+        });
+        busy.textContent = "";
+        err.textContent = problems.join(" ");
+        changed();
       });
-      err.textContent = problems.join(" ");
-      changed();
+    }
+    function itemRow(p, removeFn) {
+      return el("div", { class: "row", "data-pending": p.kind }, [
+        p.thumb ? el("img", { class: "thumb", src: p.thumb, alt: "" }) : null,
+        el("div", { class: "grow" }, [el("b", { text: p.file.name }), " \u00b7 " + kindLabel(p.kind) + " \u00b7 " + fmtSize(p.file.size)]),
+        removeFn ? el("button", { type: "button", class: "small danger", text: "Remove", onclick: removeFn }) : el("span", { class: "note", text: "Saving\u2026" })
+      ]);
     }
     function draw() {
       list.innerHTML = "";
-      pending.forEach(function (p, i) {
-        list.appendChild(el("div", { class: "row", "data-pending": p.kind }, [
-          el("div", { class: "grow" }, [el("b", { text: p.file.name }), " \u00b7 " + kindLabel(p.kind) + " \u00b7 " + fmtSize(p.file.size)]),
-          el("button", { type: "button", class: "small danger", text: "Remove", onclick: function () { pending.splice(i, 1); changed(); } })
-        ]));
-      });
+      pending.forEach(function (p, i) { list.appendChild(itemRow(p, function () { pending.splice(i, 1); changed(); })); });
+      recent.forEach(function (p) { list.appendChild(itemRow(p, null)); });
     }
     cam.addEventListener("change", function () { take(cam.files); cam.value = ""; });
     pick.addEventListener("change", function () { take(pick.files); pick.value = ""; });
@@ -1450,20 +1817,20 @@ const LOGO_B64 = "";
       el("label", { text: onPick ? "Add file" : "Receipts, photos and warranty" }),
       el("div", { class: "filepick-row" }, [
         el("label", null, ["Kind", kindSel]),
-        el("button", { type: "button", class: "small", text: "Take photo", onclick: function () { cam.click(); } }),
-        el("button", { type: "button", class: "small ghost", text: "Choose file", onclick: function () { pick.click(); } })
+        el("label", { class: "btn small file-btn", "data-action": "take-photo" }, ["Take photo", cam]),
+        el("label", { class: "btn small ghost file-btn", "data-action": "choose-file" }, ["Choose file", pick])
       ]),
+      err, busy,
       warrantyBox,
-      el("span", { class: "note", text: "PDF, JPG or PNG, up to 10 MB each. " + FILES_NOTE }),
-      err, list, cam, pick
+      el("span", { class: "note", text: "Photos up to 30 MB (saved smaller), PDFs up to 10 MB. " + FILES_NOTE }),
+      list
     ]);
     return {
       el: root, pending: pending, input: pick, camera: cam,
-      clear: function () { pending.length = 0; err.textContent = ""; warrantyErr.textContent = ""; warrantyIn.value = ""; kindSel.value = "receipt"; draw(); showWarranty(); },
+      clear: function () { pending.length = 0; recent.length = 0; err.textContent = ""; busy.textContent = ""; warrantyErr.textContent = ""; warrantyIn.value = ""; kindSel.value = "receipt"; draw(); showWarranty(); },
       error: function (m) { err.textContent = m || ""; },
       warranty: function () { return warrantyIn.value; },
       warrantyError: function (m) { warrantyErr.textContent = m || ""; },
-      hasProof: function () { return pending.some(function (p) { return PROOF_KINDS.indexOf(p.kind) >= 0; }); },
       hasWarranty: function () { return pending.some(function (p) { return p.kind === "warranty"; }); }
     };
   }
@@ -1542,6 +1909,34 @@ const LOGO_B64 = "";
     }
   }
 
+  // Optional verification record (Verify button): verified_by, verified_role, verified_license, verified_at, verified_source, verified_note.
+  // Returns an error message or "".
+  function copyVerified(src, rec) {
+    if (!clean(src.verified_by)) return "";
+    var at = parseDate(src.verified_at, true);
+    if (!at.ok) return "verified_at " + at.msg;
+    if (!clean(src.verified_source)) return "a verification needs verified_source.";
+    rec.verified_by = clean(src.verified_by);
+    rec.verified_role = normRole(src.verified_role) || "Other";
+    if (clean(src.verified_license)) rec.verified_license = clean(src.verified_license);
+    rec.verified_at = at.blank ? "" : at.text;
+    rec.verified_source = clean(src.verified_source);
+    if (clean(src.verified_note)) rec.verified_note = clean(src.verified_note);
+    // every step taken (the verified_* fields hold the latest one)
+    if (Array.isArray(src.verifications)) {
+      rec.verifications = src.verifications.filter(function (v) { return v && clean(v.by) && clean(v.source); }).map(function (v) {
+        var o = { from: normTier(v.from) || "", to: normTier(v.to) || "", by: clean(v.by), role: normRole(v.role) || "Other", at: clean(v.at), source: clean(v.source) };
+        if (SOURCE_KINDS[clean(v.kind)]) o.kind = clean(v.kind);
+        if (v.result === "note") { o.result = "note"; if (clean(v.reason)) o.reason = clean(v.reason); }
+        if (clean(v.license)) o.license = clean(v.license);
+        if (clean(v.note)) o.note = clean(v.note);
+        return o;
+      });
+      if (!rec.verifications.length) delete rec.verifications;
+    }
+    return "";
+  }
+
   function validateLog(obj, existing) {
     var errors = [];
     function err(m) { if (errors.length < 10) errors.push(m); }
@@ -1572,7 +1967,7 @@ const LOGO_B64 = "";
 
     // property
     if (obj.property != null) {
-      if (typeof obj.property === "object") out.property.address = clean(obj.property.address);
+      if (typeof obj.property === "object") { out.property.address = clean(obj.property.address); out.property.owner = clean(obj.property.owner); }
       else out.property.address = clean(obj.property);
     }
 
@@ -1652,6 +2047,21 @@ const LOGO_B64 = "";
       }
     }
 
+    // item library (optional)
+    if (Array.isArray(obj.item_types)) {
+      out.item_types = [];
+      obj.item_types.forEach(function (t, i) {
+        if (!t || !clean(t.label) || !clean(t.words) || !isSysId(clean(t.systemId))) { err("Item type " + (i + 1) + ": needs a name, words and a system."); return; }
+        var life = t.life == null || clean(t.life) === "" ? null : Number(t.life);
+        if (life !== null && !(life > 0 && life <= 150)) { err("Item type " + (i + 1) + ": life must be 1 to 150 years or blank."); return; }
+        var row = { id: clean(t.id) || uid("it"), label: clean(t.label), systemId: clean(t.systemId), words: clean(t.words), exclude: clean(t.exclude), life: life, tasks: [] };
+        if (isSysId(clean(t.alt))) row.alt = clean(t.alt);
+        (Array.isArray(t.tasks) ? t.tasks : []).forEach(function (k) {
+          if (k && clean(k.name) && validMonths(Number(k.interval_months))) row.tasks.push({ name: clean(k.name), interval_months: Number(k.interval_months) });
+        });
+        out.item_types.push(row);
+      });
+    }
     // tasks that history points at (a misplaced starting task with history is kept)
     var linkedRaw = {};
     (Array.isArray(obj.events) ? obj.events : []).forEach(function (e) { if (e && clean(e.task_id)) linkedRaw[clean(e.task_id)] = true; });
@@ -1662,7 +2072,7 @@ const LOGO_B64 = "";
     // Before schema 3 starting tasks carried no mark: a plain recurring task with a starting-task name counts as one.
     // Tasks added with the task form have reminders and a first due date, so they never count.
     function looksSeeded(t) {
-      return !t.one_time && !t.done && !t.plan && !t.auto && !t.tag && !t.first_due && !t.reminders && !clean(t.notes) && !!defaultNames[t.name.toLowerCase()];
+      return !t.one_time && !t.done && !t.plan && !t.auto && !t.tag && !t.first_due && !t.reminders && !clean(t.notes) && !t.customized && !!defaultNames[t.name.toLowerCase()];
     }
     function isLinked(id) {
       return !!linkedRaw[id] || Object.keys(taskRemap).some(function (k) { return taskRemap[k] === id && linkedRaw[k]; });
@@ -1719,7 +2129,7 @@ const LOGO_B64 = "";
       rec.cost = cost.value;
       rec.cost_basis = clean(c.cost_basis).toLowerCase();
       if (rec.cost_basis && COST_BASES.indexOf(rec.cost_basis) < 0) { err(where + ": cost_basis must be receipt, contractor quote or estimate."); return; }
-      if (c.expected_life_years == null || clean(c.expected_life_years) === "") rec.expected_life_years = out.life_table[rec.systemId];
+      if (c.expected_life_years == null || clean(c.expected_life_years) === "") rec.expected_life_years = lifeFor(rec.systemId, rec.description, out.life_table);
       else {
         var life = Number(c.expected_life_years);
         if (!(life > 0 && life <= 150)) { err(where + ": expected_life_years must be between 0 and 150."); return; }
@@ -1733,13 +2143,16 @@ const LOGO_B64 = "";
       var w = parseDate(c.warranty_end, true);
       if (!w.ok) { err(where + ": warranty_end " + w.msg); return; }
       rec.warranty_end = w.blank ? "" : w.text;
+      if (c.paper_record === true) rec.paper_record = true;
+      var vErr = copyVerified(c, rec);
+      if (vErr) { err(where + ": " + vErr); return; }
       rec.created_at = clean(c.created_at) || now;
       rec.last_modified = clean(c.last_modified) || now;
       if (c.removed_auto != null) {
         if (!Array.isArray(c.removed_auto)) { err(where + ": removed_auto must be a list."); return; }
         rec.removed_auto = c.removed_auto.map(clean).filter(Boolean);
       }
-      if (c.tasks == null) rec.tasks = seedTasks(rec.systemId, out.task_table, rec.description, rec.alsoServes);
+      if (c.tasks == null) rec.tasks = seedTasks(rec.systemId, out.task_table, rec.description, rec.alsoServes, true);
       else if (!Array.isArray(c.tasks)) { err(where + ": tasks must be a list."); return; }
       else {
         rec.tasks = [];
@@ -1764,7 +2177,7 @@ const LOGO_B64 = "";
         if (bad) return;
         // Inspection JSON lists only finding tasks: keep the item's starting recurring tasks too.
         if (isFresh) {
-          seedTasks(rec.systemId, out.task_table, rec.description, rec.alsoServes).forEach(function (s) {
+          seedTasks(rec.systemId, out.task_table, rec.description, rec.alsoServes, true).forEach(function (s) {
             if (!seen[taskKey(s)]) rec.tasks.push(s);
           });
         }
@@ -1772,7 +2185,7 @@ const LOGO_B64 = "";
         // no dryer vent cleaning on a range). A misplaced one with history becomes the fitting task with the same interval
         // (history kept), or stays; without history it is removed. New starting tasks (heat pump service, filter check) are added.
         if (ver < 3) {
-          var fitRows = seedTasks(rec.systemId, out.task_table, rec.description, rec.alsoServes);
+          var fitRows = seedTasksBySystem(rec.systemId, out.task_table, rec.description, rec.alsoServes, true);
           var fitNames = fitRows.map(function (s) { return s.name.toLowerCase(); }), taken = {};
           rec.tasks.forEach(function (t) { if (!t.one_time && !t.done && fitNames.indexOf(t.name.toLowerCase()) >= 0) taken[t.name.toLowerCase()] = true; });
           rec.tasks = rec.tasks.filter(function (t) {
@@ -1901,6 +2314,12 @@ const LOGO_B64 = "";
       if (!cost.ok) { err(where + ": cost must be a dollar amount or blank."); return; }
       rec.cost = cost.value;
       rec.performed_by = clean(e.performed_by);
+      if (clean(e.logged_by_name)) rec.logged_by_name = clean(e.logged_by_name);
+      if (clean(e.logged_by_role)) rec.logged_by_role = normRole(e.logged_by_role);
+      if (clean(e.logged_by_license)) rec.logged_by_license = clean(e.logged_by_license);
+      if (e.paper_record === true) rec.paper_record = true;
+      var evErr = copyVerified(e, rec);
+      if (evErr) { err(where + ": " + evErr); return; }
       rec.evidence = str(e.evidence);
       var nd = parseDate(e.next_due, true);
       if (!nd.ok) { err(where + ": next_due " + nd.msg); return; }
@@ -1933,6 +2352,10 @@ const LOGO_B64 = "";
       out.messages.push(msg);
     });
 
+    if (obj.import_review && typeof obj.import_review === "object" && Array.isArray(obj.import_review.task_ids)) {
+      out.import_review = { created_at: clean(obj.import_review.created_at), n: Number(obj.import_review.n) || obj.import_review.task_ids.length,
+        task_ids: obj.import_review.task_ids.map(clean).filter(Boolean), dismissed: obj.import_review.dismissed === true };
+    }
     if (obj.reminders_fired && typeof obj.reminders_fired === "object" && !Array.isArray(obj.reminders_fired)) {
       Object.keys(obj.reminders_fired).forEach(function (k) { if (obj.reminders_fired[k] === true) out.reminders_fired[k] = true; });
     }
@@ -2093,6 +2516,22 @@ const LOGO_B64 = "";
     }
     if (clean(t.auto)) task.auto = clean(t.auto);
     if (t.seeded === true) task.seeded = true;
+    if (t.status === "suggested" || t.status === "hidden") task.status = t.status;   // a starting task not yet accepted
+    if (t.customized === true) task.customized = true;            // an edited starting task: never combined, re-seeded or replaced
+    if (clean(t.seed_name)) task.seed_name = clean(t.seed_name);  // its starting name
+    if (!task.one_time) {
+      if (clean(t.last_done)) {                                   // last done, set by the owner (no history entry)
+        var lp = parseDate(t.last_done, true);
+        if (!lp.ok) return { error: "last_done " + lp.msg };
+        task.last_done = lp.text;
+      }
+      if (clean(t.next_due)) {                                    // next due set by the owner, until the next completion
+        var np = parseDate(t.next_due, true);
+        if (!np.ok) return { error: "next_due " + np.msg };
+        task.next_due = np.text;
+        task.next_due_base = clean(t.next_due_base);
+      }
+    }
     return { task: task };
   }
   // Inspection finding: shown under "Inspection findings" in its system card.
@@ -2121,16 +2560,41 @@ const LOGO_B64 = "";
   function seedFits(row, description) {
     return (!clean(row.match) || hasWord(row.match, description)) && !(clean(row.exclude) && hasWord(row.exclude, description));
   }
-  // Starting recurring tasks for an item: from its primary system and any system it also serves (no repeats).
-  // Marked "seeded": the same starting task on two or more items of one system becomes one system task (consolidateSeeded).
-  function seedTasks(systemId, table, description, also) {
+  // Item library: the first type whose words are in the description (and none of its "exclude" words).
+  function itemTypes() { return state.item_types || DEFAULT_ITEM_TYPES; }
+  function itemTypeFor(description) {
+    var d = clean(description);
+    if (!d) return null;
+    return itemTypes().filter(function (t) { return hasWord(t.words, d) && !(clean(t.exclude) && hasWord(t.exclude, d)); })[0] || null;
+  }
+  // Expected life of a new item: from its item type, else the system's assumption.
+  function lifeFor(systemId, description, table) {
+    var t = itemTypeFor(description);
+    return t && t.life > 0 ? t.life : (table || state.life_table)[systemId];
+  }
+  // Starting recurring tasks for a new item come from its item type (not its system). Marked "seeded": once added, the same
+  // task on two or more items of one system becomes one system task (consolidateSeeded). suggest = true: created as
+  // suggestions (status "suggested") for the owner to accept, as for new items and imports.
+  function seedTasks(systemId, table, description, also, suggest) {
+    var type = itemTypeFor(description), out = [];
+    (type ? type.tasks : []).forEach(function (row) {
+      var task = { id: uid("t"), name: row.name, interval_months: row.interval_months, start: todayText(), seeded: true };
+      if (suggest) task.status = "suggested";
+      out.push(task);
+    });
+    return out;
+  }
+  // Before the item library, starting tasks came from per-system tables. Kept only to bring older files up to date.
+  function seedTasksBySystem(systemId, table, description, also, suggest) {
     var tbl = table || state.task_table, out = [], seen = {};
     [systemId].concat(also || []).forEach(function (sid) {
       (tbl[sid] || []).forEach(function (row) {
         var k = row.name.toLowerCase();
         if (seen[k] || !seedFits(row, description)) return;
         seen[k] = true;
-        out.push({ id: uid("t"), name: row.name, interval_months: row.interval_months, start: todayText(), seeded: true });
+        var task = { id: uid("t"), name: row.name, interval_months: row.interval_months, start: todayText(), seeded: true };
+        if (suggest) task.status = "suggested";
+        out.push(task);
       });
     });
     return out;
@@ -2173,19 +2637,28 @@ const LOGO_B64 = "";
   // else completion date + interval; with no completion yet, the first due date set on the task, else date added + interval.
   // "Evaluate replacement" and Plan ahead items are undated ideas: never due, never a system's Next, no effect on Maintenance status.
   function isIdeaTask(t) { return t.tag === "plan-ahead" || t.auto === AUTO_EVAL; }
+  // Suggested (and hidden) starting tasks are not active: no due date, no status, no messages until the owner accepts them.
+  function isInactive(t) { return t.status === "suggested" || t.status === "hidden"; }
   function taskDue(c, t) {
-    if (t.done || isIdeaTask(t)) return null;
+    if (t.done || isIdeaTask(t) || isInactive(t)) return null;
     if (t.one_time) {
       var due = parseDate(t.due, true);
       return due.ok && !due.blank ? { ms: due.ms, last: null } : null;
     }
-    var last = taskEvents(c, t)[0] || null;
-    if (last) {
+    // last done: the latest completion in History, or the owner's "last done" date if that is later
+    var ev = taskEvents(c, t)[0] || null, evMs = ev ? (parseDate(ev.date, true).ms || 0) : null;
+    var own = parseDate(t.last_done, true), ownMs = own.ok && !own.blank ? own.ms : null;
+    var last = ev && (ownMs == null || evMs >= ownMs) ? ev : ownMs != null ? { date: t.last_done, owner_set: true } : null;
+    // a next due date the owner set by hand counts until the task is done again
+    var ov = parseDate(t.next_due, true);
+    if (ov.ok && !ov.blank && clean(t.next_due_base) === (last ? last.date : "")) return { ms: ov.ms, last: last };
+    if (last && last === ev) {
       var nd = parseDate(last.next_due, true);
       if (nd.ok && !nd.blank) return { ms: nd.ms, last: last };
       var ld = parseDate(last.date, true);
       if (ld.ok && !ld.blank) return { ms: addMonths(ld.ms, t.interval_months), last: last };
     }
+    if (last) return { ms: addMonths(ownMs, t.interval_months), last: last };
     var fd = parseDate(t.first_due, true);
     if (fd.ok && !fd.blank) return { ms: fd.ms, last: null };
     var st = parseDate(t.start, true);
@@ -2378,6 +2851,7 @@ const LOGO_B64 = "";
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!$("viewer").hidden) closeViewer();
+    else if (!$("verifyModal").hidden) closeVerify();
     else if (!$("logModal").hidden) closeMainLog();
     else if ($("sidebar").classList.contains("open")) closeNav();
   });
@@ -2407,6 +2881,7 @@ const LOGO_B64 = "";
     normalizeAll();
     renderBranding();
     renderNav();
+    renderReview();
     renderDue();
     renderSystemsInner();
     renderIdeas();
@@ -2432,7 +2907,15 @@ const LOGO_B64 = "";
     setText("hdrMeta", asOfMs != null ? "As of " + fmtMs(asOfMs) : "");
     setText("ppAddress", addr || "Property address");
     setText("ppMeta", asOfMs != null ? "As of " + fmtMs(asOfMs) : "");
-    $("msgBy").textContent = "Sent via Vessel.";
+    // agent details from the shared Branding panel (localStorage["vessel-brand"]); never saved in the log or its exports
+    var b = agentInfo();
+    $("msgBy").textContent = clean(b.name) ? "Sent via Vessel on behalf of " + clean(b.name) + "." : "Sent via Vessel.";
+    var contact = [clean(b.phone), clean(b.email)].filter(Boolean).join(" | ");
+    ["hdr", "pp"].forEach(function (p) {
+      setText(p + "Agent", clean(b.name));
+      setText(p + "Brokerage", clean(b.brokerage));
+      setText(p + "Contact", contact);
+    });
   }
 
   // Canonical order (Passport, Updates Sheet copy, pickers)
@@ -2475,13 +2958,12 @@ const LOGO_B64 = "";
   }
   function dueRow(x) {
     var info = TASK_STATUS[x.st];
-    return el("div", { class: "row due-row", "data-task": x.t.id }, [
+    return withDone(el("div", { class: "row due-row", "data-task": x.t.id }, [
       el("div", { class: "grow" }, [el("b", { text: x.t.name }), x.t.tag ? tagEl(x.t.tag) : null,
         el("div", { class: "sub", text: taskOwnerLabel(x) + " \u00b7 due " + fmtMs(x.ms) })]),
       el("span", { class: "pill " + info.cls, text: info.label }),
-      el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete",
-        onclick: function () { openMainLog(x.c ? x.c.id : null, x.t, x.sid); } })
-    ]);
+      doneButton(x.t, x.st, "due")
+    ]), { c: x.c, sid: x.sid }, x.t, "due");
   }
 
   /* ---------- b) Events (History layer and each system card's History) ---------- */
@@ -2500,12 +2982,16 @@ const LOGO_B64 = "";
     var name = x.c ? x.c.description : "Whole system";
     var line = [cap(e.type), eventText(x), typeof e.cost === "number" ? moneyInput(e.cost) : "", e.performed_by,
       task && task.one_time && task.done_event_id === e.id ? "Completed task" : ""].filter(Boolean).join(" \u00b7 ");
+    var lb = loggedByText(e);
     var r = el("div", { class: "row hist-row", role: "button", tabindex: "0", "data-event": e.id, "aria-label": "Open " + name }, [
       el("div", { class: "grow" }, [
         el("b", { text: e.date }), " \u00b7 " + sysLabel(x.sid) + " \u00b7 " + name,
-        el("div", { text: line })
+        el("div", { text: line }),
+        lb ? el("div", { class: "logged-by", "data-logged-by": "1", text: lb }) : null,
+        e.paper_record ? el("div", { class: "logged-by", "data-paper": "1", text: PAPER_NOTE }) : null
       ]),
-      tierBadge(e.verification)
+      badgeBox(e),
+      canVerify(e) ? verifyButton({ kind: "event", e: e }) : null
     ]);
     function open() { if (x.c) openComponent(x.c.id); else openSystem(x.sid); }
     r.addEventListener("click", open);
@@ -2531,7 +3017,7 @@ const LOGO_B64 = "";
       var d = parseDate(c.install_date, false);
       if (!d.ok || d.blank) info.missing++;
       (c.tasks || []).forEach(function (t) {
-        if (t.done) return;
+        if (t.done || isInactive(t)) return;
         var due = taskDue(c, t), st = taskStatus(due);
         if (st === "overdue") info.overdue++;
         if (due && (!info.next || due.ms < info.next.ms)) info.next = { ms: due.ms, t: t, c: c };
@@ -2700,26 +3186,28 @@ const LOGO_B64 = "";
     return d;
   }
   function sysTaskRow(x) {
-    var info = TASK_STATUS[x.st], actionable = x.st === "overdue" || x.st === "duenow" || x.st === "soon";
+    if (isTaskEditing(x.t, "sys")) return taskEditForm(x.c, x.t);
+    var info = TASK_STATUS[x.st];
     var shared = x.c ? [] : sharedNames(x.t);
     var sub = [(x.c ? x.c.description : shared.length ? "For: " + shared.join(", ") : "Whole system"), taskKindText(x.t)];
     if (x.due && !x.t.one_time) sub.push("next " + fmtMs(x.due.ms));
     if (x.t.notes && !x.t.plan) sub.push(x.t.notes);
-    return el("div", { class: "row", "data-task": x.t.id }, [
+    return withDone(el("div", { class: "row", "data-task": x.t.id }, [
       el("div", { class: "grow" }, [el("b", { text: x.t.name }), x.t.tag ? tagEl(x.t.tag) : null,
         x.t.plan ? el("span", { class: "tag", text: "My plan" }) : null,
         el("div", { class: "sub", text: sub.join(" \u00b7 ") })]),
       el("span", { class: "pill " + info.cls, text: info.label }),
-      actionable ? el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete",
-        onclick: function () { openMainLog(x.c ? x.c.id : null, x.t, x.sid); } }) : null,
+      doneButton(x.t, x.st, "sys"),
+      taskEditButton(x.t, "sys"),
       confirmButton("Remove", function () { removeAnyTask(x.c, x.t); })
-    ]);
+    ]), { c: x.c, sid: x.sid }, x.t, "sys");
   }
   // Inspection finding: a one-time to-do with no due date until the seller sets one.
   function findingRow(x) {
+    if (isTaskEditing(x.t, "sys")) return taskEditForm(x.c, x.t);
     var t = x.t, c = x.c, err = el("span", { class: "err" });
     var inp = el("input", { type: "text", maxlength: "10", placeholder: "MM/DD/YYYY", value: t.due || "", "aria-label": "Due date for " + t.name });
-    return el("div", { class: "row", "data-finding": t.id }, [
+    return withDone(el("div", { class: "row", "data-finding": t.id }, [
       el("div", { class: "grow" }, [el("b", { text: t.name }), t.tag ? tagEl(t.tag) : null,
         el("div", { class: "sub", text: (c ? c.description : "Whole system") + " \u00b7 " + (t.due ? TASK_STATUS[x.st].label + " \u00b7 due " + t.due : "No due date") }), err]),
       el("span", { class: "set-due" }, [inp, el("button", { type: "button", class: "small ghost", "data-action": "set-due",
@@ -2730,9 +3218,10 @@ const LOGO_B64 = "";
           if (c) touch(c);
           commit();
         } })]),
-      el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete", onclick: function () { openMainLog(c ? c.id : null, t, x.sid); } }),
+      doneButton(t, x.st, "sys"),
+      taskEditButton(t, "sys"),
       confirmButton("Remove", function () { removeAnyTask(c, t); })
-    ]);
+    ]), { c: c, sid: x.sid }, t, "sys");
   }
   function assignControl(c) {
     var sel = el("select", { "aria-label": "Assign " + c.description + " to a system" }, [el("option", { value: "", text: "Choose\u2026" })]);
@@ -2754,8 +3243,8 @@ const LOGO_B64 = "";
     if (key) state.system_memory[key] = sid;
     if (c.expected_life_years === oldLife && state.life_table[sid]) c.expected_life_years = state.life_table[sid];
     var have = {};
-    (c.tasks || []).forEach(function (t) { have[taskKey(t)] = true; });
-    c.tasks = (c.tasks || []).concat(seedTasks(sid, null, c.description, c.alsoServes).filter(function (t) { return !have[taskKey(t)]; }));
+    (c.tasks || []).forEach(function (t) { have[taskKey(t)] = true; if (t.seed_name) have[taskKey({ name: t.seed_name, one_time: t.one_time })] = true; });
+    c.tasks = (c.tasks || []).concat(seedTasks(sid, null, c.description, c.alsoServes, true).filter(function (t) { return !have[taskKey(t)]; }));
     touch(c);
     commit();
     setStatus("Moved \u201c" + c.description + "\u201d to " + sysLabel(sid) + ". Future imports of this item will go there too.");
@@ -2789,11 +3278,14 @@ const LOGO_B64 = "";
       pills.push(el("button", { type: "button", class: "linkish", "data-action": "also-link", text: "Also: " + sysLabel(sid),
         onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); openSystem(sid); } }));
     });
+    var nSug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; }).length;
+    if (nSug) pills.push(el("button", { type: "button", class: "badge idea", "data-action": "card-suggested", "data-suggested-count": String(nSug), text: nSug + " suggested",
+      onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); showCardFold(c.id, "suggested"); } }));
     if (nIdeas) pills.push(el("button", { type: "button", class: "badge idea", "data-action": "card-ideas", text: "Ideas (" + nIdeas + ")",
       onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); showCardIdeas(c.id); } }));
     pills.push(el("span", { class: "tap", text: "Tap for details" }));
     card.appendChild(el("summary", null, [
-      el("div", { class: "row-top" }, [el("span", { class: "row-name", text: c.description }), tierBadge(c.verification)]),
+      el("div", { class: "row-top" }, [el("span", { class: "row-name", text: c.description }), badgeBox(c)]),
       facts ? el("div", { class: "row-facts", text: facts }) : null,
       li.msg ? el("p", { class: "warn", text: li.msg }) : null,
       el("div", { class: "pills" }, pills)
@@ -2837,11 +3329,12 @@ const LOGO_B64 = "";
   }
   // The Log maintenance window. Without a task it starts with two choices (Upload receipt / Enter manually);
   // from a Complete button it opens straight to the form, pre-filled, with "Mark done only".
-  function openMainLog(cid, task, sid) {
+  function openMainLog(cid, task, sid, date) {
     mainEventForm.reset();
     if (cid) mainEventForm.select(cid);
     else if (sid && task) mainEventForm.select("sys:" + sid);
     if (task) mainEventForm.prefill(task);
+    if (date) mainEventForm.setDate(date);
     closeNav();
     $("logModal").hidden = false;
     document.body.classList.add("modal-open");
@@ -2982,7 +3475,17 @@ const LOGO_B64 = "";
     row("Cost basis", c.cost_basis ? cap(c.cost_basis) : "Not set");
     row("Expected life (assumption)", c.expected_life_years + " yrs");
     row("Warranty through", c.warranty_end || "Not entered");
-    row("Evidence", TIERS[Math.max(0, tierIndex(c.verification))].label + (c.source ? " \u2014 " + c.source : ""));
+    row("Evidence", TIERS[Math.max(0, tierIndex(c.verification))].label + (c.source ? " \u2014 " + c.source : "") +
+      (c.paper_record ? " \u00b7 " + PAPER_NOTE : ""));
+    (c.verifications && c.verifications.length ? c.verifications : verifiedText(c) ? [{ by: c.verified_by, role: c.verified_role, at: c.verified_at,
+      license: c.verified_license, source: c.verified_source, note: c.verified_note, to: c.verification }] : []).forEach(function (v, k, all) {
+      var src = (v.kind ? SOURCE_KINDS[v.kind] + ": " : "") + v.source;
+      if (v.result === "note") row(all.length > 1 ? "Verification note " + (k + 1) : "Verification note", "From " + [v.by, v.role, v.at].filter(Boolean).join(", ") +
+        (v.license ? ", License " + v.license : "") + " \u2014 Source: " + src + (v.reason ? " \u2014 " + v.reason : "") + (v.note ? " \u2014 " + v.note : ""));
+      else row(all.length > 1 ? "Verification " + (k + 1) : "Verification", (v.to ? TIERS[Math.max(0, tierIndex(v.to))].label + ": " : "") +
+        "verified by " + [v.by, v.role, v.at].filter(Boolean).join(", ") + (v.license ? ", License " + v.license : "") +
+        " \u2014 Source: " + src + (v.note ? " \u2014 " + v.note : ""));
+    });
     row("Notes (permit number, documents)", c.evidence);
     row("Property", c.property);
     row("Created / last modified", fmtStamp(c.created_at) + " / " + fmtStamp(c.last_modified));
@@ -2999,6 +3502,7 @@ const LOGO_B64 = "";
     }
     p.appendChild(el("div", { class: "toolbar" }, [
       el("button", { type: "button", class: "small ghost", "data-action": "edit", text: "Edit", onclick: function () { startInlineEdit(c); } }),
+      canVerify(c) ? verifyButton({ kind: "component", c: c }) : null,
       confirmButton("Delete component", function () { deleteComponent(c.id); })
     ]));
     return p;
@@ -3019,7 +3523,18 @@ const LOGO_B64 = "";
       kindSel.value = f.kind;
       kindSel.addEventListener("change", function () { f.kind = kindSel.value; touch(c); save(); });
       var ev = f.event_id ? state.events.filter(function (e) { return e.id === f.event_id; })[0] : null;
+      var thumb = null;
+      if (/^image\//.test(f.type)) {
+        thumb = el("img", { class: "thumb", alt: "" });
+        idbGet(f.id).then(function (rec) {
+          if (!rec) { thumb.remove(); return; }
+          var u = URL.createObjectURL(new Blob([rec.data], { type: f.type }));
+          thumb.onload = function () { URL.revokeObjectURL(u); };
+          thumb.src = u;
+        }).catch(function () { thumb.remove(); });
+      }
       p.appendChild(el("div", { class: "row", "data-file": f.id }, [
+        thumb,
         el("div", { class: "grow" }, [
           el("b", { text: f.name }),
           el("div", { class: "sub", text: "Added " + (f.added || "\u2014") + " \u00b7 " + fmtSize(f.size) +
@@ -3065,12 +3580,17 @@ const LOGO_B64 = "";
     var cIdeas = ideasFor(c).filter(function (x) { return x.state === "active"; });
     if (cIdeas.length) p.appendChild(fold(c.id, "ideas", "Ideas (" + cIdeas.length + ")", cIdeas.map(function (x) { return ideaRow(x, true); })));
 
+    // Suggested tasks (starting tasks not yet accepted), above the active tasks
+    var sugBox = suggestedSection(c);
+    if (sugBox) p.appendChild(sugBox);
+
     // Tasks: recurring and one-time (done one-time tasks move to History)
-    var active = (c.tasks || []).filter(function (t) { return !t.done; });
+    var active = (c.tasks || []).filter(function (t) { return !t.done && !isInactive(t); });
     var count = { overdue: 0, duenow: 0, soon: 0 }, rows = [];
     active.forEach(function (t) {
       var d = taskDue(c, t), st = taskStatus(d), info = TASK_STATUS[st];
       if (count[st] != null) count[st]++;
+      if (isTaskEditing(t, "card:" + c.id)) { rows.push(taskEditForm(c, t)); return; }
       var errSpan = el("span", { class: "err" });
       var editor = null;
       if (!t.one_time) {
@@ -3080,7 +3600,8 @@ const LOGO_B64 = "";
         var apply = function () {
           var m = toMonths(num.value, unit.value);
           if (m == null) { errSpan.textContent = "Enter 1 month to 40 years."; num.classList.add("invalid"); return; }
-          t.interval_months = m; touch(c); commit();
+          if (t.interval_months !== m) { t.interval_months = m; markCustomized(t, t.name); }
+          touch(c); commit();
         };
         num.addEventListener("change", apply);
         unit.addEventListener("change", apply);
@@ -3093,33 +3614,34 @@ const LOGO_B64 = "";
       }
       if (t.plan && typeof t.cost === "number") sub.push("Est. cost: " + moneyInput(t.cost));
       if (t.notes) sub.push(t.notes);
-      var actionable = st === "overdue" || st === "duenow" || st === "soon";
-      rows.push(el("div", { class: "row", "data-task": t.id }, [
+      rows.push(withDone(el("div", { class: "row", "data-task": t.id }, [
         el("div", { class: "grow" }, [
           el("b", { text: t.name }), t.tag ? tagEl(t.tag) : null, t.plan ? el("span", { class: "tag", text: "My plan" }) : null,
           el("div", { class: "sub", text: sub.join(" \u00b7 ") }),
           errSpan
         ]),
         el("span", { class: "pill " + info.cls, "data-status": st, text: info.label }),
-        actionable ? el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete", onclick: function () { openMainLog(c.id, t); } }) : null,
+        doneButton(t, st, "card:" + c.id),
         editor,
+        taskEditButton(t, "card:" + c.id),
         confirmButton("Remove", function () { removeTask(c, t); })
-      ]));
+      ]), { c: c, sid: compSys(c) }, t, "card:" + c.id));
     });
     // System tasks this item shares with other items in its system (a completion logged here counts for all of them)
     var shared = sharedTasks(c);
     shared.forEach(function (t) {
       var d = taskDue(null, t), st = taskStatus(d), info = TASK_STATUS[st];
       if (count[st] != null) count[st]++;
+      if (isTaskEditing(t, "card:" + c.id)) { rows.push(taskEditForm(null, t)); return; }
       var sub = [taskKindText(t), "System task for " + sharedNames(t).join(", "), "Last done: " + (d && d.last ? d.last.date : "not logged")];
       if (d) sub.push("Next due: " + fmtMs(d.ms));
-      var actionable = st === "overdue" || st === "duenow" || st === "soon";
-      rows.push(el("div", { class: "row", "data-task": t.id, "data-shared": "1" }, [
+      rows.push(withDone(el("div", { class: "row", "data-task": t.id, "data-shared": "1" }, [
         el("div", { class: "grow" }, [el("b", { text: t.name }), el("span", { class: "tag", text: sysLabel(t.systemId) + " system" }),
           el("div", { class: "sub", text: sub.join(" \u00b7 ") })]),
         el("span", { class: "pill " + info.cls, "data-status": st, text: info.label }),
-        actionable ? el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete", onclick: function () { openMainLog(c.id, t); } }) : null
-      ]));
+        doneButton(t, st, "card:" + c.id),
+        taskEditButton(t, "card:" + c.id)
+      ]), { c: c, sid: compSys(c) }, t, "card:" + c.id));
     });
     if (!active.length && !shared.length) rows.push(el("p", { class: "empty", text: "No tasks yet." }));
     rows.push(addTaskToggle({ sid: compSys(c), cid: c.id }));
@@ -3142,6 +3664,8 @@ const LOGO_B64 = "";
       if (e.next_due) sub.push("Next due " + e.next_due);
       if (e.source) sub.push("Source: " + e.source);
       if (e.evidence) sub.push("Notes: " + e.evidence);
+      if (loggedByText(e)) sub.push(loggedByText(e));
+      if (e.paper_record) sub.push(PAPER_NOTE);
       var evFiles = (c.files || []).filter(function (f) { return f.event_id === e.id; });
       if (evFiles.length) sub.push("Files: " + evFiles.map(function (f) { return f.name; }).join(", "));
       hRows.push(el("div", { class: "row", "data-event": e.id }, [
@@ -3149,7 +3673,8 @@ const LOGO_B64 = "";
           el("b", { text: e.date }), " \u00b7 " + parts.filter(Boolean).join(" \u00b7 "),
           sub.length ? el("div", { class: "sub", text: sub.join(" \u00b7 ") }) : null
         ]),
-        tierBadge(e.verification),
+        badgeBox(e),
+        canVerify(e) ? verifyButton({ kind: "event", e: e }) : null,
         confirmButton("Delete", function () {
           state.events = state.events.filter(function (x) { return x.id !== e.id; });
           (c.files || []).forEach(function (f) { if (f.event_id === e.id) delete f.event_id; });
@@ -3191,7 +3716,7 @@ const LOGO_B64 = "";
   // "Add task" button + the form below it (system card, component, Due card)
   function addTaskToggle(opts) {
     var box = el("div", { hidden: "hidden" });
-    var btn = el("button", { type: "button", class: "small ghost", "data-action": "add-task", text: "Add task", onclick: function () {
+    var btn = el("button", { type: "button", class: "small ghost", "data-action": "add-task", text: opts.label || "Add task", onclick: function () {
       if (box.hidden) {
         box.innerHTML = "";
         box.appendChild(taskForm({ sid: opts.sid, cid: opts.cid,
@@ -3294,6 +3819,349 @@ const LOGO_B64 = "";
     return form;
   }
 
+  /* ---------- Edit a task in place: name, interval, next due, last done, tag ---------- */
+  var taskEditing = null;   // { id, where } where = "card:<component id>" or "sys"
+  function isTaskEditing(t, where) { return !!taskEditing && taskEditing.id === t.id && taskEditing.where === where; }
+  function taskEditButton(t, where) {
+    return el("button", { type: "button", class: "small ghost", "data-action": "edit-task", text: "Edit",
+      onclick: function () { taskEditing = { id: t.id, where: where }; renderSystems(); } });
+  }
+  // An edited starting task is "customized": consolidation, re-seeding and imports leave it as the owner set it.
+  function markCustomized(t, startName) {
+    if (!t.seeded && !t.customized) return;
+    t.customized = true;
+    if (!t.seed_name) t.seed_name = startName;
+  }
+  function taskEditForm(c, t) {
+    var d = taskDue(c, t), once = !!t.one_time;
+    var name = el("input", { type: "text", maxlength: "80", value: t.name, "aria-label": "Task name" });
+    var yrs = !once && t.interval_months % 12 === 0;
+    var num = el("input", { class: "months", type: "text", inputmode: "numeric", "aria-label": "Repeat every",
+      value: once ? "" : String(yrs ? t.interval_months / 12 : t.interval_months) });
+    var unit = unitSelect(yrs ? "years" : "months");
+    var next = el("input", { type: "text", maxlength: "10", placeholder: "MM/DD/YYYY", "aria-label": once ? "Due date" : "Next due",
+      value: once ? (t.due || "") : d ? fmtMs(d.ms) : "" });
+    var nextShown = clean(next.value);
+    var last = el("input", { type: "text", maxlength: "10", placeholder: "MM/DD/YYYY", "aria-label": "Last done", value: d && d.last ? d.last.date : "" });
+    var tag = el("select", { "aria-label": "Tag" }, [el("option", { value: "", text: "No tag" })].concat(TASK_TAGS.map(function (x) { return el("option", { value: x.id, text: x.label }); })));
+    tag.value = t.tag || "";
+    var err = el("span", { class: "err", role: "alert" });
+    var form = el("form", { class: "task-edit", novalidate: "novalidate", "data-edit-task": t.id }, [
+      el("div", { class: "grid" }, [
+        el("label", { class: "span2" }, ["Name", name]),
+        once ? null : el("label", null, ["Repeat every", el("span", { class: "every" }, [num, unit])]),
+        el("label", null, [once ? "Due date" : "Next due", next]),
+        once ? null : el("label", null, ["Last done (optional)", last]),
+        el("label", null, ["Tag (optional)", tag])
+      ]),
+      t.seeded || t.customized ? el("p", { class: "note", text: "A starting task you edit is kept as you set it; later imports and re-seeding won\u2019t change it." }) : null,
+      err,
+      el("div", { class: "toolbar" }, [
+        el("button", { type: "submit", class: "small", text: "Save" }),
+        el("button", { type: "button", class: "small ghost", "data-action": "cancel-task-edit", text: "Cancel",
+          onclick: function () { taskEditing = null; renderSystems(); } })
+      ])
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var nm = clean(name.value), nd = parseDate(next.value, true), ld = parseDate(last.value, true), m = once ? null : toMonths(num.value, unit.value);
+      if (!nm) { err.textContent = "Enter a name."; return; }
+      if (!once && m == null) { err.textContent = "Repeat every 1 month to 40 years (whole numbers)."; return; }
+      if (!nd.ok) { err.textContent = (once ? "Due date: " : "Next due: ") + nd.msg; return; }
+      if (!once && !ld.ok) { err.textContent = "Last done: " + ld.msg; return; }
+      var before = JSON.stringify(t), startName = t.name;
+      t.name = nm;
+      if (tag.value) t.tag = tag.value; else delete t.tag;
+      if (once) t.due = nd.blank ? "" : nd.text;
+      else {
+        t.interval_months = m;
+        var curLast = d && d.last ? d.last.date : "";
+        if (ld.blank) delete t.last_done;
+        else if (ld.text !== curLast || t.last_done) t.last_done = ld.text;
+        // the next due field counts as set by hand only if the owner changed it; otherwise it follows last done + interval
+        var keepOverride = clean(next.value) === nextShown && t.next_due ? { v: t.next_due, b: t.next_due_base } : null;
+        delete t.next_due; delete t.next_due_base;
+        var d2 = taskDue(c, t);
+        if (keepOverride && d2 && clean(t.last_done || "") === clean(curLast) && keepOverride.b === (d2.last ? d2.last.date : "")) {
+          t.next_due = keepOverride.v; t.next_due_base = keepOverride.b;
+        } else if (!nd.blank && clean(next.value) !== nextShown && (!d2 || d2.ms !== nd.ms)) { t.next_due = nd.text; t.next_due_base = d2 && d2.last ? d2.last.date : ""; }
+      }
+      if (JSON.stringify(t) !== before) markCustomized(t, startName);
+      if (c) touch(c);
+      taskEditing = null;
+      commit();
+      toast("Saved \u201c" + t.name + "\u201d.");
+    });
+    wireEnterNav(form, function () { submitForm(form); });
+    return form;
+  }
+
+  /* ---------- Suggested tasks: starting tasks the owner accepts, dates or hides ---------- */
+  var sugOpen = null;   // { id, mode: "did" | "add" }
+  function todayMs() { return parseDate(todayText(), true).ms; }
+  function suggestedSection(c) {
+    var sug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; });
+    var hid = (c.tasks || []).filter(function (t) { return !t.done && t.status === "hidden"; });
+    if (!sug.length && !hid.length) {
+      if ((c.tasks || []).some(function (t) { return !t.done; }) || sharedTasks(c).length) return null;
+      return fold(c.id, "suggested", "Suggested tasks (0)", [
+        el("p", { class: "empty", "data-no-suggestions": "1", text: "No suggestions for this item yet." }),
+        addTaskToggle({ sid: compSys(c), cid: c.id, label: "Add a task" })
+      ]);
+    }
+    var fs = foldState(c.id), rows = sug.map(function (t) { return suggestionRow(c, t); });
+    if (!sug.length) rows.push(el("p", { class: "empty", text: "No suggestions left." }));
+    if (hid.length) {
+      rows.push(el("p", null, [el("button", { type: "button", class: "linkish", "data-action": "show-hidden",
+        text: (fs.showHidden ? "Close hidden suggestions" : "Hidden suggestions (" + hid.length + ")"),
+        onclick: function () { fs.showHidden = !fs.showHidden; saveUi(); renderSystems(); } })]));
+      if (fs.showHidden) hid.forEach(function (t) {
+        rows.push(el("div", { class: "row", "data-hidden-task": t.id }, [
+          el("div", { class: "grow" }, [el("b", { text: t.name + ", " + everyText(t.interval_months) }), el("div", { class: "sub", text: "Hidden" })]),
+          el("button", { type: "button", class: "small ghost", "data-action": "restore", text: "Show again",
+            onclick: function () { t.status = "suggested"; touch(c); commit(); } })
+        ]));
+      });
+    }
+    return fold(c.id, "suggested", "Suggested tasks (" + sug.length + ")", rows);
+  }
+  function suggestionRow(c, t) {
+    function openForm(mode) { sugOpen = sugOpen && sugOpen.id === t.id && sugOpen.mode === mode ? null : { id: t.id, mode: mode }; renderSystems(); }
+    var row = el("div", { class: "row suggestion", "data-suggested": t.id }, [
+      el("div", { class: "grow" }, [el("b", { text: t.name + ", " + everyText(t.interval_months) }),
+        el("div", { class: "sub", text: "Suggested \u00b7 not scheduled until you add it" })]),
+      el("button", { type: "button", class: "small ghost", "data-action": "already-did", text: "Already did it", onclick: function () { openForm("did"); } }),
+      el("button", { type: "button", class: "small", "data-action": "accept", text: "Add to my tasks", onclick: function () { openForm("add"); } }),
+      el("button", { type: "button", class: "small ghost", "data-action": "hide", text: "Hide",
+        onclick: function () { t.status = "hidden"; if (sugOpen && sugOpen.id === t.id) sugOpen = null; touch(c); commit(); } })
+    ]);
+    if (sugOpen && sugOpen.id === t.id) row.appendChild(sugForm(c, t, sugOpen.mode));
+    return row;
+  }
+  function sugForm(c, t, mode) {
+    var did = mode === "did";
+    var inp = el("input", { type: "text", maxlength: "10", "data-sug-date": t.id, placeholder: did ? "MM/YYYY" : "MM/DD/YYYY",
+      value: did ? todayText() : fmtMs(addMonths(todayMs(), t.interval_months)), "aria-label": did ? "When was it last done?" : "First due date" });
+    var note = el("span", { class: "note" }), err = el("span", { class: "err" });
+    function preview() {
+      var d = parseDate(inp.value, true);
+      note.textContent = !did || !d.ok || d.blank ? "" : "Next due: " + fmtMs(addMonths(d.ms, t.interval_months)) + " (" + everyText(t.interval_months) + " after that).";
+    }
+    inp.addEventListener("input", preview);
+    preview();
+    var form = el("form", { class: "sug-form", novalidate: "novalidate", "data-sug-form": t.id }, [
+      el("label", null, [did ? "When was it last done? (month and year are enough)" : "First due date (one interval from today; change it if you like)", inp, note, err]),
+      el("div", { class: "toolbar" }, [
+        el("button", { type: "submit", class: "small", text: did ? "Save" : "Add to my tasks" }),
+        el("button", { type: "button", class: "small ghost", text: "Cancel", onclick: function () { sugOpen = null; renderSystems(); } })
+      ])
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = parseDate(inp.value, true);
+      if (!d.ok || d.blank) { err.textContent = d.ok ? "Enter a date." : "Date: " + d.msg; return; }
+      if (did && d.ms > todayMs()) { err.textContent = "The date it was last done can\u2019t be in the future."; return; }
+      delete t.status;
+      delete t.next_due; delete t.next_due_base;
+      if (did) { t.last_done = d.text; delete t.first_due; }
+      else { t.first_due = d.text; t.start = todayText(); delete t.last_done; }
+      sugOpen = null;
+      foldState(c.id).tasks = true;
+      touch(c);
+      commit();
+      toast("\u201c" + t.name + "\u201d added to your tasks.");
+    });
+    wireEnterNav(form, function () { submitForm(form); });
+    return form;
+  }
+
+  /* ---------- Done: quick completion of any active task ---------- */
+  var doneOpen = null;   // { id, where }
+  function isDoneOpen(t, where) { return !!doneOpen && doneOpen.id === t.id && doneOpen.where === where; }
+  // Due now, Overdue or Due soon -> the primary button; otherwise a plain text link.
+  function doneButton(t, st, where) {
+    var urgent = st === "overdue" || st === "duenow" || st === "soon";
+    return el("button", { type: "button", class: urgent ? "small" : "linkish", "data-action": "done", "data-urgent": urgent ? "1" : "0", text: "Done",
+      onclick: function () { doneOpen = isDoneOpen(t, where) ? null : { id: t.id, where: where }; render(); } });
+  }
+  function withDone(row, o, t, where) { if (isDoneOpen(t, where)) row.appendChild(donePanel(o, t)); return row; }
+  function eventTypeFor(t) {
+    if (t.tag === "upgrade") return "upgrade";
+    if (t.tag === "plan-ahead" || /replac/i.test(t.name)) return "replacement";
+    if (t.one_time && FINDING_TAGS.indexOf(t.tag) >= 0) return "repair";
+    return "service";
+  }
+  // o = { c (item or null), sid }. Records the event; a one-time task closes, a recurring one restarts from that date.
+  function logTaskDone(o, t, dateText, cost, note) {
+    var now = nowIso();
+    var e = { id: uid("e"), component_id: o.c ? o.c.id : "", task_id: t.id, date: dateText, type: eventTypeFor(t), description: t.name,
+      cost: cost, performed_by: "", evidence: note || "", next_due: "", verification: "owner-entered", source: "",
+      logged_by_role: "Owner", created_at: now, last_modified: now };
+    if (clean(state.property.owner)) e.logged_by_name = clean(state.property.owner);
+    if (!o.c) e.system_id = o.sid;
+    state.events.push(e);
+    if (t.one_time) { t.done = true; t.done_date = dateText; t.done_event_id = e.id; }
+    if (o.c) touch(o.c);
+    return e;
+  }
+  function donePanel(o, t) {
+    var date = el("input", { type: "text", maxlength: "10", value: todayText(), placeholder: "MM/DD/YYYY", "aria-label": "Date done" });
+    var cost = el("input", { type: "text", inputmode: "decimal", placeholder: "$150", "aria-label": "Cost (optional)" });
+    var note = el("input", { type: "text", maxlength: "200", "aria-label": "Note (optional)" });
+    var err = el("span", { class: "err", role: "alert" }), cErr = el("span", { class: "err" });
+    wireMoney(cost, cErr);
+    var form = el("form", { class: "done-panel", novalidate: "novalidate", "data-done-panel": t.id }, [
+      el("div", { class: "grid" }, [
+        el("label", null, ["Date", date]),
+        el("label", null, ["Cost (optional)", cost, cErr]),
+        el("label", null, ["Note (optional)", note])
+      ]),
+      err,
+      el("div", { class: "toolbar" }, [
+        el("button", { type: "submit", class: "small", "data-action": "done-save", text: "Save" }),
+        el("button", { type: "button", class: "small ghost", text: "Cancel", onclick: function () { doneOpen = null; render(); } }),
+        el("button", { type: "button", class: "linkish", "data-action": "more-details", text: "Add receipt or more details", onclick: function () {
+          var d = parseDate(date.value, true);
+          doneOpen = null;
+          render();
+          openMainLog(o.c ? o.c.id : null, t, o.sid, d.ok && !d.blank ? d.text : todayText());
+        } })
+      ])
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = parseDate(date.value, true), cm = moneyError(cost.value);
+      err.textContent = !d.ok ? "Date: " + d.msg : d.blank ? "Enter the date it was done." : "";
+      cErr.textContent = cm;
+      if (!d.ok || d.blank || cm) return;
+      logTaskDone(o, t, d.text, parseMoney(cost.value).value, clean(note.value));
+      doneOpen = null;
+      commit();
+      toast("Recorded \u201c" + t.name + "\u201d as done on " + d.text + ".");
+    });
+    wireEnterNav(form, function () { submitForm(form); });
+    return form;
+  }
+
+  /* ---------- "Your tasks" step after adding a component (never blocks the add) ---------- */
+  function showSeedStep(cid, names) {
+    var box = $("seedStep"), c = compById(cid);
+    box.innerHTML = "";
+    box.hidden = true;
+    if (!c || !names.length) return;
+    var lower = names.map(function (n) { return n.toLowerCase(); });
+    var tasks = (c.tasks || []).concat(sharedTasks(c)).filter(function (t) {
+      return !t.done && !t.one_time && t.seeded && lower.indexOf(t.name.toLowerCase()) >= 0;
+    });
+    if (!tasks.length) return;
+    var rows = tasks.map(function (t) {
+      // "Already did it" always shows the date (today, editable) before anything is saved.
+      var choice = el("select", { "aria-label": "When was " + t.name + " last done?", "data-choice": t.id }, [
+        el("option", { value: "unsure", text: "Not sure" }), el("option", { value: "did", text: "Already did it" })]);
+      var date = el("input", { type: "text", maxlength: "10", placeholder: "MM/YYYY or MM/DD/YYYY", hidden: "hidden", value: todayText(),
+        "aria-label": "Last done date for " + t.name, "data-date": t.id });
+      var err = el("span", { class: "err" });
+      choice.addEventListener("change", function () { date.hidden = choice.value !== "did"; if (!date.hidden) date.focus(); });
+      var shared = !(c.tasks || []).some(function (x) { return x === t; });
+      return { t: t, choice: choice, date: date, err: err, el: el("div", { class: "step-row", "data-step-task": t.id }, [
+        el("div", { class: "grow" }, [el("b", { text: t.name }), el("div", { class: "sub", text: cap(everyText(t.interval_months)) +
+          (shared ? " \u00b7 shared with other " + sysLabel(t.systemId) + " items" : "") }), err]), choice, date]) };
+    });
+    var status = el("p", { class: "status", role: "status" });
+    box.appendChild(el("h3", { text: "Your tasks" }));
+    box.appendChild(el("p", { class: "hint", text: "\u201c" + c.description + "\u201d was added. Already done any of these? The next due date is last done plus the interval. \u201cNot sure\u201d keeps it as a suggestion in the item\u2019s Maintenance tab." }));
+    rows.forEach(function (r) { box.appendChild(r.el); });
+    box.appendChild(el("div", { class: "toolbar" }, [
+      el("button", { type: "button", class: "small", "data-action": "step-finish", text: "Finish", onclick: function () {
+        var bad = false, n = 0;
+        rows.forEach(function (r) {
+          r.err.textContent = "";
+          if (r.choice.value !== "did") return;
+          var p = parseDate(r.date.value, true);
+          if (!p.ok || p.blank) { r.err.textContent = p.ok ? "Enter the date it was last done." : "Date: " + p.msg; bad = true; }
+          else if (p.ms > todayMs()) { r.err.textContent = "The date it was last done can\u2019t be in the future."; bad = true; }
+        });
+        if (bad) return;
+        rows.forEach(function (r) {
+          if (r.choice.value === "unsure") return;
+          r.t.last_done = parseDate(r.date.value, true).text;
+          delete r.t.status;
+          n++;
+        });
+        touch(c);
+        box.hidden = true;
+        commit();
+        setLocalStatus("compStatus", "Added \u201c" + c.description + "\u201d." + (n ? " Last done set for " + plural(n, "task") + "." : ""));
+      } }),
+      el("button", { type: "button", class: "small ghost", "data-action": "step-skip", text: "Skip this step", onclick: function () { box.hidden = true; } })
+    ]));
+    box.appendChild(status);
+    box.hidden = false;
+  }
+
+  /* ---------- One-time review after an import that created tasks ---------- */
+  function reviewItems() {
+    var ir = state.import_review;
+    if (!ir) return [];
+    return allTaskItems().filter(function (x) { return !x.t.done && !isInactive(x.t) && ir.task_ids.indexOf(x.t.id) >= 0; });
+  }
+  function renderReview() {
+    var box = $("reviewPanel"), ir = state.import_review, items = reviewItems();
+    box.innerHTML = "";
+    box.hidden = !ir || ir.dismissed || !items.length;
+    if (box.hidden) return;
+    box.appendChild(el("h2", { id: "reviewHead", text: "We created " + plural(ir.n, "task") + " from this report. Mark any you've already handled." }));
+    var rows = items.map(function (x) {
+      var cb = el("input", { type: "checkbox", "aria-label": "Already handled: " + x.t.name, "data-review": x.t.id });
+      var date = el("input", { type: "text", maxlength: "10", value: todayText(), "aria-label": "Date handled for " + x.t.name });
+      var err = el("span", { class: "err" });
+      return { x: x, cb: cb, date: date, err: err, el: el("div", { class: "review-row", "data-review-row": x.t.id }, [cb,
+        el("div", { class: "grow" }, [el("b", { text: x.t.name }), x.t.tag ? tagEl(x.t.tag) : null,
+          el("div", { class: "sub", text: taskOwnerLabel(x) + " \u00b7 " + (x.t.one_time ? "One-time" : cap(everyText(x.t.interval_months))) }), err]), date]) };
+    });
+    rows.forEach(function (r) { box.appendChild(r.el); });
+    box.appendChild(el("div", { class: "toolbar" }, [
+      el("button", { type: "button", class: "small", "data-action": "review-done", text: "Mark selected done", onclick: function () {
+        var picked = rows.filter(function (r) { return r.cb.checked; }), bad = false;
+        rows.forEach(function (r) { r.err.textContent = ""; });
+        if (!picked.length) { toast("Tick the tasks you've already handled first."); return; }
+        picked.forEach(function (r) {
+          var p = parseDate(r.date.value, true);
+          if (!p.ok || p.blank) { r.err.textContent = p.ok ? "Enter the date." : "Date: " + p.msg; bad = true; }
+        });
+        if (bad) return;
+        picked.forEach(function (r) { recordDoneByOwner(r.x, parseDate(r.date.value, true).text); });
+        ir.task_ids = ir.task_ids.filter(function (id) { return !picked.some(function (r) { return r.x.t.id === id; }); });
+        commit();
+        toast("Marked " + plural(picked.length, "task") + " done and logged " + plural(picked.length, "History entry").replace("entrys", "entries") + ".");
+      } }),
+      el("button", { type: "button", class: "small ghost", "data-action": "review-dismiss", text: "Dismiss", onclick: function () {
+        ir.dismissed = true; save(); renderReview(); setStatus("Import review dismissed. Reopen it any time from Settings.");
+      } })
+    ]));
+  }
+  // History entry for a task the owner says is already handled; one-time tasks close, recurring ones restart from that date.
+  function recordDoneByOwner(x, dateText) {
+    var now = nowIso(), once = !!x.t.one_time;
+    var e = { id: uid("e"), component_id: x.c ? x.c.id : "", task_id: x.t.id, date: dateText, type: once ? "repair" : "service",
+      description: x.t.name, cost: null, performed_by: "", evidence: "", next_due: "", verification: "owner-entered",
+      source: "Marked done by owner", logged_by_role: "Owner", created_at: now, last_modified: now };
+    if (clean(state.property.owner)) e.logged_by_name = clean(state.property.owner);
+    if (!x.c) e.system_id = x.sid;
+    state.events.push(e);
+    if (once) { x.t.done = true; x.t.done_date = dateText; x.t.done_event_id = e.id; }
+    if (x.c) touch(x.c);
+  }
+  $("btnReopenReview").addEventListener("click", function () {
+    if (!state.import_review || !reviewItems().length) { setLocalStatus("reviewStatus", "Nothing to review: no open tasks are left from the last import."); return; }
+    state.import_review.dismissed = false;
+    save();
+    showView("home");
+    render();
+    renderNav();
+    scrollToEl($("reviewPanel"));
+  });
+
   /* ---------- Housekeeping on every render (after load, import and edits). History is never removed. ---------- */
   function isHeatPump(c) { return hasWord("heat pump, mini split", c.description) && !hasWord("water heater", c.description); }
   function isFurnace(c) { return hasWord("furnace, boiler", c.description) && !isHeatPump(c); }
@@ -3336,7 +4204,7 @@ const LOGO_B64 = "";
       var sid = compSys(c);
       if (sid === OTHER_ID) return;
       (c.tasks || []).forEach(function (t) {
-        if (!t.seeded || t.one_time || t.done) return;
+        if (!t.seeded || t.customized || t.one_time || t.done || isInactive(t)) return;
         var k = sid + "|" + t.interval_months + "|" + t.name.toLowerCase();
         if (!groups[k]) { groups[k] = []; order.push(k); }
         groups[k].push({ c: c, t: t });
@@ -3345,7 +4213,7 @@ const LOGO_B64 = "";
     order.forEach(function (k) {
       var list = groups[k], first = list[0], sid = compSys(first.c);
       var target = sysTasks.filter(function (st) {
-        return st.seeded && !st.done && !st.one_time && st.systemId === sid && st.interval_months === first.t.interval_months &&
+        return st.seeded && !st.customized && !st.done && !st.one_time && st.systemId === sid && st.interval_months === first.t.interval_months &&
           st.name.toLowerCase() === first.t.name.toLowerCase();
       })[0];
       if (!target && uniq(list.map(function (x) { return x.c.id; })).length < 2) return;
@@ -3360,6 +4228,8 @@ const LOGO_B64 = "";
       list.forEach(function (x) {
         if (target.components.indexOf(x.c.id) < 0) target.components.push(x.c.id);
         mergedTasks++;
+        var lx = parseDate(x.t.last_done, true), lt = parseDate(target.last_done, true);   // keep the latest "last done"
+        if (lx.ok && !lx.blank && (!lt.ok || lt.blank || lx.ms > lt.ms)) target.last_done = x.t.last_done;
         state.events.forEach(function (e) { if (e.task_id === x.t.id) e.task_id = target.id; });
         x.c.tasks = x.c.tasks.filter(function (o) { return o !== x.t; });
       });
@@ -3367,9 +4237,30 @@ const LOGO_B64 = "";
     });
     return changed;
   }
+  // "Document attached (unverified)" only while at least one real file is saved on that record (an item's own files, or an
+  // entry's files). It is set when a file is saved and drops back to Owner-entered when the last one is removed.
+  function ownFiles(c) { return (c.files || []).filter(function (f) { return !f.event_id; }); }
+  function entryFiles(e) {
+    var c = e.component_id ? compById(e.component_id) : null;
+    return c ? (c.files || []).filter(function (f) { return f.event_id === e.id; }) : [];
+  }
+  function reconcileDocTiers() {
+    var changed = false;
+    function fix(rec, files) {
+      var v = rec.verification || "owner-entered";
+      if (files.length && v === "owner-entered") {
+        rec.verification = "receipt-photo";
+        if (!clean(rec.source)) rec.source = "Attached: " + files.map(function (f) { return f.name; }).join(", ");
+        changed = true;
+      } else if (!files.length && v === "receipt-photo") { rec.verification = "owner-entered"; changed = true; }
+    }
+    state.components.forEach(function (c) { fix(c, ownFiles(c)); });
+    state.events.forEach(function (e) { fix(e, entryFiles(e)); });
+    return changed;
+  }
   function normalizeAll() {
-    var a = normalizeHeatPumps(), b = consolidateSeeded();
-    if (a || b) save();
+    var a = normalizeHeatPumps(), b = consolidateSeeded(), d = reconcileDocTiers();
+    if (a || b || d) save();
   }
 
   // Settings: remove repeated task names on the same component (keeps the first; history moves to it)
@@ -3378,7 +4269,7 @@ const LOGO_B64 = "";
     state.components.forEach(function (c) {
       var seen = {}, keep = [];
       (c.tasks || []).forEach(function (t) {
-        var key = t.name.toLowerCase() + (t.one_time ? "|once" : "|repeat");
+        var key = t.name.toLowerCase() + (t.one_time ? "|once" : "|repeat") + (isInactive(t) ? "|" + t.status : "");
         if (!t.done && seen[key]) {
           state.events.forEach(function (e) { if (e.task_id === t.id) e.task_id = seen[key]; });
           removed++;
@@ -3405,6 +4296,14 @@ const LOGO_B64 = "";
     var card = document.querySelector('.card[data-id="' + cid + '"]');
     if (card) y = Math.min(y, window.scrollY + card.getBoundingClientRect().top - inset - 8);
     if (Math.abs(y - window.scrollY) > 1) window.scrollTo(0, Math.max(0, y));
+  }
+  function showCardFold(cid, key) {
+    openCards[cid] = true;
+    ui.tab = "maintenance";
+    foldState(cid)[key] = true;
+    saveUi();
+    renderSystems();
+    revealInCard(document.querySelector('.card[data-id="' + cid + '"] details.fold[data-fold="' + key + '"]'), cid);
   }
   function showCardIdeas(cid) {
     openCards[cid] = true;
@@ -3473,7 +4372,9 @@ const LOGO_B64 = "";
         el("td", null, [c.description, c.warranty_end ? el("span", { class: "src", text: "Warranty through " + c.warranty_end }) : null]),
         el("td", { text: c.install_date || "Unknown" }),
         el("td", { text: lifeTxt }),
-        el("td", null, [tierBadge(c.verification), c.source ? el("span", { class: "src", text: c.source }) : null])
+        el("td", null, [tierBadge(c.verification), c.source ? el("span", { class: "src", text: c.source }) : null,
+          c.paper_record ? el("span", { class: "src", text: PAPER_NOTE }) : null,
+          verifiedText(c) ? el("span", { class: "src", text: verifiedText(c) }) : null])
       ]));
       var evs = eventsFor(c.id).slice(0, 3);
       if (evs.length) {
@@ -3481,7 +4382,9 @@ const LOGO_B64 = "";
         evs.forEach(function (e) {
           var task = e.task_id ? (c.tasks || []).filter(function (t) { return t.id === e.task_id; })[0] : null;
           var line = [e.date, cap(e.type), e.description || (task ? task.name : ""), e.performed_by].filter(Boolean).join(" \u00b7 ");
-          ul.appendChild(el("li", null, [line + " ", tierBadge(e.verification)]));
+          ul.appendChild(el("li", null, [line + " ", tierBadge(e.verification),
+            loggedByText(e) ? el("span", { class: "src", text: loggedByText(e) }) : null,
+            verifiedText(e) ? el("span", { class: "src", text: verifiedText(e) }) : null]));
         });
         tb.appendChild(el("tr", { class: "ev" }, [el("td", { colspan: "5" }, [el("b", { text: "Recent maintenance (last 3)" }), ul])]));
       }
@@ -3521,16 +4424,21 @@ const LOGO_B64 = "";
     return box ? Array.prototype.filter.call(box.querySelectorAll("input[type=checkbox]"), function (x) { return x.checked; })
       .map(function (x) { return x.value; }) : [];
   }
-  function fillTierSelect(sel) {
+  // "Document attached" is never a manual choice: it comes from saved files. A record that has it keeps it (shown, not selectable).
+  function fillTierSelect(sel, current) {
     sel.innerHTML = "";
-    TIERS.forEach(function (t) { sel.appendChild(el("option", { value: t.id, text: t.label })); });
+    TIERS.forEach(function (t) {
+      if (t.id !== "receipt-photo") sel.appendChild(el("option", { value: t.id, text: t.label }));
+      else if (current === t.id) sel.appendChild(el("option", { value: t.id, text: t.label + " \u2014 from attached files", disabled: "disabled" }));
+    });
   }
   // A tier above owner-entered cannot be chosen until a source is filled in.
   function syncTierEl(sel, src, note) {
     var hasSource = !!clean(src.value);
-    Array.prototype.forEach.call(sel.options, function (o, i) { o.disabled = i > 0 && !hasSource; });
+    Array.prototype.forEach.call(sel.options, function (o, i) { o.disabled = (i > 0 && !hasSource) || o.value === "receipt-photo"; });
     if (!hasSource && sel.selectedIndex > 0) sel.selectedIndex = 0;
-    note.textContent = hasSource ? "" : "Add a source to choose a label above Owner-entered (unverified).";
+    note.textContent = (hasSource ? "" : "Add a source to choose a label above Owner-entered (unverified). ") +
+      "Document attached (unverified) is set automatically when a file is saved.";
   }
   function syncTier() { syncTierEl($("cTier"), $("cSource"), $("note-cTier")); }
 
@@ -3570,6 +4478,7 @@ const LOGO_B64 = "";
     v.verification = raw.tier;
     if (tierIndex(v.verification) > 0 && !v.source) errs.source = "A source is required for a label above Owner-entered (unverified).";
     v.evidence = clean(raw.evidence);
+    v.paper_record = !!raw.paper;
     return { ok: !Object.keys(errs).length, v: v, errs: errs };
   }
 
@@ -3579,6 +4488,7 @@ const LOGO_B64 = "";
     var raw = {};
     Object.keys(ADD_IDS).forEach(function (k) { raw[k] = $(ADD_IDS[k]).value; });
     raw.also = alsoValues($("cAlso").firstChild);
+    raw.paper = $("cPaper").checked;
     var r = checkComponentInput(raw);
     ["system", "description", "install", "cost", "life", "warranty", "source"].forEach(function (k) { fieldErr(ADD_IDS[k], r.errs[k] || ""); });
     return r.ok ? r.v : null;
@@ -3586,11 +4496,13 @@ const LOGO_B64 = "";
 
   function resetComponentForm() {
     $("compForm").reset();
+    $("seedStep").hidden = true;
     fillSystemSelect($("cSystem"), "roofing", true);
     $("cSystem").dataset.touched = "";
     $("note-cSystem").textContent = "";
     $("cLife").value = state.life_table["roofing"];
     $("cLife").dataset.touched = "";
+    moveDeclined = {};
     renderAddAlso([]);
     ["cSystem", "cDesc", "cInstall", "cCost", "cLife", "cWarranty", "cSource"].forEach(function (id) { fieldErr(id, ""); });
     compPicker.clear();
@@ -3598,10 +4510,37 @@ const LOGO_B64 = "";
     updateSeedNote();
   }
   function updateSeedNote() {
-    var tasks = seedTasks($("cSystem").value, null, $("cDesc").value, alsoValues($("cAlso").firstChild));
-    $("seedNote").textContent = tasks.length
-      ? "Recurring tasks that will be added: " + tasks.map(function (t) { return t.name + " (" + everyText(t.interval_months) + ")"; }).join(", ") + "."
-      : "No default recurring tasks for this item (you can add some after saving).";
+    var type = itemTypeFor($("cDesc").value), tasks = seedTasks($("cSystem").value, null, $("cDesc").value);
+    $("seedNote").textContent = (type ? "Item type: " + type.label + (type.life ? ", expected life " + type.life + " years" : "") + ". " : "") +
+      (tasks.length ? "Suggested tasks (you accept them after saving): " + tasks.map(function (t) { return t.name + " (" + everyText(t.interval_months) + ")"; }).join(", ") + "."
+        : "No suggestions for this item yet. Add a task after saving.");
+    updateMoveOffer();
+  }
+  // "This looks like a water heater. Move it to Water heating?" when the item type belongs to another system.
+  var moveDeclined = {};
+  function typeNoun(t) {
+    var n = t.label.replace(/\s*\(.*?\)\s*/g, " ").trim().toLowerCase();
+    return (/^[aeiou]/.test(n) ? "an " : "a ") + n;
+  }
+  function updateMoveOffer() {
+    var box = $("moveOffer"), desc = $("cDesc").value, sid = $("cSystem").value, type = itemTypeFor(desc);
+    box.innerHTML = "";
+    box.hidden = true;
+    if (!type || !isSysId(type.systemId)) return;
+    var key = normName(desc) + "|" + sid;
+    if (type.systemId === sid || type.alt === sid || moveDeclined[key]) return;
+    box.appendChild(document.createTextNode("This looks like " + typeNoun(type) + ". Move it to " + sysLabel(type.systemId) + "?"));
+    box.appendChild(el("button", { type: "button", class: "small", "data-action": "move-yes", text: "Yes", onclick: function () {
+      $("cSystem").value = type.systemId;
+      $("cSystem").dataset.touched = "1";
+      $("note-cSystem").textContent = "";
+      systemChanged();
+    } }));
+    box.appendChild(el("button", { type: "button", class: "small ghost", "data-action": "move-no", text: "No", onclick: function () {
+      moveDeclined[key] = true;
+      updateMoveOffer();
+    } }));
+    box.hidden = false;
   }
 
   function afterFiles(r, okMsg) {
@@ -3620,30 +4559,38 @@ const LOGO_B64 = "";
       systemId: v.systemId, system: v.system, description: v.description, install_date: v.install_date,
       cost: v.cost, cost_basis: v.cost_basis, expected_life_years: v.expected_life_years,
       verification: v.verification, source: v.source, evidence: v.evidence, warranty_end: v.warranty_end,
-      tasks: seedTasks(v.systemId, null, v.description, v.alsoServes), files: [], created_at: now, last_modified: now
+      tasks: seedTasks(v.systemId, null, v.description, v.alsoServes, true), files: [], created_at: now, last_modified: now
     };
     if (v.alsoServes.length) rec.alsoServes = v.alsoServes;
+    if (v.paper_record) rec.paper_record = true;
+    var seededNames = rec.tasks.map(function (t) { return t.name; });
     state.components.push(rec);
     resetComponentForm();
     commit();
     var msg = "Added \u201c" + rec.description + "\u201d to " + sysLabel(rec.systemId) + " with " + rec.tasks.length +
-      " recurring task" + (rec.tasks.length === 1 ? "" : "s") + ".";
+      " suggested task" + (rec.tasks.length === 1 ? "" : "s") + ".";
+    foldState(rec.id).suggested = true;   // the Suggested tasks section starts open for a new item
     setLocalStatus("compStatus", msg);
+    showSeedStep(rec.id, seededNames);
     storeFiles(rec, files).then(function (r) { afterFiles(r, msg); });
     $("cSystem").focus();
   });
   // Suggest the system from the description (SYSTEM_MAP) until the owner picks one.
   $("cDesc").addEventListener("input", function () {
     if (!$("cSystem").dataset.touched) {
-      var cls = classifyItem("", $("cDesc").value, state.system_memory);
+      var cls = classifyItem("", $("cDesc").value, state.system_memory), it = itemTypeFor($("cDesc").value);
+      if (it && isSysId(it.systemId) && !state.system_memory[normName($("cDesc").value)]) {   // a known item type decides the system
+        cls = { primary: it.systemId, also: it.alt ? [it.alt] : [] };
+      }
       if (cls.primary !== OTHER_ID) { $("cSystem").value = cls.primary; systemChanged(cls.also); }
       $("note-cSystem").textContent = clean($("cDesc").value) && cls.primary !== OTHER_ID ? "Suggested from the description; change it if needed." : "";
     }
+    if (!$("cLife").dataset.touched) $("cLife").value = lifeFor($("cSystem").value, $("cDesc").value) || "";
     updateSeedNote();
   });
   $("cSystem").addEventListener("change", function () { $("cSystem").dataset.touched = "1"; $("note-cSystem").textContent = ""; systemChanged(); });
   function systemChanged(also) {
-    if (!$("cLife").dataset.touched) $("cLife").value = state.life_table[$("cSystem").value] || "";
+    if (!$("cLife").dataset.touched) $("cLife").value = lifeFor($("cSystem").value, $("cDesc").value) || "";
     renderAddAlso(also || alsoValues($("cAlso").firstChild));
     updateSeedNote();
   }
@@ -3696,7 +4643,9 @@ const LOGO_B64 = "";
       basis.appendChild(el("option", { value: o[0], text: o[1] }));
     });
     var tier = el("select");
-    fillTierSelect(tier);
+    fillTierSelect(tier, c.verification);
+    var paper = el("input", { type: "checkbox" });
+    paper.checked = !!c.paper_record;
     var form = el("form", { class: "edit-form", novalidate: "novalidate", "data-edit": c.id }, [
       el("h3", { text: "Edit component" }),
       el("div", { class: "grid" }, [
@@ -3710,6 +4659,7 @@ const LOGO_B64 = "";
         fld("source", "Source", el("input", { type: "text", maxlength: "160", value: c.source || "" }), "span2"),
         fld("tier", "Evidence", tier),
         labelsHelp(),
+        el("label", { class: "check span2" }, [paper, "Paper record on hand (not uploaded)"]),
         fld("evidence", "Notes (permit number, documents)", el("input", { type: "text", maxlength: "200", value: c.evidence || "" }), "span2")
       ]),
       also,
@@ -3734,12 +4684,14 @@ const LOGO_B64 = "";
       var raw = {};
       Object.keys(errs).forEach(function (k) { raw[k] = f[k].value; });
       raw.also = alsoValues(also);
+      raw.paper = paper.checked;
       var r = checkComponentInput(raw);
       Object.keys(errs).forEach(function (k) { errs[k].textContent = r.errs[k] || ""; f[k].classList.toggle("invalid", !!r.errs[k]); });
       if (!r.ok) return;
       var moved = r.v.systemId !== compSys(c);
       Object.keys(r.v).forEach(function (k) { c[k] = r.v[k]; });
       if (!c.alsoServes.length) delete c.alsoServes;
+      if (!c.paper_record) delete c.paper_record;
       if (moved && normName(c.description)) state.system_memory[normName(c.description)] = c.systemId;
       touch(c);
       var y = editScrollY;
@@ -3775,7 +4727,7 @@ const LOGO_B64 = "";
       (options || []).forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
       return s;
     }
-    var picker = makeFilePicker(null, { onChange: function () { autoTier(); } });
+    var picker = makeFilePicker(null);
     var modeLink = el("button", { type: "button", class: "linkish", "data-action": "attach-instead", text: "Attach a receipt or photo instead",
       onclick: function () { setMode("upload"); } });
     var grid = el("div", { class: "grid" }, [
@@ -3787,10 +4739,14 @@ const LOGO_B64 = "";
       fld("desc", "Description", el("input", { type: "text", maxlength: "160", placeholder: "Annual furnace tune-up" }), "span2"),
       fld("cost", "Cost (optional)", el("input", { type: "text", inputmode: "decimal", placeholder: "$150" })),
       fld("by", "Performed by", el("input", { type: "text", maxlength: "100", placeholder: "Owner, or company name" })),
+      fld("lbName", "Logged by (name)", el("input", { type: "text", maxlength: "100" })),
+      fld("lbRole", "Logged by (role)", sel(ROLES.map(function (r) { return [r, r]; }))),
+      fld("lbLicense", "License number (optional)", el("input", { type: "text", maxlength: "60" })),
       fld("next", "Next due (optional)", el("input", { type: "text", maxlength: "10", placeholder: "MM/DD/YYYY" })),
       fld("source", "Source", el("input", { type: "text", maxlength: "160", placeholder: "e.g. \u201cService invoice, 09/2025\u201d" }), "span2"),
-      fld("tier", "Evidence", sel(TIERS.map(function (t) { return [t.id, t.label]; }))),
+      fld("tier", "Evidence", sel(TIERS.filter(function (t) { return t.id !== "receipt-photo"; }).map(function (t) { return [t.id, t.label]; }))),
       labelsHelp(),
+      fld("paper", "Paper record on hand (not uploaded)", el("input", { type: "checkbox" }), "check span2"),
       fld("evidence", "Notes (permit number, documents)", el("input", { type: "text", maxlength: "200", placeholder: "Permit number, warranty card location\u2026" }), "span2")
     ]);
     var status = el("p", { class: "status", role: "status" });
@@ -3805,7 +4761,7 @@ const LOGO_B64 = "";
       el("button", { type: "button", class: "ghost", "data-action": "cancel-log", text: "Cancel", onclick: function () { closeMainLog(); } })
     ]));
     form.appendChild(status);
-    f.tierNote.textContent = "Set automatically: a receipt, invoice or photo attached = Document attached (unverified); no file = Owner-entered (unverified).";
+    f.tierNote.textContent = "Document attached (unverified) is set automatically when a file is saved with this entry.";
 
     // owner: an item, or a whole system ("sys:<id>") when completing a whole-system task
     function owner() {
@@ -3820,10 +4776,6 @@ const LOGO_B64 = "";
     }
     function currentTask() { var o = owner(); return ownerTasks(o).filter(function (t) { return t.id === f.task.value; })[0] || null; }
     function setErr(key, msg) { f[key + "Err"].textContent = msg || ""; f[key].classList.toggle("invalid", !!msg); }
-    function autoTier() {
-      if (f.tier.value === "owner-entered" || f.tier.value === "receipt-photo") f.tier.value = picker.hasProof() ? "receipt-photo" : "owner-entered";
-      if (f.tier.value === "receipt-photo") setErr("tier", "");
-    }
     function hint() {
       var t = currentTask(), d = parseDate(f.date.value, true);
       if (t && t.one_time) f.nextNote.textContent = "Saving marks this one-time task as done.";
@@ -3837,7 +4789,7 @@ const LOGO_B64 = "";
       f.task.innerHTML = "";
       f.task.appendChild(el("option", { value: "", text: "None (unscheduled work)" }));
       ownerTasks(owner()).forEach(function (t) {
-        if (!t.done) f.task.appendChild(el("option", { value: t.id, text: t.name + " (" + (t.one_time ? "one-time" : everyText(t.interval_months)) + ")" }));
+        if (!t.done && !isInactive(t)) f.task.appendChild(el("option", { value: t.id, text: t.name + " (" + (t.one_time ? "one-time" : everyText(t.interval_months)) + ")" }));
       });
       if (cur && Array.prototype.some.call(f.task.options, function (o) { return o.value === cur; })) f.task.value = cur;
       var o = owner();
@@ -3885,6 +4837,9 @@ const LOGO_B64 = "";
       refresh();
       f.date.value = todayText();
       f.tier.value = "owner-entered";
+      f.lbRole.value = "Owner";
+      f.lbName.value = clean(state.property.owner);
+      f.lbLicense.value = "";
       clearErrs();
       showNewInstall();
       hint();
@@ -3908,8 +4863,16 @@ const LOGO_B64 = "";
       if (task && task.one_time) { task.done = true; task.done_date = date; task.done_event_id = evId; }
       if (o.c) touch(o.c);
     }
+    function loggedBy() {
+      var out = { logged_by_role: f.lbRole.value || "Owner" };
+      var name = clean(f.lbName.value) || (out.logged_by_role === "Owner" ? clean(state.property.owner) : "");
+      if (name) out.logged_by_name = name;
+      if (clean(f.lbLicense.value)) out.logged_by_license = clean(f.lbLicense.value);
+      return out;
+    }
     function pushEvent(o, rec) {
       var now = nowIso();
+      Object.assign(rec, loggedBy());
       rec.id = rec.id || uid("e");
       rec.component_id = o.c ? o.c.id : "";
       if (!o.c) rec.system_id = o.sid;
@@ -3952,10 +4915,8 @@ const LOGO_B64 = "";
       var nd = parseDate(f.next.value, true);
       if (!nd.ok) bad("next", "Next due: " + nd.msg);
       var files = c && !picker.el.hidden ? picker.pending.slice() : [];
-      var proof = files.some(function (p) { return PROOF_KINDS.indexOf(p.kind) >= 0; });
       var tier = f.tier.value, source = clean(f.source.value), evidence = clean(f.evidence.value);
-      // Verification: Receipt/photo attached needs a file; Permit-referenced needs a permit number; Inspector-noted needs a source.
-      if (tier === "receipt-photo" && !proof) bad("tier", "Attach a receipt or photo, or choose Owner-entered (unverified).");
+      // Permit-referenced needs a permit number; Inspector-noted needs a source. Document attached comes only from saved files.
       if (tier === "permit-referenced" && !/\d/.test(evidence)) bad("evidence", "Add the permit number in Notes (permit number, documents).");
       if (tier === "inspector-noted" && !source) bad("source", "Add a source (e.g. \u201cInspection report, 11/2026\u201d).");
       var ni = c && NEW_INSTALL_TYPES.indexOf(f.type.value) >= 0 ? parseDate(f.newInstall.value, false) : { ok: true, blank: true };
@@ -3964,11 +4925,10 @@ const LOGO_B64 = "";
       if (!w.ok) { picker.warrantyError("Warranty through: " + w.msg); ok = false; }
       if (!ok) { status.textContent = "Please fix the highlighted fields."; status.className = "status error"; return; }
 
-      if (tier === "receipt-photo" && !source) source = "Attached: " + files.filter(function (p) { return PROOF_KINDS.indexOf(p.kind) >= 0; })
-        .map(function (p) { return p.file.name; }).join(", ");
       var rec = pushEvent(o, { task_id: task ? task.id : null, date: d.text, type: f.type.value, description: desc,
         cost: parseMoney(f.cost.value).value, performed_by: clean(f.by.value), evidence: evidence,
         next_due: nd.blank ? "" : nd.text, verification: tier, source: source });
+      if (f.paper.checked) rec.paper_record = true;
       if (!ni.blank) { rec.new_install_date = ni.text; c.install_date = ni.text; }
       finishTask(o, task, d.text, rec.id);
       var msg = task ? "Recorded \u201c" + task.name + "\u201d as done on " + d.text + "." : "Logged for \u201c" + (c ? c.description : sysLabel(o.sid)) + "\u201d.";
@@ -3983,7 +4943,8 @@ const LOGO_B64 = "";
     });
     wireEnterNav(form, function () { submitForm(form); });
     return { form: form, refresh: refresh, reset: reset, prefill: prefill, focus: focusFirst, setMode: setMode,
-      select: function (v) { refresh(); f.comp.value = v; refreshTasks(); } };
+      select: function (v) { refresh(); f.comp.value = v; refreshTasks(); },
+      setDate: function (v) { f.date.value = v; hint(); } };
   }
 
   var mainEventForm = makeLogForm({ onSaved: function (msg, isErr) {
@@ -4062,11 +5023,13 @@ const LOGO_B64 = "";
   $("btnCsv").addEventListener("click", function () {
     try {
       var rows = historyRows();
-      var lines = [["Date", "System", "Component", "Type", "Description", "Cost", "Performed by", "Evidence", "Source", "Next due"].join(",")];
+      var lines = [["Date", "System", "Component", "Type", "Description", "Cost", "Performed by", "Evidence", "Source", "Next due",
+        "Logged by", "Logged by role", "License", "Verified by", "Verified role", "Verified date", "Verified source"].join(",")];
       rows.forEach(function (x) {
         var e = x.e;
         lines.push([e.date, sysLabel(x.sid), eventItemName(x), cap(e.type), eventText(x), typeof e.cost === "number" ? e.cost : "",
-          e.performed_by, TIERS[Math.max(0, tierIndex(e.verification))].label, e.source, e.next_due].map(csvCell).join(","));
+          e.performed_by, TIERS[Math.max(0, tierIndex(e.verification))].label, e.source, e.next_due,
+          e.logged_by_name, e.logged_by_role, e.logged_by_license, e.verified_by, e.verified_role, e.verified_at, e.verified_source].map(csvCell).join(","));
       });
       var blob = new Blob(["\ufeff" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
       var a = el("a", { href: URL.createObjectURL(blob), download: "maintenance-history-" + todayInput() + ".csv" });
@@ -4226,6 +5189,8 @@ const LOGO_B64 = "";
         onclick: function () { setIdeaState(c.id, r.id, "snoozed", fmtMs(addMonths(asOfMs, 12))); } }));
       bar.appendChild(el("button", { type: "button", class: "small", "data-action": "add-plan", text: "Add to my plan",
         onclick: function () { addPlanFromIdea(x); } }));
+      if (agentEmailOk()) bar.appendChild(el("a", { class: "btn ghost small", href: referralMailto(x), "data-action": "referral",
+        text: "Ask " + agentFirstName() + " for referrals" }));
     } else {
       bar.appendChild(el("button", { type: "button", class: "small ghost", text: "Restore",
         onclick: function () { setIdeaState(c.id, r.id, null); } }));
@@ -4330,7 +5295,6 @@ const LOGO_B64 = "";
     toast("Added \u201c" + v.name + "\u201d to My plan (and to " + c.description + "'s tasks).");
     return t;
   }
-  function openComponentLog(cid, t) { openMainLog(cid, t); }
   var planEditing = null;
   function renderPlan() {
     var sel = $("pComp"), cur = sel.value, comps = sortedComponents();
@@ -4383,7 +5347,8 @@ const LOGO_B64 = "";
         }
       });
     }
-    return el("div", { class: "row plan-row", "data-plan": t.id }, [
+    var pd = parseDate(t.due, true), pst = taskStatus(pd.ok && !pd.blank ? { ms: pd.ms } : null);
+    return withDone(el("div", { class: "row plan-row", "data-plan": t.id }, [
       el("div", { class: "grow" }, [
         el("b", { text: t.name }), tagEl(t.tag === "plan-ahead" ? "plan-ahead" : "upgrade"),
         el("div", { class: "sub", text: c.system + ": " + c.description }),
@@ -4392,9 +5357,9 @@ const LOGO_B64 = "";
         t.notes ? el("div", { class: "sub", text: "Notes: " + t.notes }) : null
       ]),
       el("button", { type: "button", class: "small ghost", "data-action": "edit-plan", text: "Edit", onclick: function () { planEditing = t.id; renderPlan(); } }),
-      el("button", { type: "button", class: "small", "data-action": "complete", text: "Complete", onclick: function () { openComponentLog(c.id, t); } }),
+      doneButton(t, pst, "plan"),
       confirmButton("Remove", function () { removeTask(c, t); })
-    ]);
+    ]), { c: c, sid: compSys(c) }, t, "plan");
   }
   $("planForm").addEventListener("submit", function (ev) {
     ev.preventDefault();
@@ -4509,60 +5474,74 @@ const LOGO_B64 = "";
       });
     });
 
-    var tg = $("taskGrid");
-    tg.innerHTML = "";
-    var any = false;
-    GROUPS.forEach(function (g) {
-      g.systems.forEach(function (s) {
-        var list = state.task_table[s] || [];
-        if (!list.length) return;
-        any = true;
-        tg.appendChild(el("div", { class: "sysrow", text: sysLabel(s) }));
-        list.forEach(function (t, i) {
-          var name = el("input", { type: "text", value: t.name, maxlength: "80", "aria-label": "Task name" });
-          var months = el("input", { type: "text", value: String(t.interval_months), inputmode: "numeric", "aria-label": "Months" });
-          var match = el("input", { class: "match", type: "text", maxlength: "120", value: t.match || "", placeholder: "Only for items containing (optional)", "aria-label": "Only for items containing" });
-          match.addEventListener("change", function () { if (clean(match.value)) t.match = clean(match.value); else delete t.match; save(); updateSeedNote(); });
-          var excl = el("input", { class: "match", type: "text", maxlength: "120", value: t.exclude || "", placeholder: "Not for items containing (optional)", "aria-label": "Not for items containing" });
-          excl.addEventListener("change", function () { if (clean(excl.value)) t.exclude = clean(excl.value); else delete t.exclude; save(); updateSeedNote(); });
-          name.addEventListener("change", function () {
-            if (!clean(name.value)) { name.classList.add("invalid"); return; }
-            name.classList.remove("invalid"); t.name = clean(name.value); save(); updateSeedNote();
-          });
-          months.addEventListener("change", function () {
-            var n = Number(clean(months.value));
-            if (!validMonths(n)) { months.classList.add("invalid"); setLocalStatus("settingsStatus", "Task intervals must be whole months, 1 to " + MAX_INTERVAL + ".", true); return; }
-            months.classList.remove("invalid"); t.interval_months = n; save(); updateSeedNote(); setStatus("");
-          });
-          tg.appendChild(name);
-          tg.appendChild(months);
-          tg.appendChild(el("button", { type: "button", class: "small danger", text: "Remove", onclick: function () {
-            list.splice(i, 1); save(); renderAssumptions(); updateSeedNote();
-          } }));
-          tg.appendChild(match);
-          tg.appendChild(excl);
-        });
-      });
-    });
-    if (!any) tg.appendChild(el("p", { class: "empty", text: "No default tasks." }));
+    renderItemLib();
   }
-  fillSystemSelect($("ntSystem"), "roofing");
-  $("btnAddDefaultTask").addEventListener("click", function () {
-    var s = $("ntSystem").value, name = clean($("ntName").value), n = Number(clean($("ntMonths").value));
-    if (!name) { $("err-nt").textContent = "Enter a task name."; return; }
-    if (!validMonths(n)) { $("err-nt").textContent = "Enter whole months, 1 to " + MAX_INTERVAL + "."; return; }
-    $("err-nt").textContent = "";
-    var row = { name: name, interval_months: n };
-    if (clean($("ntMatch").value)) row.match = clean($("ntMatch").value);
-    if (clean($("ntExclude").value)) row.exclude = clean($("ntExclude").value);
-    (state.task_table[s] = state.task_table[s] || []).push(row);
-    $("ntName").value = ""; $("ntMonths").value = ""; $("ntMatch").value = ""; $("ntExclude").value = "";
-    save(); renderAssumptions(); updateSeedNote();
+  // Item library editor: every change is saved and used for items added from now on.
+  function libForEdit() { if (!state.item_types) state.item_types = clone(DEFAULT_ITEM_TYPES); return state.item_types; }
+  function renderItemLib() {
+    var box = $("itemLib");
+    box.innerHTML = "";
+    itemTypes().forEach(function (t, i) {
+      function edit(fn) { var lib = libForEdit(); fn(lib[i]); save(); updateSeedNote(); }
+      var label = el("input", { type: "text", maxlength: "60", value: t.label, "aria-label": "Item type" });
+      var words = el("input", { type: "text", maxlength: "200", value: t.words, "aria-label": "Found by these words" });
+      var excl = el("input", { type: "text", maxlength: "200", value: t.exclude || "", placeholder: "optional", "aria-label": "Not for items containing" });
+      var sys = el("select", { "aria-label": "System" });
+      fillSystemSelect(sys, t.systemId);
+      var life = el("input", { type: "text", inputmode: "numeric", value: t.life == null ? "" : String(t.life), placeholder: "system default", "aria-label": "Expected life (years)" });
+      var err = el("span", { class: "err" });
+      label.addEventListener("change", function () { if (!clean(label.value)) { err.textContent = "Enter a name."; return; } err.textContent = ""; edit(function (x) { x.label = clean(label.value); }); });
+      words.addEventListener("change", function () { if (!clean(words.value)) { err.textContent = "Enter at least one word."; return; } err.textContent = ""; edit(function (x) { x.words = clean(words.value); }); });
+      excl.addEventListener("change", function () { edit(function (x) { x.exclude = clean(excl.value); }); });
+      sys.addEventListener("change", function () { edit(function (x) { x.systemId = sys.value; }); });
+      life.addEventListener("change", function () {
+        var v = clean(life.value), n = Number(v);
+        if (v && !(n > 0 && n <= 150)) { err.textContent = "Life must be 1 to 150 years, or blank."; return; }
+        err.textContent = ""; edit(function (x) { x.life = v ? n : null; });
+      });
+      var taskRows = t.tasks.map(function (k, j) {
+        var nm = el("input", { type: "text", maxlength: "80", value: k.name, "aria-label": "Task name" });
+        var mo = el("input", { class: "months", type: "text", inputmode: "numeric", value: String(k.interval_months), "aria-label": "Every (months)" });
+        nm.addEventListener("change", function () { if (clean(nm.value)) edit(function (x) { x.tasks[j].name = clean(nm.value); }); });
+        mo.addEventListener("change", function () {
+          var n = Number(clean(mo.value));
+          if (!validMonths(n)) { err.textContent = "Task intervals must be whole months, 1 to " + MAX_INTERVAL + "."; return; }
+          err.textContent = ""; edit(function (x) { x.tasks[j].interval_months = n; });
+        });
+        return el("div", { class: "row" }, [nm, "every", mo, "months",
+          el("button", { type: "button", class: "small danger", text: "Remove", onclick: function () { edit(function (x) { x.tasks.splice(j, 1); }); renderItemLib(); } })]);
+      });
+      var newName = el("input", { type: "text", maxlength: "80", placeholder: "New task", "aria-label": "New task name" });
+      var newMo = el("input", { class: "months", type: "text", inputmode: "numeric", placeholder: "12", "aria-label": "New task every (months)" });
+      box.appendChild(el("div", { class: "item-type", "data-item-type": t.id }, [
+        el("div", { class: "grid" }, [
+          el("label", null, ["Item type", label]),
+          el("label", { class: "span2" }, ["Found by these words", words]),
+          el("label", null, ["Not for items containing", excl]),
+          el("label", null, ["System", sys]),
+          el("label", null, ["Expected life (years)", life])
+        ]),
+        el("div", { class: "it-tasks" }, [el("b", { text: "Suggested tasks" })].concat(taskRows.length ? taskRows : [el("p", { class: "empty", text: "None yet." })])),
+        el("div", { class: "row" }, [newName, "every", newMo, "months", el("button", { type: "button", class: "small", text: "Add task", onclick: function () {
+          var n = Number(clean(newMo.value));
+          if (!clean(newName.value) || !validMonths(n)) { err.textContent = "Enter a task name and whole months (1 to " + MAX_INTERVAL + ")."; return; }
+          edit(function (x) { x.tasks.push({ name: clean(newName.value), interval_months: n }); });
+          renderItemLib();
+        } })]),
+        err,
+        el("div", { class: "toolbar" }, [confirmButton("Remove item type", function () { var lib = libForEdit(); lib.splice(i, 1); save(); renderItemLib(); updateSeedNote(); })])
+      ]));
+    });
+  }
+  $("btnAddItemType").addEventListener("click", function () {
+    libForEdit().push({ id: uid("it"), label: "New item type", systemId: "roofing", words: "new item", exclude: "", life: null, tasks: [] });
+    save(); renderItemLib();
   });
   $("btnDedupe").addEventListener("click", removeDuplicateTasks);
   $("resetSlot").appendChild(confirmButton("Reset to starting values", function () {
     state.life_table = clone(DEFAULT_LIFE);
     state.task_table = clone(DEFAULT_TASKS);
+    delete state.item_types;
     save(); renderAssumptions(); updateSeedNote();
     if (!$("cLife").dataset.touched) $("cLife").value = state.life_table[$("cSystem").value];
     setStatus("Starting assumptions restored.");
@@ -4572,7 +5551,7 @@ const LOGO_B64 = "";
      MESSAGES (templated only; no AI calls)
      ========================================================= */
   var WELCOME = "Welcome to your home maintenance log. Add each installed item (roof, furnace, water heater and so on) " +
-    "with its install date; recurring reminders are added for you. Tap a card to see details and history, log work under " +
+    "with its install date; suggested tasks are added for you to accept. Tap a card to see details and history, log work under " +
     "\u201cLog maintenance,\u201d and use Export JSON now and then to keep a backup. Everything stays on this device.";
 
   function addMessage(id, kind, text) {
@@ -4650,13 +5629,39 @@ const LOGO_B64 = "";
   function missingDates() {
     return sortedComponents().filter(function (c) { var d = parseDate(c.install_date, false); return !d.ok || d.blank; });
   }
-  function feedbackMailto() {
-    return "mailto:" + FEEDBACK_EMAIL + "?subject=" + encodeURIComponent("Vessel beta feedback");
+  // The agent's details live only in this browser (Branding). Test data shows a fictional agent without saving it.
+  var demoAgent = null;
+  function agentInfo() {
+    var b = window.VesselBrand ? window.VesselBrand.get() : {}, out = {};
+    ["name", "brokerage", "phone", "email", "photo"].forEach(function (k) { out[k] = clean(b[k]); });
+    if (demoAgent && !out.name && !out.brokerage) { out.name = demoAgent.name; out.brokerage = demoAgent.brokerage; }
+    return out;
+  }
+  function agentEmailOk() { return /^[^\s@<>()"]+@[^\s@<>()"]+\.[^\s@<>()"]+$/.test(agentInfo().email); }
+  function agentFirstName() { return agentInfo().name.split(/\s+/)[0] || "your agent"; }
+  function initials(name) {
+    var p = clean(name).split(/\s+/).filter(Boolean);
+    return p.length ? (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase() : "V";
+  }
+  function helpMailto() {
+    var list = missingDates().map(function (c) { return "- " + c.description + " (" + c.system + ")"; }).join("\n");
+    var body = "Hi " + agentFirstName() + ",\n\nThese items in my home records are missing install dates:\n" + list +
+      (clean(state.property.address) ? "\n\nProperty: " + clean(state.property.address) : "") + "\n\nCould you help me track them down?\n\nThanks";
+    return "mailto:" + agentInfo().email + "?subject=" + encodeURIComponent("Help with my home records") + "&body=" + encodeURIComponent(body);
+  }
+  function referralMailto(x) {
+    var addr = clean(state.property.address);
+    var body = "Hi " + agentFirstName() + ",\n\nCould you recommend someone for this?\n\nIdea: " + x.rule.text +
+      "\nComponent: " + x.c.description + " (" + x.c.system + ")" + (x.c.install_date ? ", installed " + x.c.install_date : "") +
+      (addr ? "\nProperty: " + addr : "") + "\n\nThanks";
+    return "mailto:" + agentInfo().email + "?subject=" + encodeURIComponent("Referral request: " + x.rule.text + (addr ? ", " + addr : "")) +
+      "&body=" + encodeURIComponent(body);
   }
   function renderBubble() {
-    var b = $("bubble");
+    var b = $("bubble"), a = agentInfo();
     b.innerHTML = "";
-    b.appendChild(document.createTextNode("V"));
+    if (a.photo) b.appendChild(el("img", { src: a.photo, alt: "" }));
+    else b.appendChild(document.createTextNode(initials(a.name)));
     var unread = state.messages.filter(function (m) { return !m.read; }).length;
     if (unread) b.appendChild(el("span", { class: "dot", "aria-hidden": "true" }));
     b.setAttribute("aria-label", "Messages" + (unread ? ", " + unread + " unread" : ""));
@@ -4673,8 +5678,9 @@ const LOGO_B64 = "";
       list.appendChild(el("div", { class: "msg" + (m.read ? "" : " unread"), "data-msg": m.id }, [
         el("div", { class: "meta", text: m.kind + " \u00b7 " + m.date }),
         el("div", { text: m.text }),
-        (m.id !== "m-missing-dates" || !FEEDBACK_EMAIL) ? null
-          : el("a", { class: "btn small", href: feedbackMailto(), "data-action": "send-feedback", text: "Send feedback" })
+        m.id !== "m-missing-dates" ? null
+          : agentEmailOk() ? el("a", { class: "btn small", href: helpMailto(), "data-action": "ask-agent", text: "Ask " + agentFirstName() })
+          : el("p", { class: "note", text: "Add your agent\u2019s email under Settings \u203a Branding to send this." })
       ]));
     });
     var ctl = $("msgControls");
@@ -4730,6 +5736,8 @@ const LOGO_B64 = "";
         legacy_life_table: state.legacy_life_table,
         legacy_task_table: state.legacy_task_table,
         system_tasks: state.system_tasks,
+        import_review: state.import_review,
+        item_types: state.item_types,
         reminders_fired: state.reminders_fired
       };
       var slug = (clean(state.property.address) || "home").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
@@ -4769,6 +5777,32 @@ const LOGO_B64 = "";
     if (nOther) notes.push(plural(nOther, "item") + (nOther === 1 ? " needs" : " need") + " a system: see Other / Unassigned.");
     return notes.length ? " " + notes.join(" ") : "";
   }
+  // Add mode: a record that replaces one with the same id keeps the owner's edited (customized) tasks.
+  function keepCustomizedTasks(d) {
+    d.components.forEach(function (nc) {
+      var oc = compById(nc.id);
+      if (!oc) return;
+      nc.tasks = nc.tasks || [];
+      (oc.tasks || []).forEach(function (t) {
+        if (!t.customized || t.done) return;
+        var start = (t.seed_name || t.name).toLowerCase();
+        var i = nc.tasks.findIndex(function (x) { return x.id === t.id; });
+        if (i < 0) i = nc.tasks.findIndex(function (x) {
+          return !x.done && !x.customized && !!x.one_time === !!t.one_time && (x.name.toLowerCase() === start || x.name.toLowerCase() === t.name.toLowerCase());
+        });
+        if (i >= 0 && nc.tasks[i].customized && nc.tasks[i].id !== t.id) return;
+        if (i >= 0) {
+          var oldId = nc.tasks[i].id;
+          d.events.forEach(function (e) { if (e.task_id === oldId) e.task_id = t.id; });
+          nc.tasks[i] = t;
+        } else nc.tasks.push(t);
+      });
+    });
+    (d.system_tasks || []).forEach(function (nt, k) {
+      var ot = (state.system_tasks || []).filter(function (x) { return x.id === nt.id; })[0];
+      if (ot && ot.customized && !nt.customized) d.system_tasks[k] = ot;
+    });
+  }
   function importText(text) {
     mergedTasks = 0;
     try {
@@ -4776,6 +5810,8 @@ const LOGO_B64 = "";
       try { obj = JSON.parse(text); }
       catch (e) { setStatus("Import failed: this file is not valid JSON (" + e.message + "). Nothing was imported.", true); return; }
       var mode = $("importMode").value;
+      var openBefore = {};
+      if (mode === "add") allTaskItems().forEach(function (x) { if (!x.t.done) openBefore[x.t.id] = true; });
       var r = validateLog(obj, mode === "add" ? state : null);
       if (!r.ok) { setStatus("Import failed. Nothing was imported.\n" + r.errors.join("\n"), true); return; }
       var d = r.data;
@@ -4788,6 +5824,7 @@ const LOGO_B64 = "";
             if (i >= 0) list[i] = x; else list.push(x);
           });
         };
+        keepCustomizedTasks(d);
         merge(state.components, d.components);
         merge(state.events, d.events);
         merge(state.messages, d.messages);
@@ -4802,17 +5839,32 @@ const LOGO_B64 = "";
         });
         if (obj.idea_rules) state.idea_rules = d.idea_rules;
         if (!clean(state.property.address) && d.property.address) state.property.address = d.property.address;
+        if (!clean(state.property.owner) && d.property.owner) state.property.owner = d.property.owner;
         if (obj.life_table) state.life_table = d.life_table;
         if (obj.task_table) state.task_table = d.task_table;
+        if (obj.item_types) state.item_types = d.item_types;
       }
       var nDup = flagDuplicates(r.fresh || []);
+      (r.fresh || []).forEach(function (id) { foldState(id).suggested = true; });
       ui.layers.systems = true;
       $("address").value = state.property.address;
+      $("owner").value = state.property.owner || "";
       save();
       renderAssumptions();
       renderRules();
       resetComponentForm();
       render();
+      // tasks this import created on new inspection/hand-made records -> one-time review panel
+      var fresh = r.fresh || [];
+      var created = allTaskItems().filter(function (x) {
+        if (x.t.done || x.t.plan || isInactive(x.t) || openBefore[x.t.id]) return false;
+        return x.c ? fresh.indexOf(x.c.id) >= 0 : (x.t.components || []).some(function (id) { return fresh.indexOf(id) >= 0; });
+      });
+      if (created.length) {
+        state.import_review = { created_at: nowIso(), n: created.length, task_ids: created.map(function (x) { return x.t.id; }), dismissed: false };
+        save();
+        renderReview();
+      }
       var nFiles = d.components.reduce(function (n, c) { return n + (c.files || []).length; }, 0);
       setStatus("Imported " + d.components.length + " components and " + d.events.length + " events (" +
         (mode === "replace" ? "replaced the log" : "added to the log") + ")." +
@@ -4871,6 +5923,7 @@ const LOGO_B64 = "";
     state.life_table = tables.life; state.task_table = tables.tasks; state.idea_rules = tables.rules;
     idbClear().catch(noop);
     $("address").value = "";
+    $("owner").value = "";
     openCards = {};
     endInlineEdit();
     resetComponentForm();
@@ -4889,13 +5942,13 @@ const LOGO_B64 = "";
       };
       Object.keys(o).forEach(function (k) { c[k] = o[k]; });
       c.system = sysLabel(c.systemId);
-      c.expected_life_years = c.expected_life_years || state.life_table[c.systemId];
+      c.expected_life_years = c.expected_life_years || lifeFor(c.systemId, c.description);
       c.tasks = seedTasks(c.systemId, null, c.description);
       return c;
     };
     // (a) roof: 06/2019, $15,000, 25 yrs
     var roof = mk({ systemId: "roofing", description: "Architectural asphalt shingles", install_date: "06/2019",
-      cost: 15000, cost_basis: "receipt", expected_life_years: 25, verification: "receipt-photo",
+      cost: 15000, cost_basis: "receipt", expected_life_years: 25, paper_record: true,
       source: "Roofing invoice, 06/2019", evidence: "Invoice in the house binder", warranty_end: "06/2044" });
     // (b) furnace: last serviced 09/2025, 12-month interval
     var furnace = mk({ systemId: "heating", description: "High-efficiency gas furnace", install_date: "10/2020",
@@ -4910,13 +5963,15 @@ const LOGO_B64 = "";
     var kitchen = mk({ systemId: "interior-finishes", description: "Cabinets and quartz countertops", install_date: "12/2022" });
 
     state.property.address = "SAMPLE: 1234 Example Ct, Naperville, IL 60564";
+    demoAgent = { name: "Sample Agent", brokerage: "Sample Realty" };   // shown, never saved
     state.components = state.components.concat([roof, furnace, wh, door, kitchen]);
     state.events.push({
       id: uid("e"), component_id: furnace.id, task_id: service.id, date: "09/2025", type: "service",
       description: "Annual furnace service", cost: 149, performed_by: "SAMPLE Heating & Air", evidence: "",
-      next_due: "", verification: "receipt-photo", source: "Service invoice, 09/2025", created_at: now, last_modified: now
+      next_due: "", verification: "owner-entered", paper_record: true, source: "Service invoice, 09/2025", created_at: now, last_modified: now
     });
     $("address").value = state.property.address;
+    $("owner").value = state.property.owner || "";
     [roof, furnace, wh, door].forEach(function (c) { openCards[c.id] = c === roof || c === furnace; });
     save();
 
@@ -4938,6 +5993,216 @@ const LOGO_B64 = "";
   });
 
   /* =========================================================
+     VERIFY: the kind of source decides the level. Permit + permit number -> Permit-referenced; invoice or receipt
+     + a file on the record -> Document attached; inspection report + role Inspector + license -> Inspector-noted.
+     Anything that doesn't qualify is saved as a note and the level stays.
+     ========================================================= */
+  var verifyTarget = null;   // { kind: "component", c } or { kind: "event", e }
+  ROLES.forEach(function (r) { $("vRole").appendChild(el("option", { value: r, text: r })); });
+  function verifyButton(t) {
+    return el("button", { type: "button", class: "small ghost", "data-action": "verify", text: "Verify",
+      onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); openVerify(t); },
+      onkeydown: function (ev) { ev.stopPropagation(); } });
+  }
+  function verifyRec(t) { return t.kind === "component" ? t.c : t.e; }
+  function openVerify(t) {
+    var rec = verifyRec(t), i = Math.max(0, tierIndex(rec.verification));
+    if (i >= TIERS.length - 1) return;
+    verifyTarget = t;
+    $("verifyForm").reset();
+    ["vName", "vDate", "vSource", "vKind"].forEach(function (id) { fieldErr(id, ""); });
+    $("verifyStatus").textContent = "";
+    $("vSave").disabled = false;
+    $("verifyCancel").textContent = "Cancel";
+    syncVerifyKind();
+    $("vRole").value = "Owner";
+    $("vDate").value = todayText();
+    var what = t.kind === "component" ? "\u201c" + rec.description + "\u201d"
+      : "the " + rec.date + " entry \u201c" + (rec.description || cap(rec.type)) + "\u201d";
+    $("verifyWhat").textContent = "Verify " + what + " (now " + TIERS[i].label + "). The level goes up only when the source qualifies: " +
+      "a permit with its number reaches Permit-referenced; an invoice or receipt reaches Document attached when its file is attached to this record; " +
+      "an inspection report reaches Inspector-noted only from an inspector with a license number. Anything else is saved as a note.";
+    $("verifyModal").hidden = false;
+    document.body.classList.add("modal-open");
+    if (!isTouchLayout()) $("vName").focus({ preventScroll: true });
+  }
+  function closeVerify() {
+    $("verifyModal").hidden = true;
+    verifyTarget = null;
+    if ($("logModal").hidden) document.body.classList.remove("modal-open");
+  }
+  $("verifyClose").addEventListener("click", closeVerify);
+  $("verifyCancel").addEventListener("click", closeVerify);
+  function recordFiles(t) { return t.kind === "component" ? ownFiles(t.c) : entryFiles(t.e); }
+  function syncVerifyKind() {
+    var k = $("vKind").value;
+    $("vSourceLabel").textContent = k === "permit" ? "Permit number (required)" : k === "invoice" ? "Invoice or receipt number, or company (required)"
+      : k === "inspection" ? "Report name and date (required)" : "Source details (required)";
+  }
+  $("vKind").addEventListener("change", function () { syncVerifyKind(); fieldErr("vKind", ""); });
+  $("verifyForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!verifyTarget || $("vSave").disabled) return;
+    var rec = verifyRec(verifyTarget), cur = Math.max(0, tierIndex(rec.verification));
+    var name = clean($("vName").value), source = clean($("vSource").value), kind = $("vKind").value, d = parseDate($("vDate").value, true);
+    var role = $("vRole").value, lic = clean($("vLicense").value);
+    fieldErr("vName", name ? "" : "Enter who is verifying.");
+    fieldErr("vKind", kind ? "" : "Choose what the source is.");
+    fieldErr("vSource", source ? "" : "Describe the source, e.g. the permit or invoice number.");
+    fieldErr("vDate", !d.ok ? "Date: " + d.msg : d.blank ? "Enter the date." : "");
+    if (!name || !kind || !source || !d.ok || d.blank) {
+      $("verifyStatus").textContent = "Not saved. Please fix the highlighted fields.";
+      $("verifyStatus").className = "status error";
+      return;
+    }
+    var target = null, why = "";
+    if (kind === "permit") {
+      if (/\d/.test(source)) target = "permit-referenced";
+      else why = "A permit reaches Permit-referenced only when you enter the permit number.";
+    } else if (kind === "invoice") {
+      if (recordFiles(verifyTarget).length) target = "receipt-photo";
+      else why = "An invoice or receipt reaches Document attached only when its file is attached to this record. Attach it, then verify again.";
+    } else if (kind === "inspection") {
+      if (role === "Owner") why = "An owner can\u2019t mark a record Inspector-noted. That takes an inspector with a license number.";
+      else if (role !== "Inspector") why = "Only an inspector with a license number can mark a record Inspector-noted.";
+      else if (!lic) why = "Inspector-noted needs the inspector\u2019s license number.";
+      else target = "inspector-noted";
+    } else why = "Other sources are kept as a note; they don\u2019t change the level.";
+    if (target && tierIndex(target) <= cur) { why = "This record is already " + TIERS[cur].label + ", so the source was kept as a note."; target = null; }
+    var step = { from: TIERS[cur].id, to: target || TIERS[cur].id, kind: kind, by: name, role: role, at: d.text, source: source };
+    if (lic) step.license = lic;
+    if (clean($("vNote").value)) step.note = clean($("vNote").value);
+    if (!target) { step.result = "note"; step.reason = why; }
+    rec.verifications = (rec.verifications || []).concat([step]);
+    if (target) {
+      rec.verification = target;
+      rec.verified_by = name;
+      rec.verified_role = role;
+      if (lic) rec.verified_license = lic; else delete rec.verified_license;
+      rec.verified_at = d.text;
+      rec.verified_source = source;
+      if (step.note) rec.verified_note = step.note; else delete rec.verified_note;
+      if (!clean(rec.source)) rec.source = source;   // a label above Owner-entered always carries a source
+    }
+    if (verifyTarget.kind === "component") touch(rec); else rec.last_modified = nowIso();
+    if (target) {
+      closeVerify();
+      commit();
+      toast("Verified: now " + TIERS[tierIndex(target)].label + ". " + verifiedText(rec) + ".");
+      return;
+    }
+    save();
+    renderSystems();
+    renderHistory();
+    $("verifyStatus").textContent = "Saved as a note. The level stays " + TIERS[cur].label + ". " + why;
+    $("verifyStatus").className = "status";
+    $("vSave").disabled = true;
+    $("verifyCancel").textContent = "Close";
+  });
+  wireEnterNav($("verifyForm"), function () { submitForm($("verifyForm")); });
+
+  /* =========================================================
+     READ-ONLY RECORD (standalone HTML: no scripts, no editing)
+     ========================================================= */
+  function esc(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  // The current brand colors, written into the snapshot so it matches the app without any script.
+  function snapshotVars() {
+    var cs = getComputedStyle(document.documentElement);
+    return ":root{" + ["bg", "ink", "brand", "brand-text", "brand-tint", "on-brand"].map(function (k) {
+      return "--" + k + ":" + (cs.getPropertyValue("--" + k).trim() || "#444");
+    }).join(";") + "}";
+  }
+  function snapshotHtml(dateText) {
+    var addr = clean(state.property.address) || "Property address not entered", owner = clean(state.property.owner);
+    var STATUS_TXT = { green: "Good", yellow: "Monitor", red: "Action required", gray: "No status" };
+    function badge(x) {
+      var i = Math.max(0, tierIndex(x.verification)), v = verifiedText(x);
+      return '<span class="badge t' + i + '">' + esc(TIERS[i].label) + "</span>" + (v ? '<span class="vb">' + esc(v) + "</span>" : "");
+    }
+    function pill(cls, txt) { return '<span class="pill ' + cls + '">' + esc(txt) + "</span>"; }
+    var comps = sortedComponents().map(function (c) {
+      var li = lifeInfo(c), mi = maintInfo(c);
+      var life = li.status === "gray" ? "Life: Unknown" : (li.status === "red" ? "Life: past expected (" : "Life: ") + Math.round(li.used * 100) + "% used" + (li.status === "red" ? ")" : "");
+      var maint = { green: "Maintenance: on schedule", yellow: "Maintenance: due soon", red: "Maintenance: overdue", gray: "Maintenance: none scheduled" }[mi.status];
+      return "<tr>" +
+        '<td data-l="System">' + esc(sysLabel(compSys(c))) + "</td>" +
+        '<td data-l="Component"><b>' + esc(c.description) + "</b>" + (c.warranty_end ? '<span class="sm">Warranty through ' + esc(c.warranty_end) + "</span>" : "") + "</td>" +
+        '<td data-l="Installed">' + esc(c.install_date || "Unknown") + "</td>" +
+        '<td data-l="Status">' + pill(li.status, life) + " " + pill(mi.status, maint) + "</td>" +
+        '<td data-l="Evidence">' + badge(c) + (c.source ? '<span class="sm">' + esc(c.source) + "</span>" : "") +
+          (c.paper_record ? '<span class="sm">' + esc(PAPER_NOTE) + "</span>" : "") + "</td></tr>";
+    }).join("");
+    var hist = sortedEvents().map(function (x) {
+      var e = x.e;
+      return "<tr>" +
+        '<td data-l="Date">' + esc(e.date) + "</td>" +
+        '<td data-l="System">' + esc(sysLabel(x.sid)) + "</td>" +
+        '<td data-l="Item">' + esc(eventItemName(x)) + "</td>" +
+        '<td data-l="Work">' + esc(cap(e.type)) + (eventText(x) ? " \u00b7 " + esc(eventText(x)) : "") +
+          (e.performed_by ? '<span class="sm">Performed by ' + esc(e.performed_by) + "</span>" : "") + "</td>" +
+        '<td data-l="Logged by">' + esc([e.logged_by_name, e.logged_by_role].filter(Boolean).join(", ") || "\u2014") +
+          (e.logged_by_license ? '<span class="sm">License ' + esc(e.logged_by_license) + "</span>" : "") + "</td>" +
+        '<td data-l="Evidence">' + badge(e) + (e.source ? '<span class="sm">' + esc(e.source) + "</span>" : "") + "</td></tr>";
+    }).join("");
+    var counts = { green: 0, yellow: 0, red: 0, gray: 0 };
+    SYSTEM_IDS.filter(function (sid) { return !isNA(sid); }).forEach(function (sid) { counts[systemInfo(sid).status]++; });
+    return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
+      "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+      "<title>Home record: " + esc(addr) + "</title>\n<style>\n" +
+      snapshotVars() +
+      "body{font:14px/1.4 Arial,Helvetica,sans-serif;color:var(--ink);margin:0;background:var(--bg)}" +
+      ".page{max-width:8.5in;margin:0 auto;background:#fff;padding:18px 16px 24px}" +
+      "h1{color:var(--brand-text);font-size:20px;margin:0 0 4px}h2{color:var(--brand-text);font-size:16px;margin:20px 0 6px;border-bottom:2px solid var(--brand);padding-bottom:3px}" +
+      ".addr{font-weight:bold;font-size:16px;margin:0}.meta{margin:2px 0;font-size:13px;color:#444}" +
+      ".ro{display:inline-block;margin-top:6px;font-size:11.5px;color:#444;border:1px solid #b5b5b5;padding:2px 7px;border-radius:3px}" +
+      "table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{border:1px solid #b5b5b5;padding:5px 7px;text-align:left;vertical-align:top}" +
+      "th{background:var(--brand);color:var(--on-brand)}tr{break-inside:avoid;page-break-inside:avoid}" +
+      ".sm,.vb{display:block;font-size:11px;color:#444;margin-top:2px}" +
+      ".badge{display:inline-block;padding:1px 6px;border:1px solid var(--brand);border-radius:3px;font-size:11px;font-weight:bold;color:var(--brand-text);background:#fff;white-space:nowrap}" +
+      ".badge.t0{color:#555;border-color:#999}.badge.t2{background:var(--brand-tint)}.badge.t3{color:var(--on-brand);background:var(--brand)}" +
+      ".pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:bold;border:1px solid;margin:1px 0;white-space:nowrap}" +
+      ".pill.green{color:#1e6b34;background:#e5f3e9}.pill.yellow{color:#7a5600;background:#fff3d1}.pill.red{color:#a3001b;background:#fde7ea}.pill.gray{color:#555;background:#ececec;border-color:#999}" +
+      ".note{font-size:11.5px;color:#444}.foot{margin-top:18px;padding-top:8px;border-top:1px solid #b5b5b5;font-size:12px;color:#444}" +
+      "@media (max-width:600px){table,thead,tbody,tr,td{display:block;width:auto}thead{display:none}tr{border:1px solid #b5b5b5;margin:0 0 8px;padding:4px 0}" +
+      "td{border:0;padding:3px 8px}td::before{content:attr(data-l);display:block;font-size:10.5px;text-transform:uppercase;color:#444;letter-spacing:.03em}}" +
+      "@media print{body{background:#fff}.page{padding:0;max-width:none}h2{break-after:avoid;page-break-after:avoid}}" +
+      "\n</style>\n</head>\n<body>\n<div class=\"page\">\n" +
+      "<h1>Home Maintenance Record</h1>\n" +
+      '<p class="addr">' + esc(addr) + "</p>\n" +
+      (owner ? '<p class="meta">Owner: ' + esc(owner) + "</p>\n" : "") +
+      '<p class="meta">Snapshot as of ' + esc(dateText) + "</p>\n" +
+      (asOfMs != null && fmtMs(asOfMs) !== dateText ? '<p class="meta">Life and maintenance status calculated as of ' + esc(fmtMs(asOfMs)) + "</p>\n" : "") +
+      '<p class="meta">' + plural(state.components.length, "component") + " \u00b7 " + plural(state.events.length, "maintenance entry").replace("entrys", "entries") +
+        " \u00b7 Systems: " + counts.green + " Good, " + counts.yellow + " Monitor, " + counts.red + " Action required, " + counts.gray + " No status</p>\n" +
+      '<span class="ro">Read-only copy. Changes are made in the owner\u2019s record, not here.</span>\n' +
+      "<h2>Components</h2>\n" +
+      (comps ? "<table><thead><tr><th>System</th><th>Component</th><th>Installed</th><th>Status</th><th>Evidence</th></tr></thead><tbody>" + comps + "</tbody></table>"
+        : '<p class="note">No components entered.</p>') + "\n" +
+      "<h2>Maintenance history</h2>\n" +
+      (hist ? "<table><thead><tr><th>Date</th><th>System</th><th>Item</th><th>Work</th><th>Logged by</th><th>Evidence</th></tr></thead><tbody>" + hist + "</tbody></table>"
+        : '<p class="note">No maintenance logged.</p>') + "\n" +
+      '<p class="note">' + esc(LEGEND) + " " + esc(LABELS_HELP) + " Status uses expected-life assumptions; not an inspection or appraisal.</p>\n" +
+      '<p class="foot">Record maintained via ' + esc(BRAND_NAME) + "</p>\n" +
+      '<p class="note">' + esc(DISCLAIMER) + "</p>\n" +
+      "</div>\n</body>\n</html>\n";
+  }
+  $("btnSnapshot").addEventListener("click", function () {
+    try {
+      var dateText = todayText(), iso = todayInput();   // the day the snapshot was made
+      var slug = (clean(state.property.address) || "home").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "home";
+      var blob = new Blob([snapshotHtml(dateText)], { type: "text/html;charset=utf-8" });
+      var a = el("a", { href: URL.createObjectURL(blob), download: "record-" + slug + "-" + iso + ".html" });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      setStatus("Downloaded a read-only record (snapshot as of " + dateText + "). It opens in any browser and can be printed to PDF.");
+    } catch (e) {
+      setStatus("Read-only record failed: " + errText(e) + ".", true);
+    }
+  });
+
+  /* =========================================================
      LOGO + INIT
      ========================================================= */
   function logoSrc(b64) {
@@ -4953,13 +6218,16 @@ const LOGO_B64 = "";
              : "image/png";
     return "data:" + mime + ";base64," + v;
   }
+  // The logo uploaded in Branding (this browser only); until then a neutral "Your logo" placeholder (not printed).
   function renderLogo(slotId) {
-    var slot = $(slotId), src = logoSrc(LOGO_B64);
+    var custom = window.VesselBrand ? window.VesselBrand.get().logo : "";
+    var slot = $(slotId), src = logoSrc(custom);
+    function placeholder() { slot.innerHTML = ""; if (window.VesselBrand) slot.appendChild(window.VesselBrand.placeholder()); }
     slot.innerHTML = "";
-    if (!src) return;
+    if (!src) { placeholder(); return; }
     var img = new Image();
-    img.alt = "";
-    img.onerror = function () { slot.innerHTML = ""; };
+    img.alt = agentInfo().brokerage || "Logo";
+    img.onerror = placeholder;
     img.src = src;
     slot.appendChild(img);
   }
@@ -4970,6 +6238,7 @@ const LOGO_B64 = "";
     renderBranding();
   });
   $("address").addEventListener("change", render);
+  $("owner").addEventListener("input", function () { state.property.owner = $("owner").value; save(); });
   $("asOf").addEventListener("change", render);
   $("asOf").addEventListener("input", render);
 
@@ -4983,12 +6252,28 @@ const LOGO_B64 = "";
   loadAll();
   $("asOf").value = todayInput();
   $("address").value = state.property.address;
+  $("owner").value = state.property.owner || "";
   $("legend").textContent = LEGEND;
   Array.prototype.forEach.call(document.querySelectorAll("[data-labels-help]"), function (p) { p.textContent = LABELS_HELP; });
   $("tagline").textContent = TAGLINE;
   fillTierSelect($("cTier"));
   renderLogo("logo");
   renderLogo("ppLogo");
+  window.vesselBrandRender = function () { renderLogo("logo"); renderLogo("ppLogo"); renderBranding(); renderBubble(); };
+  // Agent photo for the message bubble: square, 160 px, kept only in this browser (Branding settings)
+  $("photoFile").addEventListener("change", function () {
+    var f = $("photoFile").files && $("photoFile").files[0];
+    $("photoFile").value = "";
+    if (!f) return;
+    decodeImage(f).then(function (img) {
+      var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, sz = Math.min(w, h), cv = document.createElement("canvas");
+      cv.width = 160; cv.height = 160;
+      cv.getContext("2d").drawImage(img, (w - sz) / 2, (h - sz) / 2, sz, sz, 0, 0, 160, 160);
+      window.VesselBrand.set("photo", cv.toDataURL("image/jpeg", 0.85));
+      setLocalStatus("settingsStatus", "Agent photo saved in this browser.");
+    }, function () { setLocalStatus("settingsStatus", "We couldn\u2019t read that photo. Choose a JPG or PNG picture.", true); });
+  });
+  $("btnPhotoRemove").addEventListener("click", function () { window.VesselBrand.set("photo", undefined); setLocalStatus("settingsStatus", "Agent photo removed."); });
   renderAssumptions();
   resetComponentForm();
   $("showDismissed").checked = ui.showDismissed;
