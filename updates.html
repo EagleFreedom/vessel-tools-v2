@@ -1,18 +1,27 @@
 <!DOCTYPE html>
-<!-- BUILD: 2026-12-28 | clean-repo baseline, no functional change -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Property Updates &amp; Improvements Summary</title>
 <style>
-  /* ===== Color scheme (neutral) ===== */
+  /* ===== SHARED BRAND SETTINGS (same on every Vessel R.E. page) =====
+     --brand and --brand-dark are the one place the accent color lives; the Branding
+     panel below overwrites them (and --primary) on this element at load, from
+     localStorage key "vessel-brand", so setting it once brands every page. */
   :root {
-    --brand:      #334155;  /* dark slate: title, agent name, header rule, table header fill */
-    --on-brand:   #ffffff;  /* table header text */
-    --text:       #1a1a1a;  /* body text */
+    --bg:         #FBF7EE;  /* cream background, screen only: printed pages stay white */
+    --ink:        #1F2A24;  /* body text */
+    --brand:      #D4A94A;  /* gold: fills, lines - always paired with dark ink text on top */
+    --brand-dark: #B98F36;  /* darker gold, hover/pressed states */
+    --brand-text: #8A6420;  /* gold for text and links (readable on cream/white) */
+    --primary:    #2F4A3A;  /* deep green: primary buttons, with white text */
+    --surface:    #E7EEDF;  /* light sage panels */
+    --on-brand:   #1F2A24;  /* dark ink on top of a --brand fill */
+    --on-primary: #ffffff;  /* white on top of a --primary fill */
+    --text:       var(--ink);
     --rule:       #b5b5b5;  /* table borders */
-    --system-bg:  #f5f7fa;  /* System column shading */
+    --system-bg:  var(--surface);  /* System column shading */
     --muted:      #555555;  /* hints and labels */
   }
 
@@ -25,7 +34,7 @@
     font-size: 12.5px;
     line-height: 1.3;
     color: var(--text);
-    background: #f2f2f2;
+    background: var(--bg);
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -71,7 +80,7 @@
   .header .right[hidden] { display: none; }
 
   h1.title {
-    color: var(--brand);
+    color: var(--brand-text);
     font-size: 19px;
     font-weight: bold;
     line-height: 1.22;
@@ -83,9 +92,10 @@
   /* Logo slot (only an uploaded logo; shown with the agent block) */
   .logo { display: flex; justify-content: flex-end; margin: 0 0 4px; }
   .logo img { display: block; max-height: 46px; max-width: 100%; width: auto; margin-left: auto; }
+  .logo .logo-placeholder { font-size: 11px; color: var(--muted); border: 1px dashed var(--rule); border-radius: 3px; padding: 4px 8px; }
 
   .agent-name {
-    color: var(--brand);
+    color: var(--brand-text);
     font-size: 14px;
     font-weight: bold;
     margin: 0;
@@ -98,7 +108,7 @@
   .pill {
     border: 1px solid var(--brand);
     background: #fff;
-    color: var(--brand);
+    color: var(--brand-text);
     border-radius: 999px;
     padding: 4px 14px;
     font: bold 12px Arial, sans-serif;
@@ -162,7 +172,7 @@
     background: #fff;
     box-shadow: 0 1px 6px rgba(0,0,0,.15);
   }
-  .editor h2 { color: var(--brand); font-size: 15px; margin: 0 0 4px; }
+  .editor h2 { color: var(--brand-text); font-size: 15px; margin: 0 0 4px; }
   .editor .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
   .editor textarea {
     width: 100%;
@@ -179,8 +189,8 @@
   .editor textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .toolbar button {
-    background: var(--brand);
-    color: var(--on-brand);
+    background: var(--primary);
+    color: var(--on-primary);
     border: 0;
     padding: 8px 18px;
     font: bold 13px Arial, sans-serif;
@@ -190,9 +200,9 @@
   .toolbar button:hover { filter: brightness(1.2); }
   .toolbar button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
   .panel-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e6ea; }
-  .panel-block h3 { color: var(--brand); font-size: 13px; margin: 0 0 6px; }
+  .panel-block h3 { color: var(--brand-text); font-size: 13px; margin: 0 0 6px; }
   .panel-block textarea { height: 70px; white-space: pre-wrap; font: 12px/1.4 Arial, Helvetica, sans-serif; }
-  .panel-block label.toggle { font-size: 13px; font-weight: bold; color: var(--brand); }
+  .panel-block label.toggle { font-size: 13px; font-weight: bold; color: var(--brand-text); }
   .panel-block input[type="checkbox"], .panel-block input[type="radio"] { accent-color: var(--brand); vertical-align: -2px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
   .grid2 label { font-size: 12px; color: var(--muted); display: block; }
@@ -202,7 +212,7 @@
   }
   .review input[type="date"] { display: inline-block; width: auto; margin: 0 0 0 8px; }
   .inline-opts { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
-  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand); }
+  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand-text); }
   .status.error { color: #b00020; }
 
   .print-blocked { display: none; }
@@ -239,7 +249,7 @@
   /* ===== Edit sheet panel (screen only) ===== */
   details.panel { margin: 0 0 12px; border: 1px solid #dfe3e8; border-radius: 4px; background: #fff; }
   details.panel > summary {
-    cursor: pointer; padding: 9px 12px; font: bold 14px Arial, sans-serif; color: var(--brand);
+    cursor: pointer; padding: 9px 12px; font: bold 14px Arial, sans-serif; color: var(--brand-text);
     list-style: none; user-select: none;
   }
   details.panel > summary::-webkit-details-marker { display: none; }
@@ -259,15 +269,15 @@
   .row-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
   .row-list:empty::before { content: "No updates yet. Add one above, paste rows, or load an example."; font-size: 12px; color: var(--muted); }
   .btn {
-    background: var(--brand); color: var(--on-brand); border: 0; padding: 6px 12px;
+    background: var(--primary); color: var(--on-primary); border: 0; padding: 6px 12px;
     font: bold 12.5px Arial, sans-serif; cursor: pointer; border-radius: 3px; white-space: nowrap;
   }
   .btn:hover { filter: brightness(1.2); }
   .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-  .btn.ghost { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+  .btn.ghost { background: #fff; color: var(--brand-text); border: 1px solid var(--brand); }
   .btn.danger { background: #fff; color: #b00020; border: 1px solid #b00020; }
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .sub-h { font: bold 13px Arial, sans-serif; color: var(--brand); margin: 14px 0 6px; }
+  .sub-h { font: bold 13px Arial, sans-serif; color: var(--brand-text); margin: 14px 0 6px; }
 
   textarea.paste-box { height: 110px; white-space: pre; }
   table.paste-preview { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
@@ -293,6 +303,15 @@
   /* ===== Narrow screens: stack the Edit sheet / Paste rows / Advanced panels to one column ===== */
   @media (max-width: 700px) {
     .editor { width: 100%; max-width: 100%; margin: 12px auto 0; padding: 12px 14px; }
+    .page { width: auto; min-height: 0; margin: 12px auto; padding: 16px; box-shadow: none; }
+    .header { flex-direction: column; align-items: flex-start; }
+    .header .right { text-align: left; }
+    .logo, .logo img { justify-content: flex-start; margin-left: 0; }
+    .pill { min-height: 44px; padding: 10px 16px; }
+    select, .editor select { min-height: 44px; font-size: 16px; }
+    input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; }
+    label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-height: 44px; display: flex; align-items: center; gap: 6px; }
+    .row-check { margin: 0 8px 0 0; }
     .prop-grid,
     .row-grid,
     .grid2 { grid-template-columns: 1fr; }
@@ -307,7 +326,7 @@
     }
     .btn, .toolbar button,
     #btnAdd, #btnPasteAdd, #btnPasteCancel,
-    #btnImport, #btnJsonExport, #btnExample, #btnClear, #btnLogo, #btnPrint, #btnExport {
+    #btnImport, #btnJsonExport, #btnExample, #btnClear, #btnLogo, #btnPrint {
       width: 100%;
       min-height: 44px;
       padding: 12px 14px;
@@ -320,6 +339,10 @@
     #pastePreview { overflow-x: auto; }
     table.paste-preview, table.smart-preview { font-size: 11.5px; }
   }
+
+  details.panel input[type="color"] { width: 48px; height: 30px; padding: 2px; margin-top: 2px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+  .brand-footer { font-size: 8pt; text-align: right; color: var(--muted); margin-top: 10px; }
+  .brand-footer[hidden] { display: none; }
 
   @media print { .editor, details.panel { display: none !important; } }
 </style>
@@ -373,18 +396,25 @@
     </div>
   </details>
 
-  <div class="panel-block">
-    <h3>Agent details <span style="font-weight:normal;color:var(--muted)">(saved in this browser)</span></h3>
-    <div class="grid2">
-      <label>Name <input type="text" id="agName" autocomplete="name"></label>
-      <label>Brokerage <input type="text" id="agBrokerage" autocomplete="organization"></label>
-      <label>Phone <input type="tel" id="agPhone" autocomplete="tel"></label>
-      <label>Email <input type="email" id="agEmail" autocomplete="email"></label>
+  <details class="panel" id="brandPanel">
+    <summary>Branding</summary>
+    <div class="panel-body">
+      <div class="grid2">
+        <label>Accent color <input type="color" id="brandAccent"></label>
+        <label>Name <input type="text" id="agName" autocomplete="name"></label>
+        <label>Brokerage <input type="text" id="agBrokerage" autocomplete="organization"></label>
+        <label>Phone <input type="tel" id="agPhone" autocomplete="tel"></label>
+        <label>Email <input type="email" id="agEmail" autocomplete="email"></label>
+      </div>
+      <p style="margin:8px 0 0"><label class="toggle"><input type="checkbox" id="agInclude"> Include my contact details</label></p>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="btnLogo">Upload your brokerage logo</button>
+        <button type="button" class="btn ghost" id="btnBrandReset">Reset to Gold Standard</button>
+      </div>
+      <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden>
+      <p class="hint" style="margin-top:8px"><label><input type="checkbox" id="brandFooter" checked> Show footer on printed sheets</label></p>
     </div>
-    <p style="margin:8px 0 0"><label class="toggle"><input type="checkbox" id="agInclude"> Include my contact details</label></p>
-    <div class="btn-row"><button type="button" class="btn ghost" id="btnLogo">Upload your brokerage logo</button></div>
-    <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden>
-  </div>
+  </details>
 
   <div class="panel-block">
     <label class="toggle"><input type="checkbox" id="ackToggle"> Seller acknowledgment</label>
@@ -409,12 +439,11 @@
     </p>
     <div class="toolbar">
       <button type="button" id="btnPrint">Print / Save as PDF</button>
-      <button type="button" id="btnExport">Download HTML</button>
     </div>
     <p class="gate-msg" id="gateMsg" role="alert"></p>
   </div>
 
-  <details class="panel advanced" id="advanced" style="margin-top:14px">
+  <details class="panel advanced" id="advanced" style="margin-top:14px" hidden>
     <summary>Advanced (JSON import / export)</summary>
     <div class="panel-body">
       <p class="hint">Import replaces the current rows and property details. Export writes the current sheet as JSON.</p>
@@ -476,6 +505,8 @@
 
   <div class="footer-spacer"></div>
   <div class="reserved reserved-footer"><span class="reserved-label screen-only">Reserved for brokerage marketing</span></div>
+  <p class="brand-footer" id="brandFooterLine"></p>
+  <p class="build-stamp" style="font-size:10px;color:#555;text-align:right;margin:4px 0 0">Build <span id="buildStamp"></span></p>
 </div>
 
 <!--
@@ -555,11 +586,26 @@
     "fence": "Perimeter, safety & specialty systems", "fencing": "Perimeter, safety & specialty systems",
     "safety": "Perimeter, safety & specialty systems", "garage and parking": "Other", "garage": "Other"
   };
-  var SHEET_KEY = "vessel.sheet", AGENT_KEY = "vessel.agentDetails";
+  var SHEET_KEY = "vessel.sheet";
+
+  /* ---------- NAME CONSTANT (one place; a rename is a one-line change) ---------- */
+  var BRAND_NAME = "Vessel R.E.";
+  var PAGE_TITLE = "Property Updates & Improvements Summary";
+  // BUILD 2026-12-28: updates generator (3_newnew) added to clean repo; phone width fix and BUILD stamp only.
+  var BUILD = "2026-12-28 · updates generator (clean repo)";
+  document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
+
+  /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
+  var BRAND_KEY = "vessel-brand";
+  var BRAND_DEFAULTS = {
+    accent: "#D4A94A", primary: "#2F4A3A", logo: "",
+    name: "", phone: "", email: "", brokerage: "", showFooter: true
+  };
+  var brand = {};
 
   var state = { property: {}, prepared: "", rows: [], excluded: {}, includeProperty: true };
   var timeframe = "all";     // "10", "15" or "all"
-  var uploadedLogo = "";     // kept in this tab's memory only
+  // (logo is stored on `brand.logo`, in the shared "vessel-brand" localStorage key)
   var idSeq = 0;
 
   function $(id) { return document.getElementById(id); }
@@ -663,18 +709,30 @@
     return false;
   }
 
-  // ===== AGENT DETAILS (saved in this browser) =====
+  // ===== BRANDING (agent details + accent color + logo, shared across every Vessel R.E. page) =====
   var AG_FIELDS = { name: "agName", brokerage: "agBrokerage", phone: "agPhone", email: "agEmail" };
   function loadAgent() {
-    var saved = {};
-    try { saved = JSON.parse(localStorage.getItem(AGENT_KEY) || "{}") || {}; } catch (e) { saved = {}; }
-    Object.keys(AG_FIELDS).forEach(function (k) { $(AG_FIELDS[k]).value = saved[k] || ""; });
-    $("agInclude").checked = !!saved.include;
+    var b = {};
+    try { b = JSON.parse(localStorage.getItem(BRAND_KEY) || "{}") || {}; } catch (e) { b = {}; }
+    brand = {};
+    Object.keys(BRAND_DEFAULTS).forEach(function (k) { brand[k] = (k in b) ? b[k] : BRAND_DEFAULTS[k]; });
+    Object.keys(AG_FIELDS).forEach(function (k) { $(AG_FIELDS[k]).value = brand[k] || ""; });
+    $("agInclude").checked = !!b.include;
+    $("brandAccent").value = /^#[0-9a-f]{6}$/i.test(brand.accent) ? brand.accent : BRAND_DEFAULTS.accent;
+    $("brandFooter").checked = brand.showFooter !== false;
+    applyBrandVars();
   }
   function saveAgent() {
-    var d = { include: $("agInclude").checked };
-    Object.keys(AG_FIELDS).forEach(function (k) { d[k] = $(AG_FIELDS[k]).value; });
-    try { localStorage.setItem(AGENT_KEY, JSON.stringify(d)); } catch (e) { /* storage unavailable */ }
+    Object.keys(AG_FIELDS).forEach(function (k) { brand[k] = $(AG_FIELDS[k]).value; });
+    brand.include = $("agInclude").checked;
+    brand.accent = $("brandAccent").value;
+    brand.showFooter = $("brandFooter").checked;
+    try { localStorage.setItem(BRAND_KEY, JSON.stringify(brand)); } catch (e) { /* storage unavailable */ }
+  }
+  function applyBrandVars() {
+    var root = document.documentElement.style;
+    root.setProperty("--brand", brand.accent || BRAND_DEFAULTS.accent);
+    root.setProperty("--primary", brand.primary || BRAND_DEFAULTS.primary);
   }
   function agentEmpty() {
     return Object.keys(AG_FIELDS).every(function (k) { return clean($(AG_FIELDS[k]).value) === ""; });
@@ -692,14 +750,23 @@
     txt("contact", [clean($("agPhone").value), clean($("agEmail").value)].filter(Boolean).join(" | "));
     var slot = $("logo");
     slot.innerHTML = "";
-    if (uploadedLogo) {
+    if (brand.logo) {
       var img = new Image();
       img.alt = clean($("agBrokerage").value) || "Brokerage logo";
-      img.src = uploadedLogo;
+      img.src = brand.logo;
       slot.appendChild(img);
       slot.style.display = "";
     } else {
-      slot.style.display = "none";
+      var ph = document.createElement("span");
+      ph.className = "logo-placeholder";
+      ph.textContent = "Your logo";
+      slot.appendChild(ph);
+      slot.style.display = "";
+    }
+    var footLine = $("brandFooterLine");
+    if (footLine) {
+      footLine.textContent = "Prepared with " + BRAND_NAME + " Not affiliated with any brokerage. Brokerage names and logos belong to their owners.";
+      footLine.hidden = $("brandFooter").checked === false;
     }
   }
 
@@ -1113,6 +1180,9 @@
     if (state.rows.length && !window.confirm("Replace the current " + state.rows.length + " updates with the example?")) return;
     state = fromJson(JSON.parse($("vessel-data").textContent));
     fillPropertyFields();
+    $("agName").value = "Sample Agent"; $("agBrokerage").value = "Sample Realty";
+    $("agInclude").checked = true;
+    saveAgent();
     changed(true);
     setStatus("Example loaded.");
   });
@@ -1202,13 +1272,20 @@
     });
   });
 
-  // Agent details: save on every edit
+  // Branding: save as typed; accent, logo upload/remove, presets, footer toggle
   Object.keys(AG_FIELDS).forEach(function (k) {
     $(AG_FIELDS[k]).addEventListener("input", function () { saveAgent(); renderAgent(); fit(); });
   });
   $("agInclude").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
+  $("brandAccent").addEventListener("input", function () { saveAgent(); applyBrandVars(); });
+  $("brandFooter").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
+  $("btnBrandReset").addEventListener("click", function () {
+    brand.accent = BRAND_DEFAULTS.accent; brand.primary = BRAND_DEFAULTS.primary;
+    $("brandAccent").value = BRAND_DEFAULTS.accent;
+    saveAgent(); applyBrandVars(); setStatus("Gold Standard restored.");
+  });
 
-  // Logo upload (PNG/JPG, memory only)
+  // Logo upload (PNG/JPG, saved in the shared "vessel-brand" key)
   var fileInput = $("logoFile");
   $("btnLogo").addEventListener("click", function () { fileInput.click(); });
   fileInput.addEventListener("change", function () {
@@ -1228,9 +1305,10 @@
           c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
           src = c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.92);
         }
-        uploadedLogo = src;
+        brand.logo = src;
+        saveAgent();
         renderAgent(); fit();
-        setStatus("Logo added (kept in this browser only; prints with your contact details).");
+        setStatus("Logo saved in this browser; applies to every Vessel R.E. page here.");
       };
       img.onerror = function () { setStatus("Could not read that image file.", true); };
       img.src = reader.result;
@@ -1260,7 +1338,6 @@
     var msg = gateMessage(), ok = !msg;
     document.body.classList.toggle("reviewed", ok);   // without this class, print shows only a notice
     $("btnPrint").disabled = !ok;
-    $("btnExport").disabled = !ok;
     $("gateMsg").textContent = msg;
   }
   function resetReview() { if ($("reviewed").checked) { $("reviewed").checked = false; } updateReviewed(); }
@@ -1292,30 +1369,6 @@
     fit(); applyLayoutClass(); window.print();
   });
 
-  $("btnExport").addEventListener("click", function () {
-    if (!requireReview()) return;
-    var content = layout() === "content";
-    var src = content ? document.querySelector(".table-wrap") : document.querySelector(".page");
-    var clone = src.cloneNode(true);
-    Array.prototype.forEach.call(clone.querySelectorAll(".screen-only, [hidden]"), function (n) { n.remove(); });
-    var css = document.querySelector("style").textContent +
-      "\n  body { background: #fff; }" +
-      "\n  .page { box-shadow: none; margin: 0 auto; }" +
-      "\n  .reserved { border: 0; background: none; }" +
-      (content ? "\n  body { margin: 0.5in; }" : "");
-    var addr = clean((state.property || {}).address).replace(/^SAMPLE:\s*/i, "");
-    var slug = (addr || "property").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
-    var html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n' +
-      "<title>Property Updates &amp; Improvements Summary</title>\n<style>" + css + "\n</style>\n</head>\n" +
-      '<body class="reviewed">\n' + clone.outerHTML + "\n</body>\n</html>\n";
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
-    a.download = slug + (content ? "-content-only" : "-with-reserved-areas") + ".html";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-    setStatus(content ? "Content-only table downloaded." : "Sheet with reserved areas downloaded.");
-  });
-
   // Property fields: saved in this browser with the rest of the sheet
   $("propAddress").addEventListener("input", function () {
     state.property.address = $("propAddress").value;
@@ -1336,6 +1389,7 @@
   });
 
   // ===== INITIAL LOAD =====
+  $("buildStamp").textContent = BUILD;
   loadAgent();
   if (!loadSheet() && window.VESSEL_DATA) { state = fromJson(window.VESSEL_DATA); saveSheet(); }
   state.property = state.property || {};
@@ -1343,6 +1397,11 @@
   renderRowList();
   renderSheet();
   updateReviewed();
+
+  // Demo-only and advanced-only controls, gated by URL query string
+  var params = new URLSearchParams(location.search);
+  if (params.get("demo") !== "1") $("btnExample").hidden = true;
+  if (params.get("advanced") === "1") $("advanced").hidden = false;
 })();
 </script>
 </body>
