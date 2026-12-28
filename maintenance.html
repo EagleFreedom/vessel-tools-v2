@@ -502,12 +502,21 @@
   .tag-bubble::before { content: ""; position: absolute; top: -7px; left: var(--tip, 14px); width: 12px; height: 12px; background: #fff;
     border-left: 1px solid var(--brand); border-top: 1px solid var(--brand); transform: rotate(45deg); }
   .tag-bubble a { display: block; margin-top: 4px; color: var(--brand-text); }
+  .breaks-box { background: var(--label-bg); border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
+  .breaks-box .toolbar { margin-top: 6px; align-items: center; }
+  .breaks-box .status { margin: 0; min-height: 0; }
+  .breaks-add { margin: 6px 0; }
+  .breaks-fold .grid { margin-top: 8px; }
+  .breaks-fold .grid label { display: block; font-weight: bold; margin: 0; }
+  .breaks-fold .grid input { width: 100%; margin-top: 3px; }
   .replace-form { border: 1px dashed var(--brand); background: var(--brand-tint); padding: 10px; margin: 8px 0; }
   .replace-form h3 { margin-top: 0; }
   .card-actions { margin: 0 0 6px; }
   @media (max-width: 899px), (pointer: coarse) {
     .add-here, .suggestion button, .snoozed button, .replace-form button, .card-actions button { min-height: 44px; }
-    .replace-form input, .suggestion input { min-height: 44px; }
+    .replace-form input, .suggestion input, .breaks-fold .grid input { min-height: 44px; }
+    .breaks-box .btn, .breaks-box button, .breaks-fold .file-btn { min-height: 44px; line-height: 32px; }
+    .breaks-fold > summary { padding: 12px 0; }
     .sug-why a { padding: 13px 0; }
     button.tap-link { min-height: 44px; min-width: 44px; }
     .tag-bubble a { padding: 13px 0; margin-top: 0; }
@@ -944,6 +953,20 @@
           <input id="cEvidence" type="text" maxlength="200" placeholder="e.g. Warranty card in the kitchen drawer" enterkeyhint="done">
         </label>
       </div>
+      <details class="also-box breaks-fold" id="cBreaks"><summary>If something breaks (optional)</summary>
+        <div class="grid">
+          <label>Model number
+            <input id="cModel" type="text" maxlength="80" placeholder="On the unit's label" autocomplete="off" enterkeyhint="next">
+          </label>
+          <label>Installer
+            <input id="cInstaller" type="text" maxlength="100" placeholder="Company or name" autocomplete="off" enterkeyhint="next">
+          </label>
+          <label>Installer phone or email
+            <input id="cInstallerContact" type="text" maxlength="120" autocomplete="off" enterkeyhint="done">
+          </label>
+        </div>
+        <div id="cLabelFile"></div>
+      </details>
       <div id="cAlso" data-nonav="1"></div>
       <div id="cFiles"></div>
       <p class="note" id="seedNote"></p>
@@ -1134,7 +1157,9 @@ const SYSTEM_MAP = [
   // Done asks whether the unit was replaced and updates the component; task rows show their schedule as text, changed with Edit.
   // BUILD 2026-12-28f: "Why?" on accepted tasks shows the reason and source; tag list is Safety, Money, Resale, suggested from the task.
   // BUILD 2026-12-28g: the "Why?" link is gone; tapping a task's tag opens its reason and source in a small bubble.
-  var BUILD = "2026-12-28g · v7 (tap a tag for the reason)";
+  // BUILD 2026-12-28h: smoke and CO alarm item type with a monthly test; "If something breaks": model number, label photo, installer.
+  // BUILD 2026-12-28i: the furnace no longer suggests its own 6-month CO test; "Smoke and CO alarms" has the monthly one.
+  var BUILD = "2026-12-28i · v7 (alarms, if something breaks)";
   if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
@@ -1245,7 +1270,7 @@ const SYSTEM_MAP = [
   var MSG_KINDS = ["maintenance", "tip", "platform"];
   var FILE_KINDS = [   // the Kind dropdown
     { id: "receipt", label: "Receipt" }, { id: "invoice", label: "Invoice" }, { id: "permit", label: "Permit" },
-    { id: "photo", label: "Photo" }, { id: "warranty", label: "Upload Warranty (if any)", short: "Warranty" }
+    { id: "photo", label: "Photo" }, { id: "label", label: "Label photo" }, { id: "warranty", label: "Upload Warranty (if any)", short: "Warranty" }
   ];
   var ALL_FILE_KINDS = FILE_KINDS.concat([{ id: "other", label: "Other" }]);   // "other" comes from older records
   var REMINDERS = [{ id: "1m", label: "1 month before" }, { id: "1w", label: "1 week before" }, { id: "1d", label: "1 day before" }];
@@ -1257,6 +1282,8 @@ const SYSTEM_MAP = [
   // Item library (editable in Settings): the item type found from the description sets expected life and
   // suggested tasks. First matching row wins; words are whole words, plurals OK. "alt" = another system the type may sit in.
   var DEFAULT_ITEM_TYPES = [
+    { id: "smoke-co-alarm", label: "Smoke and CO alarms", systemId: "perimeter", words: "smoke alarm, smoke detector, co alarm, co detector, carbon monoxide",
+      exclude: "", life: null, tasks: [{ name: "Test smoke and CO alarms", interval_months: 1 }] },
     { id: "water-heater-tankless", label: "Water heater (tankless)", systemId: "water-heating", words: "tankless, tankless water heater, on-demand water heater",
       exclude: "", life: 20, tasks: [{ name: "Descale", interval_months: 12 }] },
     { id: "water-heater-tank", label: "Water heater (tank)", systemId: "water-heating", words: "water heater, hot water heater, hot water tank, heat pump water heater",
@@ -1266,8 +1293,7 @@ const SYSTEM_MAP = [
       exclude: "strip, aux heat, auxiliary heat, emergency heat", life: 15,
       tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 }] },
     { id: "furnace", label: "Furnace", systemId: "heating", words: "furnace", exclude: "", life: 18,
-      tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 },
-      { name: "Test carbon monoxide detector", interval_months: 6 }] },
+      tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 }] },
     { id: "boiler", label: "Boiler", systemId: "heating", words: "boiler", exclude: "", life: null, tasks: [] },
     { id: "air-conditioner", label: "Air conditioner", systemId: "cooling", words: "air conditioner, air conditioning, central air, ac, a/c, condenser",
       exclude: "strip, aux heat", life: 15, tasks: [{ name: "Replace filter", interval_months: 3 }, { name: "Professional service", interval_months: 12 },
@@ -1839,6 +1865,7 @@ const SYSTEM_MAP = [
     var pending = [];
     var kindSel = el("select", { class: "kind", "aria-label": "Document kind" });
     FILE_KINDS.forEach(function (k) { kindSel.appendChild(el("option", { value: k.id, text: k.label })); });
+    if (opts.kind) kindSel.value = opts.kind;   // opts.kind + opts.title: a picker for one kind of file, with no Kind choice
     var warrantyIn = el("input", { type: "text", maxlength: "10", placeholder: "MM/YYYY or MM/DD/YYYY", "aria-label": "Warranty through" });
     var warrantyErr = el("span", { class: "err" });
     var warrantyBox = el("label", { hidden: "hidden", "data-warranty": "1" }, ["Warranty through (optional)", warrantyIn, warrantyErr]);
@@ -1887,9 +1914,9 @@ const SYSTEM_MAP = [
     cam.addEventListener("change", function () { take(cam.files); cam.value = ""; });
     pick.addEventListener("change", function () { take(pick.files); pick.value = ""; });
     var root = el("div", { class: "filepick", "data-nonav": "1" }, [
-      el("label", { text: onPick ? "Add file" : "Receipts, photos and warranty" }),
+      el("label", { text: opts.title || (onPick ? "Add file" : "Receipts, photos and warranty") }),
       el("div", { class: "filepick-row" }, [
-        el("label", null, ["Kind", kindSel]),
+        opts.kind ? null : el("label", null, ["Kind", kindSel]),
         el("label", { class: "btn small file-btn", "data-action": "take-photo" }, ["Take photo", cam]),
         el("label", { class: "btn small ghost file-btn", "data-action": "choose-file" }, ["Choose file", pick])
       ]),
@@ -1900,7 +1927,7 @@ const SYSTEM_MAP = [
     ]);
     return {
       el: root, pending: pending, input: pick, camera: cam,
-      clear: function () { pending.length = 0; recent.length = 0; err.textContent = ""; busy.textContent = ""; warrantyErr.textContent = ""; warrantyIn.value = ""; kindSel.value = "receipt"; draw(); showWarranty(); },
+      clear: function () { pending.length = 0; recent.length = 0; err.textContent = ""; busy.textContent = ""; warrantyErr.textContent = ""; warrantyIn.value = ""; kindSel.value = opts.kind || "receipt"; draw(); showWarranty(); },
       error: function (m) { err.textContent = m || ""; },
       warranty: function () { return warrantyIn.value; },
       warrantyError: function (m) { warrantyErr.textContent = m || ""; },
@@ -1972,7 +1999,7 @@ const SYSTEM_MAP = [
   }
   // Fills keep's blank fields from dup; takes dup's verification when it is higher and has a source.
   function fillBlanks(keep, dup) {
-    ["install_date", "cost_basis", "warranty_end", "make", "model", "evidence"].forEach(function (k) {
+    ["install_date", "cost_basis", "warranty_end", "make", "model", "installer", "installer_contact", "evidence"].forEach(function (k) {
       if (!clean(keep[k]) && clean(dup[k])) keep[k] = dup[k];
     });
     if (typeof keep.cost !== "number" && typeof dup.cost === "number") keep.cost = dup.cost;
@@ -2191,6 +2218,8 @@ const SYSTEM_MAP = [
       }
       if (clean(c.make)) rec.make = clean(c.make);
       if (clean(c.model)) rec.model = clean(c.model);
+      if (clean(c.installer)) rec.installer = clean(c.installer);
+      if (clean(c.installer_contact)) rec.installer_contact = clean(c.installer_contact);
       if (clean(c.dup_of)) rec.dup_of = clean(c.dup_of);
       if (c.dup_ok === true) rec.dup_ok = true;
 
@@ -3610,11 +3639,12 @@ const SYSTEM_MAP = [
           onclick: function () { c.dup_ok = true; delete c.dup_of; touch(c); commit(); } })
       ])
     ]));
+    p.appendChild(breaksBox(c));
     var dl = el("dl", { class: "detail" });
     function row(k, v) { if (v) { dl.appendChild(el("dt", { text: k })); dl.appendChild(el("dd", { text: v })); } }
     row("Description", c.description);
     row("System", sysLabel(compSys(c)) + ((c.alsoServes || []).length ? " (also serves " + c.alsoServes.map(sysLabel).join(", ") + ")" : ""));
-    row("Make / model", [c.make, c.model].filter(Boolean).join(" "));
+    if (!c.model) row("Make", c.make);   // the model number is in "If something breaks"
     row("Imported as", c.legacy_system);
     row("Install date", c.install_date || "Unknown");
     row("Cost", typeof c.cost === "number" ? money(c.cost) : "Not entered");
@@ -3667,7 +3697,7 @@ const SYSTEM_MAP = [
         kindSel.appendChild(el("option", { value: k.id, text: k.short || k.label }));
       });
       kindSel.value = f.kind;
-      kindSel.addEventListener("change", function () { f.kind = kindSel.value; touch(c); save(); });
+      kindSel.addEventListener("change", function () { f.kind = kindSel.value; touch(c); commit(); });
       var ev = f.event_id ? state.events.filter(function (e) { return e.id === f.event_id; })[0] : null;
       var thumb = null;
       if (/^image\//.test(f.type)) {
@@ -3813,7 +3843,7 @@ const SYSTEM_MAP = [
 
   /* ---------- "I replaced this": the item keeps its place and tasks; the old unit moves to History ---------- */
   // 2026-12-28c. The replacement entry carries the old unit's details in "old_unit" (an optional field).
-  var UNIT_FIELDS = ["description", "install_date", "cost_basis", "make", "model", "warranty_end", "verification", "source", "evidence",
+  var UNIT_FIELDS = ["description", "install_date", "cost_basis", "make", "model", "installer", "installer_contact", "warranty_end", "verification", "source", "evidence",
     "verified_by", "verified_role", "verified_license", "verified_at", "verified_source", "verified_note"];
   function copyUnit(u) {
     var o = {};
@@ -4219,6 +4249,9 @@ const SYSTEM_MAP = [
   var NYSERDA = { name: "NYSERDA", url: "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Fact-Sheets/CHC-CON-HPWH-fs-1-v1.pdf" };
   var WHIRLPOOL_FRIDGE = { name: "Whirlpool", url: "https://producthelp.whirlpool.com/Refrigeration/Full-Size_Refrigerators/Product_Info/Cleaning_and_Care/Preventative_Maintenance_for_Refrigerators" };
   var TASK_REASONS = [
+    { names: ["Test smoke and CO alarms", "Smoke/CO alarm test"], tag: "safety",
+      src: { name: "U.S. Fire Administration", url: "https://www.usfa.fema.gov/prevention/home-fires/prepare-for-fire/smoke-alarms/" },
+      text: "Alarms only help if they work. Press the test button every month." },
     { names: ["Replace filter", "HVAC filter change", "HVAC filter check"], tag: "money", src: ENERGY_STAR,
       text: "A dirty filter makes the system work harder and can lead to early failure." },
     { names: ["Professional service", "Annual furnace service"], types: ["furnace"], tag: "safety", src: CPSC_CO,
@@ -4668,6 +4701,8 @@ const SYSTEM_MAP = [
   // "Document attached (unverified)" only while at least one real file is saved on that record (an item's own files, or an
   // entry's files). It is set when a file is saved and drops back to Owner-entered when the last one is removed.
   function ownFiles(c) { return (c.files || []).filter(function (f) { return !f.event_id && !f.old_unit; }); }
+  // A label photo shows which unit it is, not when it was installed or by whom, so it never raises the evidence label (2026-12-28h).
+  function proofFiles(c) { return ownFiles(c).filter(function (f) { return f.kind !== "label"; }); }
   function entryFiles(e) {
     var c = e.component_id ? compById(e.component_id) : null;
     return c ? (c.files || []).filter(function (f) { return f.event_id === e.id; }) : [];
@@ -4682,7 +4717,7 @@ const SYSTEM_MAP = [
         changed = true;
       } else if (!files.length && v === "receipt-photo") { rec.verification = "owner-entered"; changed = true; }
     }
-    state.components.forEach(function (c) { fix(c, ownFiles(c)); });
+    state.components.forEach(function (c) { fix(c, proofFiles(c)); });
     state.events.forEach(function (e) { fix(e, entryFiles(e)); });
     return changed;
   }
@@ -4825,6 +4860,8 @@ const SYSTEM_MAP = [
      ========================================================= */
   var compPicker = makeFilePicker(null);
   $("cFiles").appendChild(compPicker.el);
+  var labelPicker = makeFilePicker(null, { kind: "label", title: "Photo of the label" });
+  $("cLabelFile").appendChild(labelPicker.el);
 
   function fillSystemSelect(sel, value, withOther) {
     sel.innerHTML = "";
@@ -4888,6 +4925,7 @@ const SYSTEM_MAP = [
 
   // Shared by the Add component form and the in-card edit form.
   // raw = { system, description, install, cost, basis, life, warranty, source, tier, evidence } (strings)
+  var BREAK_FIELDS = ["model", "installer", "installer_contact"];   // optional: "If something breaks"
   function checkComponentInput(raw) {
     var v = {}, errs = {};
     v.systemId = raw.system;
@@ -4916,11 +4954,13 @@ const SYSTEM_MAP = [
       if (v.verification === "inspector-noted") errs.source = "Inspector-noted is set with Verify, by an inspector with a license number.";
     }
     v.paper_record = !!raw.paper;
+    BREAK_FIELDS.forEach(function (k) { v[k] = clean(raw[k]); });
     return { ok: !Object.keys(errs).length, v: v, errs: errs };
   }
 
   var ADD_IDS = { system: "cSystem", description: "cDesc", install: "cInstall", cost: "cCost", basis: "cBasis",
-    life: "cLife", warranty: "cWarranty", source: "cSource", tier: "cTier", evidence: "cEvidence" };
+    life: "cLife", warranty: "cWarranty", source: "cSource", tier: "cTier", evidence: "cEvidence",
+    model: "cModel", installer: "cInstaller", installer_contact: "cInstallerContact" };
   function readComponentForm() {
     var raw = {};
     Object.keys(ADD_IDS).forEach(function (k) { raw[k] = $(ADD_IDS[k]).value; });
@@ -4943,6 +4983,8 @@ const SYSTEM_MAP = [
     renderAddAlso([]);
     ["cSystem", "cDesc", "cInstall", "cCost", "cLife", "cWarranty", "cSource"].forEach(function (id) { fieldErr(id, ""); });
     compPicker.clear();
+    labelPicker.clear();
+    $("cBreaks").open = false;
     syncTier();
     updateSeedNote();
   }
@@ -4989,7 +5031,7 @@ const SYSTEM_MAP = [
     ev.preventDefault();
     var v = readComponentForm();
     if (!v) { setLocalStatus("compStatus", "Please fix the highlighted fields.", true); return; }
-    var files = compPicker.pending.slice();
+    var files = compPicker.pending.concat(labelPicker.pending);
     var now = nowIso();
     var rec = {
       id: uid("c"), property: clean(state.property.address),
@@ -5000,6 +5042,7 @@ const SYSTEM_MAP = [
     };
     if (v.alsoServes.length) rec.alsoServes = v.alsoServes;
     if (v.paper_record) rec.paper_record = true;
+    BREAK_FIELDS.forEach(function (k) { if (v[k]) rec[k] = v[k]; });
     var seededNames = rec.tasks.map(function (t) { return t.name; });
     state.components.push(rec);
     resetComponentForm();
@@ -5056,6 +5099,38 @@ const SYSTEM_MAP = [
   /* ---------- Edit in place (inside the card's Details tab) ---------- */
   var editingCard = null, editNode = null, editScrollY = 0, detailNotes = {};
 
+  var breaksOpen = false;   // open "If something breaks" when the edit form starts from its link
+  // Shown first in an item's Details: what you need when it stops working. Not printed and not in the read-only record.
+  function breaksBox(c) {
+    var labels = (c.files || []).filter(function (f) { return f.kind === "label" && !f.old_unit; });
+    var add = el("button", { type: "button", class: "linkish tap-link", "data-action": "add-breaks", onclick: function () {
+      breaksOpen = true;
+      startInlineEdit(c);
+      revealInCard(document.querySelector(".edit-form .breaks-fold"), c.id);
+    } });
+    if (!c.model && !c.installer && !c.installer_contact && !labels.length) {
+      add.textContent = "Add model number, label photo and installer";
+      return el("p", { class: "breaks-add" }, [add]);
+    }
+    var who = clean(c.installer_contact), digits = who.replace(/[^\d+]/g, "");
+    var href = /^[^\s@<>()"]+@[^\s@<>()"]+\.[^\s@<>()"]+$/.test(who) ? "mailto:" + who
+      : /^[\d\s().+-]+$/.test(who) && digits.length >= 7 ? "tel:" + digits : "";
+    var notice = el("p", { class: "status error", role: "status" });
+    add.textContent = "Edit";
+    return el("div", { class: "breaks-box", "data-breaks": c.id }, [
+      el("b", { text: "If something breaks" }),
+      c.model ? el("div", { text: "Model: " + [c.make, c.model].filter(Boolean).join(" ") }) : null,
+      c.installer ? el("div", { text: "Installer: " + c.installer }) : null,
+      el("div", { class: "toolbar" }, [
+        href ? el("a", { class: "btn small ghost", href: href, "data-action": "contact-installer", text: (href.indexOf("tel:") === 0 ? "Call " : "Email ") + who }) : null
+      ].concat(labels.map(function (f, i) {
+        return el("button", { type: "button", class: "small ghost", "data-action": "view-label", text: "View label photo" + (labels.length > 1 ? " " + (i + 1) : ""),
+          onclick: function () { viewFile(f, notice); } });
+      }), [add])),
+      who && !href ? el("div", { text: "Contact: " + who }) : null,
+      notice
+    ]);
+  }
   function startInlineEdit(c) {
     editScrollY = window.scrollY;
     editingCard = c.id;
@@ -5089,6 +5164,15 @@ const SYSTEM_MAP = [
     fillTierSelect(tier, c.verification);
     var paper = el("input", { type: "checkbox" });
     paper.checked = !!c.paper_record;
+    var labelPick = makeFilePicker(null, { kind: "label", title: "Photo of the label" });
+    var breaks = el("details", { class: "also-box breaks-fold" }, [el("summary", { text: "If something breaks (optional)" }),
+      el("div", { class: "grid" }, [
+        fld("model", "Model number", el("input", { type: "text", maxlength: "80", value: c.model || "", placeholder: "On the unit's label" })),
+        fld("installer", "Installer", el("input", { type: "text", maxlength: "100", value: c.installer || "", placeholder: "Company or name" })),
+        fld("installer_contact", "Installer phone or email", el("input", { type: "text", maxlength: "120", value: c.installer_contact || "" }))
+      ]), labelPick.el]);
+    breaks.open = breaksOpen || BREAK_FIELDS.some(function (k) { return !!clean(c[k]); });
+    breaksOpen = false;
     var form = el("form", { class: "edit-form", novalidate: "novalidate", "data-edit": c.id }, [
       el("h3", { text: "Edit component" }),
       el("div", { class: "grid" }, [
@@ -5105,6 +5189,7 @@ const SYSTEM_MAP = [
         el("label", { class: "check span2" }, [paper, "Paper record on hand (not uploaded)"]),
         fld("evidence", "Notes (permit number, documents)", el("input", { type: "text", maxlength: "200", value: c.evidence || "" }), "span2")
       ]),
+      breaks,
       also,
       el("div", { class: "toolbar" }, [
         el("button", { type: "submit", text: "Save" }),
@@ -5137,12 +5222,16 @@ const SYSTEM_MAP = [
       Object.keys(r.v).forEach(function (k) { c[k] = r.v[k]; });
       if (!c.alsoServes.length) delete c.alsoServes;
       if (!c.paper_record) delete c.paper_record;
+      BREAK_FIELDS.forEach(function (k) { if (!c[k]) delete c[k]; });
       if (moved && normName(c.description)) state.system_memory[normName(c.description)] = c.systemId;
       touch(c);
       var y = editScrollY;
       endInlineEdit();
       detailNotes[c.id] = "Changes saved.";
       commit();
+      if (labelPick.pending.length) storeFiles(c, labelPick.pending.slice()).then(function (r) {
+        if (r.error) { detailNotes[c.id] = r.error; render(); }
+      });
       window.scrollTo(0, y);
       if (moved) setStatus("Saved. \u201c" + c.description + "\u201d now appears under " + sysLabel(c.systemId) + ".");
     });
@@ -6483,7 +6572,7 @@ const SYSTEM_MAP = [
   }
   $("verifyClose").addEventListener("click", closeVerify);
   $("verifyCancel").addEventListener("click", closeVerify);
-  function recordFiles(t) { return t.kind === "component" ? ownFiles(t.c) : entryFiles(t.e); }
+  function recordFiles(t) { return t.kind === "component" ? proofFiles(t.c) : entryFiles(t.e); }
   function syncVerifyKind() {
     var k = $("vKind").value;
     $("vSourceLabel").textContent = k === "permit" ? "Permit number (required)" : k === "invoice" ? "Invoice or receipt number, or company (required)"
