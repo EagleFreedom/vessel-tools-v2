@@ -485,6 +485,23 @@
   h2.layer-group-head { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--brand-text); margin: 16px 2px 6px;
     padding-left: 8px; border-left: 4px solid var(--brand); }
 
+  /* 2026-12-28c: key systems line, Add item in headers, replace form, reasons */
+  .key-systems { margin: 12px 0 0; font-size: 13px; }
+  .key-systems b { color: var(--brand-text); font-size: 15px; }
+  .add-here { flex: 0 0 auto; }
+  .syscard .sys-empty { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+  .sug-why { font-size: 12.5px; margin-top: 3px; }
+  .sug-why a { color: var(--brand-text); display: inline-block; }
+  .sug-why .tag { margin-left: 0; margin-right: 6px; }
+  .replace-form { border: 1px dashed var(--brand); background: var(--brand-tint); padding: 10px; margin: 8px 0; }
+  .replace-form h3 { margin-top: 0; }
+  .card-actions { margin: 0 0 6px; }
+  @media (max-width: 899px), (pointer: coarse) {
+    .add-here, .suggestion button, .snoozed button, .replace-form button, .card-actions button { min-height: 44px; }
+    .replace-form input, .suggestion input { min-height: 44px; }
+    .sug-why a { padding: 13px 0; }
+  }
+
   /* ===== Log maintenance window, task form, reminders, toast ===== */
   .modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 70; background: rgba(0,0,0,.5);
     display: flex; align-items: flex-start; justify-content: center; padding: 16px 10px; overflow-y: auto; }
@@ -757,6 +774,7 @@
       </div>
     </div>
 
+    <p class="key-systems" id="keySystems" style="margin:0 0 12px"></p>
     <div class="grid" id="propFields">
       <label class="span2">Property address
         <input id="address" type="text" maxlength="120" placeholder="123 Main St, Naperville, IL 60540" autocomplete="off" enterkeyhint="next">
@@ -788,7 +806,7 @@
     <input type="file" id="importFile" accept="application/json,.json" hidden>
     <p class="note">Files stay on this device. Export JSON backs up the records, not the files.</p>
     <p class="status" id="status" role="status" aria-live="polite"></p>
-    <textarea id="copyOut" readonly hidden aria-label="Updates Sheet JSON"></textarea>
+    <textarea id="copyOut" readonly hidden aria-label="Rows for the Updates Sheet"></textarea>
   </div>
 
   <!-- ===================== HOME: layers, top to bottom ===================== -->
@@ -1098,7 +1116,10 @@ const SYSTEM_MAP = [
   // BUILD 2026-12-28: v7 imported into the clean repo; BUILD stamp added, no logic change.
   // BUILD 2026-12-28b: evidence rules on all forms; filter changes log as Service; open tabs stay in sync; deleting a completion
   // reopens its one-time task; no future "done" dates; Passport evidence labels wrap.
-  var BUILD = "2026-12-28b · v7 (evidence rules, tab sync, undo, dates)";
+  // BUILD 2026-12-28c: typed tasks are never findings; Add item on groups and empty cards; sourced reasons and Snooze on suggested
+  // tasks; "Budget for replacement" ideas removed; "I replaced this"; key systems count; copy sends completed updates as rows.
+  // BUILD 2026-12-28d: "Add item" buttons now say "Add component".
+  var BUILD = "2026-12-28d · v7 (replace, key systems, reasons, snooze)";
   if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
@@ -1278,13 +1299,14 @@ const SYSTEM_MAP = [
     { id: "r-kitchen-backsplash", systemId: "interior-finishes", match: "kitchen, countertop, cabinet, backsplash", min_age_years: 10, min_life_used_pct: null, type: "idea", text: "Update backsplash or lighting", note: "" },
     { id: "r-bath-vanity", systemId: "fixtures", match: "vanity, toilet, bath", min_age_years: 10, min_life_used_pct: null, type: "idea", text: "Replace the vanity or toilet (water-saving model)", note: "" },
     { id: "r-interior-refresh", systemId: "interior-finishes", match: "", min_age_years: 8, min_life_used_pct: null, type: "idea", text: "Repaint or refresh flooring in worn areas", note: "" },
-    { id: "r-appliance-budget", systemId: "kitchen-appliances", match: "", min_age_years: 10, min_life_used_pct: null, type: "plan-ahead", text: "Budget for replacement before failure", note: "" },
-    { id: "r-laundry-budget", systemId: "laundry", match: "", min_age_years: 10, min_life_used_pct: null, type: "plan-ahead", text: "Budget for replacement before failure", note: "" },
     { id: "r-water-heater-plan", systemId: "water-heating", match: "", min_age_years: null, min_life_used_pct: 80, type: "plan-ahead", text: "Plan for replacement", note: "" },
     { id: "r-roof-quote", systemId: "roofing", match: "", min_age_years: null, min_life_used_pct: 80, type: "plan-ahead", text: "Get a quote before it fails", note: "" },
     { id: "r-heating-quote", systemId: "heating", match: "", min_age_years: null, min_life_used_pct: 80, type: "plan-ahead", text: "Get a quote before it fails", note: "" },
     { id: "r-cooling-quote", systemId: "cooling", match: "", min_age_years: null, min_life_used_pct: 80, type: "plan-ahead", text: "Get a quote before it fails", note: "" }
   ];
+  // 2026-12-28c: these two starting ideas were removed. Saved logs and older files drop them too (unless the owner reworded them);
+  // anything already in My plan is a task of its own and stays.
+  var REMOVED_RULES = ["r-appliance-budget", "r-laundry-budget"], REMOVED_RULE_TEXT = "budget for replacement before failure";
   DEFAULT_RULES.forEach(function (r) { r.system = SYSTEM_DEFS.filter(function (d) { return d.id === r.systemId; })[0].label; });
 
   var AGENT_DEFAULTS = {
@@ -2253,6 +2275,7 @@ const SYSTEM_MAP = [
           }
           var meta = { id: clean(f.id), name: clean(f.name), type: clean(f.type), size: size, kind: kind, added: added.blank ? "" : added.text };
           if (clean(f.event_id)) meta.event_id = clean(f.event_id);
+          if (clean(f.old_unit)) meta.old_unit = clean(f.old_unit);   // file of a unit that was replaced (the replacement entry's id)
           rec.files.push(meta);
         });
         if (badFile) return;
@@ -2342,6 +2365,7 @@ const SYSTEM_MAP = [
         if (!ni.ok) { err(where + ": new_install_date " + ni.msg); return; }
         rec.new_install_date = ni.text;
       }
+      if (e.old_unit && typeof e.old_unit === "object" && !Array.isArray(e.old_unit)) rec.old_unit = copyUnit(e.old_unit);   // from "I replaced this"
       rec.description = clean(e.description);
       var cost = (e.cost === null || e.cost === undefined) ? { ok: true, blank: true, value: null } : parseMoney(e.cost);
       if (!cost.ok) { err(where + ": cost must be a dollar amount or blank."); return; }
@@ -2368,7 +2392,8 @@ const SYSTEM_MAP = [
     // links that pointed at renamed events
     out.components.forEach(function (c) {
       (c.tasks || []).forEach(function (t) { if (t.done_event_id && eventRemap[t.done_event_id]) t.done_event_id = eventRemap[t.done_event_id]; });
-      (c.files || []).forEach(function (f) { if (f.event_id && eventRemap[f.event_id]) f.event_id = eventRemap[f.event_id]; });
+      (c.files || []).forEach(function (f) { if (f.event_id && eventRemap[f.event_id]) f.event_id = eventRemap[f.event_id];
+        if (f.old_unit && eventRemap[f.old_unit]) f.old_unit = eventRemap[f.old_unit]; });
     });
 
     // messages
@@ -2404,6 +2429,7 @@ const SYSTEM_MAP = [
           if (v.error) { err("Suggestion " + (i + 1) + ": " + v.error); return; }
           if (ruleIds[v.rule.id]) { err("Suggestion " + (i + 1) + ": duplicate id \u201c" + v.rule.id + "\u201d."); return; }
           ruleIds[v.rule.id] = true;
+          if (REMOVED_RULES.indexOf(v.rule.id) >= 0 && v.rule.text.toLowerCase() === REMOVED_RULE_TEXT) return;
           out.idea_rules.push(v.rule);
         });
       }
@@ -2445,7 +2471,7 @@ const SYSTEM_MAP = [
         var id = clean(p.id) || uid("t");
         if (comp.tasks.some(function (t) { return t.id === id; })) return;
         comp.tasks.push({ id: id, name: clean(p.text), one_time: true, due: td.blank ? "" : td.text,
-          tag: rule && rule.type === "plan-ahead" ? "plan-ahead" : "upgrade", plan: true, cost: cost.value, notes: "",
+          tag: (rule && rule.type === "plan-ahead") || REMOVED_RULES.indexOf(clean(p.rule_id)) >= 0 ? "plan-ahead" : "upgrade", plan: true, cost: cost.value, notes: "",
           rule_id: clean(p.rule_id), start: todayText() });
       });
     }
@@ -2515,10 +2541,15 @@ const SYSTEM_MAP = [
       var due = parseDate(t.due, true);
       if (!due.ok) return { error: "due " + due.msg };
       task.one_time = true;
-      var finding = t.finding === true || (FINDING_TAGS.indexOf(tag) >= 0 && t.plan !== true && !clean(t.auto));
+      // 2026-12-28c: only tasks from an inspection report are findings. The task form always saves "reminders", so a task that
+      // has them (or is marked typed) was typed by a person, whatever its tag; report findings are marked from_report.
+      var fromReport = t.from_report === true || !!(opts && opts.fresh && t.typed !== true);
+      var typed = !fromReport && (t.typed === true || Array.isArray(t.reminders));
+      if (typed) task.typed = true;
+      var finding = !typed && t.finding === true || !typed && (FINDING_TAGS.indexOf(tag) >= 0 && t.plan !== true && !clean(t.auto));
       if (!due.blank) task.due = due.text;
       else task.due = (opts && opts.fresh && !finding && t.plan !== true) ? todayText() : "";
-      if (finding) task.finding = true;
+      if (finding) { task.finding = true; if (fromReport) task.from_report = true; }
       if (clean(t.due_was)) task.due_was = clean(t.due_was);
     } else {
       var n = Number(t.interval_months);
@@ -2550,6 +2581,10 @@ const SYSTEM_MAP = [
     if (clean(t.auto)) task.auto = clean(t.auto);
     if (t.seeded === true) task.seeded = true;
     if (t.status === "suggested" || t.status === "hidden") task.status = t.status;   // a starting task not yet accepted
+    if (task.status === "suggested" && clean(t.snooze_until)) {
+      var sn = parseDate(t.snooze_until, true);
+      if (sn.ok) task.snooze_until = sn.text;
+    }
     if (t.customized === true) task.customized = true;            // an edited starting task: never combined, re-seeded or replaced
     if (clean(t.seed_name)) task.seed_name = clean(t.seed_name);  // its starting name
     if (!task.one_time) {
@@ -2569,7 +2604,7 @@ const SYSTEM_MAP = [
   }
   // Inspection finding: shown under "Inspection findings" in its system card.
   function isFinding(t) {
-    return !t.plan && !t.auto && (t.finding === true || (!!t.one_time && FINDING_TAGS.indexOf(t.tag) >= 0));
+    return !t.plan && !t.auto && !t.typed && t.finding === true;
   }
 
   // Idea suggestions: a "match" list only applies to components whose description contains one of the words.
@@ -2914,6 +2949,7 @@ const SYSTEM_MAP = [
     normalizeAll();
     renderBranding();
     renderNav();
+    renderKeySystems();
     renderReview();
     renderDue();
     renderSystemsInner();
@@ -2958,6 +2994,34 @@ const SYSTEM_MAP = [
     });
   }
   function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+  /* ---------- Key systems: "X of 6 key systems dated" ---------- */
+  // 2026-12-28c: counts a system when an item for it has a readable install date. Parts (gutters, thermostat, doors) don't count.
+  var KEY_SYSTEMS = [
+    { label: "roof", test: function (c) { return compSys(c) === "roofing" && (hasWord("roof, roofing, shingle", c.description) ||
+      !hasWord("gutter, gutter guard, downspout, chimney, skylight, flashing, eave", c.description)); } },
+    { label: "heating", test: function (c) { return servesSystem(c, "heating") && !isHvacPart(c.description); } },
+    { label: "cooling", test: function (c) { return servesSystem(c, "cooling") && !isHvacPart(c.description); } },
+    { label: "water heater", test: function (c) { return compSys(c) === "water-heating" && (hasWord("water heater, tankless, hot water tank", c.description) ||
+      !hasWord("expansion tank, valve, anode, pump", c.description)); } },
+    { label: "windows", test: function (c) { return compSys(c) === "windows-doors" && hasWord("window, casement, double hung", c.description) &&
+      !hasWord("blind, shade, curtain, treatment, window well", c.description); } },
+    { label: "electrical panel", test: function (c) { return compSys(c) === "electrical" && hasWord("panel, breaker box, load center, fuse box", c.description) &&
+      !hasWord("solar", c.description); } }
+  ];
+  function isHvacPart(d) {
+    return hasWord("thermostat, duct, ductwork, strip, aux heat, auxiliary heat, emergency heat, coil", d) &&
+      !hasWord("furnace, boiler, heat pump, mini split, air conditioner, central air, hvac", d);
+  }
+  function renderKeySystems() {
+    var missing = KEY_SYSTEMS.filter(function (k) {
+      return !state.components.some(function (c) { var d = parseDate(c.install_date, false); return d.ok && !d.blank && k.test(c); });
+    });
+    var box = $("keySystems");
+    box.innerHTML = "";
+    box.appendChild(el("b", { text: (KEY_SYSTEMS.length - missing.length) + " of " + KEY_SYSTEMS.length + " key systems dated" }));
+    if (missing.length) box.appendChild(el("span", { class: "note", text: "Still needed: " + missing.map(function (k) { return k.label; }).join(", ") + "." }));
+  }
 
   /* ---------- a) Due & upcoming ---------- */
   // Every open task with a due date, by the usual thresholds (overdue / due now or within 60 days / later).
@@ -3020,6 +3084,7 @@ const SYSTEM_MAP = [
       el("div", { class: "grow" }, [
         el("b", { text: e.date }), " \u00b7 " + sysLabel(x.sid) + " \u00b7 " + name,
         el("div", { text: line }),
+        e.old_unit ? el("div", { class: "sub", "data-old-unit": "1", text: oldUnitText(e) }) : null,
         lb ? el("div", { class: "logged-by", "data-logged-by": "1", text: lb }) : null,
         e.paper_record ? el("div", { class: "logged-by", "data-paper": "1", text: PAPER_NOTE }) : null
       ]),
@@ -3128,7 +3193,8 @@ const SYSTEM_MAP = [
       var shown = sids.filter(function (sid) { return systemVisible(infos[sid]); });
       var nItems = g.systems.reduce(function (n, sid) { return n + infos[sid].comps.length; }, 0);
       var det = el("details", { class: "group", "data-group": g.id }, [
-        el("summary", null, [el("span", { text: g.label }), el("span", { class: "sub", text: plural(nItems, "item") + " \u00b7 " + plural(sids.length, "system") })])
+        el("summary", null, [el("span", { text: g.label }), el("span", { class: "sub", text: plural(nItems, "item") + " \u00b7 " + plural(sids.length, "system") }),
+          sids.length ? addHereButton(sids[0], g.label, g) : null])
       ]);
       det.open = ui.groupOpen[g.id] !== false;
       det.addEventListener("toggle", function () { ui.groupOpen[g.id] = det.open; saveUi(); });
@@ -3162,6 +3228,11 @@ const SYSTEM_MAP = [
     }
   }
 
+  // 2026-12-28c: "Add component" inside a header. It doesn't open or close the header it sits in.
+  function addHereButton(sid, label, group) {
+    return el("button", { type: "button", class: "small ghost add-here", "data-action": "add-here", "aria-label": "Add component to " + label, text: "Add component",
+      onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); startAddItem(sid, group); } });
+  }
   function systemCard(sid, info) {
     var card = el("details", { class: "syscard", "data-sys": sid });
     card.open = !!ui.sysOpen[sid];
@@ -3175,7 +3246,9 @@ const SYSTEM_MAP = [
     card.appendChild(el("summary", null, [
       el("div", { class: "sys-head" }, [el("span", { class: "sys-name", text: sysLabel(sid) }),
         sid === OTHER_ID ? el("span", { class: "pill gray", text: "Needs a system" }) : el("span", { class: "pill " + info.status, text: STATUS_LABEL[info.status] })]),
-      el("div", { class: "sys-meta", "data-served": served ? "1" : null, text: meta }),
+      !info.comps.length && !info.also.length && sid !== OTHER_ID
+        ? el("div", { class: "sys-empty" }, [el("div", { class: "sys-meta", text: meta }), addHereButton(sid, sysLabel(sid))])
+        : el("div", { class: "sys-meta", "data-served": served ? "1" : null, text: meta }),
       info.next ? el("div", { class: "sys-meta", text: "Next: " + info.next.t.name + " \u00b7 " + fmtMs(info.next.ms) }) : null,
       (info.overdue || info.missing || info.findings.length) ? el("div", { class: "pills", style: "margin-top:5px" }, [
         info.overdue ? el("span", { class: "pill red mini", text: info.overdue + " overdue" }) : null,
@@ -3204,7 +3277,7 @@ const SYSTEM_MAP = [
       info.findings.forEach(function (x) { body.appendChild(findingRow(x)); });
     }
     body.appendChild(el("div", { class: "toolbar" }, [
-      el("button", { type: "button", class: "small", "data-action": "add-item", text: "Add item", onclick: function () { startAddItem(sid); } }),
+      el("button", { type: "button", class: "small", "data-action": "add-item", text: "Add component", onclick: function () { startAddItem(sid); } }),
       sid === OTHER_ID ? null : el("button", { type: "button", class: "small ghost", "data-action": "mark-na", text: "Not applicable", onclick: function () { setNA(sid, true); } })
     ]));
     if (sid !== OTHER_ID) body.appendChild(addTaskToggle({ sid: sid }));
@@ -3290,11 +3363,13 @@ const SYSTEM_MAP = [
     commit();
     setStatus(sysLabel(sid) + (on ? " marked not applicable. Undo it from the footer of Home systems." : " is back in the status counts."));
   }
-  function startAddItem(sid) {
+  // group: opened from a group header, so the system stays open to change and still follows the description
+  function startAddItem(sid, group) {
     resetComponentForm();
     $("cSystem").value = sid;
-    $("cSystem").dataset.touched = "1";
+    $("cSystem").dataset.touched = group ? "" : "1";
     systemChanged();
+    if (group) $("note-cSystem").textContent = "Choose the system in " + group.label + ", or type a description to have it suggested.";
     setView("add");
   }
   // A component inside its system card: compact summary; tapping opens the Details / Documents / Maintenance tabs.
@@ -3314,7 +3389,7 @@ const SYSTEM_MAP = [
       pills.push(el("button", { type: "button", class: "linkish", "data-action": "also-link", text: "Also: " + sysLabel(sid),
         onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); openSystem(sid); } }));
     });
-    var nSug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; }).length;
+    var nSug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested" && !isSnoozed(t); }).length;
     if (nSug) pills.push(el("button", { type: "button", class: "badge idea", "data-action": "card-suggested", "data-suggested-count": String(nSug), text: nSug + " suggested",
       onclick: function (ev) { ev.preventDefault(); ev.stopPropagation(); showCardFold(c.id, "suggested"); } }));
     if (nIdeas) pills.push(el("button", { type: "button", class: "badge idea", "data-action": "card-ideas", text: "Ideas (" + nIdeas + ")",
@@ -3351,6 +3426,9 @@ const SYSTEM_MAP = [
       tabBar.appendChild(buttons[t.id]);
     });
     body.appendChild(tabBar);
+    if (replaceOpen === c.id) body.appendChild(replaceForm(c));
+    else body.appendChild(el("div", { class: "toolbar card-actions" }, [el("button", { type: "button", class: "small ghost", "data-action": "replace", text: "I replaced this",
+      onclick: function () { replaceOpen = c.id; renderSystems(); revealInCard(document.querySelector('[data-replace-form="' + c.id + '"]'), c.id); } })]));
     TABS.forEach(function (t) { panels[t.id].setAttribute("role", "tabpanel"); body.appendChild(panels[t.id]); });
     select(ui.tab);
     return body;
@@ -3574,7 +3652,7 @@ const SYSTEM_MAP = [
         el("div", { class: "grow" }, [
           el("b", { text: f.name }),
           el("div", { class: "sub", text: "Added " + (f.added || "\u2014") + " \u00b7 " + fmtSize(f.size) +
-            (ev ? " \u00b7 From " + ev.date + " " + ev.type : "") })
+            (ev ? " \u00b7 From " + ev.date + " " + ev.type : "") + (f.old_unit ? " \u00b7 Old unit" : "") })
         ]),
         kindSel,
         el("button", { type: "button", class: "small", text: "View", onclick: function () { viewFile(f, notice); } }),
@@ -3696,6 +3774,7 @@ const SYSTEM_MAP = [
       if (typeof e.cost === "number") parts.push(money(e.cost));
       var sub = [];
       if (task && task.one_time && task.done_event_id === e.id) sub.push("Completed one-time task");
+      if (e.old_unit) sub.push(oldUnitText(e));
       if (e.new_install_date) sub.push("New install date " + e.new_install_date);
       if (e.next_due) sub.push("Next due " + e.next_due);
       if (e.source) sub.push("Source: " + e.source);
@@ -3718,9 +3797,117 @@ const SYSTEM_MAP = [
     return p;
   }
 
+  /* ---------- "I replaced this": the item keeps its place and tasks; the old unit moves to History ---------- */
+  // 2026-12-28c. The replacement entry carries the old unit's details in "old_unit" (an optional field).
+  var UNIT_FIELDS = ["description", "install_date", "cost_basis", "make", "model", "warranty_end", "verification", "source", "evidence",
+    "verified_by", "verified_role", "verified_license", "verified_at", "verified_source", "verified_note"];
+  function copyUnit(u) {
+    var o = {};
+    UNIT_FIELDS.forEach(function (k) { if (clean(u[k])) o[k] = clean(u[k]); });
+    if (typeof u.cost === "number" && isFinite(u.cost)) o.cost = u.cost;
+    if (Number(u.expected_life_years) > 0) o.expected_life_years = Number(u.expected_life_years);
+    if (u.paper_record === true) o.paper_record = true;
+    if (Array.isArray(u.verifications) && u.verifications.length) o.verifications = clone(u.verifications);
+    return o;
+  }
+  function putUnit(c, u) {
+    UNIT_FIELDS.concat(["paper_record", "verifications"]).forEach(function (k) { delete c[k]; });
+    ["install_date", "cost_basis", "warranty_end", "source", "evidence"].forEach(function (k) { c[k] = ""; });
+    c.cost = null;
+    c.verification = "owner-entered";
+    Object.keys(u).forEach(function (k) { c[k] = u[k]; });
+  }
+  function oldUnitText(e) {
+    var u = e.old_unit;
+    return u ? "Old unit: " + [u.description, u.install_date ? "installed " + u.install_date : "install date unknown",
+      typeof u.cost === "number" ? moneyInput(u.cost) : "", u.expected_life_years ? u.expected_life_years + "-yr expected life" : ""].filter(Boolean).join(", ") : "";
+  }
+  // v = { install (parsed date), description, cost, by }
+  function replaceUnit(c, v) {
+    var now = nowIso(), old = copyUnit(c), oldType = itemTypeFor(c.description), type = itemTypeFor(v.description);
+    var e = { id: uid("e"), component_id: c.id, task_id: null, date: v.install.text, type: "replacement", new_install_date: v.install.text, old_unit: old,
+      description: v.description, cost: v.cost, performed_by: v.by, evidence: "", next_due: "", verification: "owner-entered", source: "",
+      logged_by_role: "Owner", created_at: now, last_modified: now };
+    if (clean(state.property.owner)) e.logged_by_name = clean(state.property.owner);
+    ownFiles(c).forEach(function (f) { f.old_unit = e.id; });   // the old unit's papers are no evidence for the new one
+    putUnit(c, { description: v.description, install_date: v.install.text, cost: v.cost,
+      expected_life_years: (oldType && oldType.id) === (type && type.id) ? old.expected_life_years : lifeFor(compSys(c), v.description) });
+    state.events.push(e);
+    // repeating tasks start again from the new install date
+    (c.tasks || []).forEach(function (t) {
+      if (t.one_time || t.done || isInactive(t)) return;
+      delete t.next_due; delete t.next_due_base;
+      var d = taskDue(c, t);
+      t.next_due = fmtMs(addMonths(v.install.ms, t.interval_months));
+      t.next_due_base = d && d.last ? d.last.date : "";
+    });
+    if ((oldType && oldType.id) !== (type && type.id)) {   // a different kind of unit gets its own suggestions
+      c.tasks = (c.tasks || []).filter(function (t) { return !(t.status === "suggested" || t.status === "hidden"); });
+      var have = {};
+      c.tasks.forEach(function (t) { if (!t.done) have[taskKey(t)] = true; });
+      c.tasks = c.tasks.concat(seedTasks(compSys(c), null, c.description, c.alsoServes, true).filter(function (t) { return !have[taskKey(t)]; }));
+    }
+    state.idea_state = state.idea_state.filter(function (x) { return x.component_id !== c.id; });   // dismissals were about the old unit
+    touch(c);
+    return e;
+  }
+  // Deleting the latest replacement entry puts the old unit back.
+  function restoreOldUnit(e) {
+    var c = e.old_unit ? compById(e.component_id) : null;
+    if (!c || c.install_date !== e.new_install_date) return false;
+    var list = state.events.filter(function (x) { return x.old_unit && x.component_id === c.id; });
+    if (list[list.length - 1] !== e) return false;
+    putUnit(c, clone(e.old_unit));
+    (c.files || []).forEach(function (f) { if (f.old_unit === e.id) delete f.old_unit; });
+    (c.tasks || []).forEach(function (t) { delete t.next_due; delete t.next_due_base; });
+    touch(c);
+    return true;
+  }
+  var replaceOpen = null;   // id of the item whose form is open
+  function replaceForm(c) {
+    var date = el("input", { type: "text", maxlength: "10", placeholder: "MM/YYYY or YYYY", required: "required" });
+    var desc = el("input", { type: "text", maxlength: "160", value: c.description });
+    var cost = el("input", { type: "text", inputmode: "decimal", placeholder: "$15,000" });
+    var by = el("input", { type: "text", maxlength: "100", placeholder: "Owner, or company name" });
+    var dErr = el("span", { class: "err", role: "alert" }), nErr = el("span", { class: "err" }), cErr = el("span", { class: "err" });
+    wireMoney(cost, cErr);
+    var form = el("form", { class: "replace-form", novalidate: "novalidate", "data-replace-form": c.id }, [
+      el("h3", { text: "I replaced this" }),
+      el("p", { class: "hint", text: "The old unit is kept in History. Its receipts and evidence label stay with it." }),
+      el("div", { class: "grid" }, [
+        el("label", null, ["New install date (required)", date, dErr]),
+        el("label", { class: "span2" }, ["New unit", desc, nErr]),
+        el("label", null, ["Cost (optional)", cost, cErr]),
+        el("label", { class: "span2" }, ["Done by (optional)", by])
+      ]),
+      el("div", { class: "toolbar" }, [
+        el("button", { type: "submit", "data-action": "replace-save", text: "Save replacement" }),
+        el("button", { type: "button", class: "ghost", text: "Cancel", onclick: function () { replaceOpen = null; renderSystems(); } })
+      ])
+    ]);
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var d = parseDate(date.value, false), was = parseDate(c.install_date, false), cm = moneyError(cost.value);
+      dErr.textContent = !d.ok ? "New install date: " + d.msg : d.blank ? "Enter the new install date."
+        : isFuture(d) ? "The new install date can\u2019t be in the future."
+        : was.ok && !was.blank && d.ms < was.ms ? "The new install date is before the old unit\u2019s (" + was.text + ")." : "";
+      nErr.textContent = clean(desc.value) ? "" : "Enter a short description of the new unit.";
+      cErr.textContent = cm;
+      if (dErr.textContent || nErr.textContent || cm) return;
+      replaceUnit(c, { install: d, description: clean(desc.value), cost: parseMoney(cost.value).value, by: clean(by.value) });
+      replaceOpen = null;
+      if (editingCard === c.id) endInlineEdit();
+      foldState(c.id).history = true;
+      commit();
+      toast("Saved. The old unit is in History.");
+    });
+    wireEnterNav(form, function () { submitForm(form); });
+    return form;
+  }
+
   // 2026-12-28b: deletes a history entry; a one-time task that entry completed is open again.
   function deleteEvent(e) {
-    var reopened = "";
+    var reopened = "", restored = restoreOldUnit(e);
     state.events = state.events.filter(function (x) { return x.id !== e.id; });
     state.components.forEach(function (c) { (c.files || []).forEach(function (f) { if (f.event_id === e.id) delete f.event_id; }); });
     allTaskItems().forEach(function (x) {
@@ -3730,7 +3917,8 @@ const SYSTEM_MAP = [
       if (x.c) touch(x.c);
     });
     commit();
-    toast("Entry deleted." + (reopened ? " \u201c" + reopened + "\u201d is open again." : ""));
+    toast("Entry deleted." + (reopened ? " \u201c" + reopened + "\u201d is open again." : "") +
+      (restored ? " The old unit is back." : ""));
   }
 
   /* ---------- Tasks: helpers ---------- */
@@ -3846,7 +4034,7 @@ const SYSTEM_MAP = [
       if (!idea && d.blank) { err.textContent = once ? "A one-time task needs a due date." : "Enter the first due date."; return; }
       var t = { id: uid("t"), name: clean(title.value), start: todayText(),
         reminders: rem.filter(function (r) { return r.cb.checked; }).map(function (r) { return r.cb.value; }) };
-      if (once) { t.one_time = true; t.due = idea ? "" : d.text; }
+      if (once) { t.one_time = true; t.typed = true; t.due = idea ? "" : d.text; }
       else {
         var m = toMonths(num.value, unit.value);
         if (m == null) { err.textContent = "Repeat every 1 month to 40 years (whole numbers)."; return; }
@@ -3944,16 +4132,77 @@ const SYSTEM_MAP = [
     return form;
   }
 
-  /* ---------- Suggested tasks: starting tasks the owner accepts, dates or hides ---------- */
+  /* ---------- Reasons for suggested tasks ----------
+     2026-12-28c: one line, a tag (Safety, Money or Resale) and the page it comes from. Every page was opened and read on 12/28/2026.
+     A task with no line here shows no reason. "types" limits a line to those item types; the first match wins. */
+  var WHY_TAGS = { safety: "Safety", money: "Money", resale: "Resale" };
+  var ENERGY_STAR = { name: "ENERGY STAR", url: "https://www.energystar.gov/saveathome/heating-cooling" };
+  var ENERGY_STAR_LIST = { name: "ENERGY STAR", url: "https://www.energystar.gov/saveathome/heating-cooling/maintenance-checklist" };
+  var CPSC_CO = { name: "CPSC", url: "https://www.cpsc.gov/Newsroom/News-Releases/2010/CPSC-Urges-Caution-with-Heating-as-Winter-Weather-Arrives-Carbon-Monoxide-Deaths-on-the-Rise" };
+  var NYSERDA = { name: "NYSERDA", url: "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Publications/Fact-Sheets/CHC-CON-HPWH-fs-1-v1.pdf" };
+  var WHIRLPOOL_FRIDGE = { name: "Whirlpool", url: "https://producthelp.whirlpool.com/Refrigeration/Full-Size_Refrigerators/Product_Info/Cleaning_and_Care/Preventative_Maintenance_for_Refrigerators" };
+  var TASK_REASONS = [
+    { names: ["Replace filter", "HVAC filter change", "HVAC filter check"], tag: "money", src: ENERGY_STAR,
+      text: "A dirty filter makes the system work harder and can lead to early failure." },
+    { names: ["Professional service", "Annual furnace service"], types: ["furnace"], tag: "safety", src: CPSC_CO,
+      text: "A yearly check of a fuel-burning furnace helps prevent carbon monoxide poisoning." },
+    { names: ["Professional service", "Annual AC service", "Annual heat pump service"], types: ["air-conditioner", "heat-pump"], tag: "money", src: ENERGY_STAR_LIST,
+      text: "A check-up before the season helps you avoid later problems." },
+    { names: ["Test carbon monoxide detector"], tag: "safety", src: CPSC_CO,
+      text: "The test button shows the alarm still works. CPSC advises testing monthly." },
+    { names: ["Clean outdoor coils"], tag: "money", src: ENERGY_STAR_LIST,
+      text: "Dirty coils make the system run longer and shorten its life." },
+    { names: ["Test pressure relief valve"], tag: "safety", src: NYSERDA,
+      text: "This valve helps keep the tank and your home safe. The water released is hot, so read the steps first." },
+    { names: ["Flush tank", "Water heater flush"], types: ["water-heater-tank"], tag: "money", src: NYSERDA,
+      text: "Minerals in the water build up at the bottom of the tank." },
+    { names: ["Check anode rod"], tag: "money", src: NYSERDA,
+      text: "The rod protects the tank and helps it last longer." },
+    { names: ["Descale"], tag: "money", src: { name: "Navien", url: "https://www.navieninc.com/blog/notice/tankless-water-heater-maintenance" },
+      text: "Mineral scale makes the heater less efficient and can slow the water." },
+    { names: ["Dryer vent cleaning"], tag: "safety", src: { name: "NFPA", url: "https://www.energy.gov/sites/prod/files/2016/06/f32/NFPA_DryerWasherSafetyTips.pdf" },
+      text: "Not cleaning is the top cause of home dryer fires." },
+    { names: ["Gutter cleaning"], tag: "money", src: { name: "NC State Extension", url: "https://content.ces.ncsu.edu/preventative-home-maintenance" },
+      text: "Clear gutters keep water from pooling at the foundation." },
+    { names: ["Roof check", "Annual roof check"], tag: "money", src: { name: "IBHS", url: "https://ibhs.org/extend-the-life-of-your-roof-through-routine-maintenance/" },
+      text: "Finding small problems early helps prevent leaks." },
+    { names: ["Clean coils", "Refrigerator coil cleaning"], types: ["refrigerator"], tag: "money", src: WHIRLPOOL_FRIDGE,
+      text: "Clean coils help it run efficiently. Some models don\u2019t need this; check the manual." },
+    { names: ["Replace water filter"], types: ["refrigerator"], tag: "money", src: WHIRLPOOL_FRIDGE,
+      text: "A fresh filter keeps water flowing to the dispenser and ice maker." },
+    { names: ["Clean filter", "Dishwasher filter cleaning"], types: ["dishwasher"], tag: "money",
+      src: { name: "Whirlpool", url: "https://producthelp.whirlpool.com/Dishwashers/Product_Info/Dishwasher_Cleaning_and_Care/How_to_Clean_the_Dishwasher_Filters" },
+      text: "Trapped food can clog the filter and leave dishes dirty." }
+  ];
+  function reasonFor(c, t) {
+    var n = clean(t.seed_name || t.name).toLowerCase(), type = itemTypeFor(c.description);
+    return TASK_REASONS.filter(function (r) {
+      return r.names.some(function (x) { return x.toLowerCase() === n; }) && (!r.types || (!!type && r.types.indexOf(type.id) >= 0));
+    })[0] || null;
+  }
+  function reasonLine(c, t) {
+    var r = reasonFor(c, t);
+    return r ? el("div", { class: "sug-why", "data-why": r.tag }, [el("span", { class: "tag tag-" + r.tag, text: WHY_TAGS[r.tag] }), r.text + " ",
+      el("a", { href: r.src.url, target: "_blank", rel: "noopener", text: "Source: " + r.src.name })]) : null;
+  }
+
+  /* ---------- Suggested tasks: starting tasks the owner accepts, dates, snoozes or hides ---------- */
+  var SNOOZE_MONTHS = 3;
+  // 2026-12-28c: a snoozed suggestion stays a suggestion (never due) and comes back on its date.
+  function isSnoozed(t) {
+    var d = parseDate(t.snooze_until, true);
+    return t.status === "suggested" && d.ok && !d.blank && d.ms > todayMs();
+  }
   var sugOpen = null;   // { id, mode: "did" | "add" }
   function todayMs() { return parseDate(todayText(), true).ms; }
   // 2026-12-28b: every "done" date must be today or earlier. d = a parsed date.
   function isFuture(d) { return d.ok && !d.blank && d.ms > todayMs(); }
   var FUTURE_MSG = "The date it was done can\u2019t be in the future.";
   function suggestedSection(c) {
-    var sug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; });
+    var allSug = (c.tasks || []).filter(function (t) { return !t.done && t.status === "suggested"; });
+    var sug = allSug.filter(function (t) { return !isSnoozed(t); }), snoozed = allSug.filter(isSnoozed);
     var hid = (c.tasks || []).filter(function (t) { return !t.done && t.status === "hidden"; });
-    if (!sug.length && !hid.length) {
+    if (!sug.length && !hid.length && !snoozed.length) {
       if ((c.tasks || []).some(function (t) { return !t.done; }) || sharedTasks(c).length) return null;
       return fold(c.id, "suggested", "Suggested tasks (0)", [
         el("p", { class: "empty", "data-no-suggestions": "1", text: "No suggestions for this item yet." }),
@@ -3962,6 +4211,13 @@ const SYSTEM_MAP = [
     }
     var fs = foldState(c.id), rows = sug.map(function (t) { return suggestionRow(c, t); });
     if (!sug.length) rows.push(el("p", { class: "empty", text: "No suggestions left." }));
+    snoozed.forEach(function (t) {
+      rows.push(el("div", { class: "row snoozed", "data-snoozed-task": t.id }, [
+        el("div", { class: "grow" }, [el("b", { text: t.name + ", " + everyText(t.interval_months) }), el("div", { class: "sub", text: "Snoozed until " + t.snooze_until })]),
+        el("button", { type: "button", class: "small ghost", "data-action": "unsnooze", text: "Show now",
+          onclick: function () { delete t.snooze_until; touch(c); commit(); } })
+      ]));
+    });
     if (hid.length) {
       rows.push(el("p", null, [el("button", { type: "button", class: "linkish", "data-action": "show-hidden",
         text: (fs.showHidden ? "Close hidden suggestions" : "Hidden suggestions (" + hid.length + ")"),
@@ -3980,9 +4236,17 @@ const SYSTEM_MAP = [
     function openForm(mode) { sugOpen = sugOpen && sugOpen.id === t.id && sugOpen.mode === mode ? null : { id: t.id, mode: mode }; renderSystems(); }
     var row = el("div", { class: "row suggestion", "data-suggested": t.id }, [
       el("div", { class: "grow" }, [el("b", { text: t.name + ", " + everyText(t.interval_months) }),
+        reasonLine(c, t),
         el("div", { class: "sub", text: "Suggested \u00b7 not scheduled until you add it" })]),
       el("button", { type: "button", class: "small ghost", "data-action": "already-did", text: "Already did it", onclick: function () { openForm("did"); } }),
       el("button", { type: "button", class: "small", "data-action": "accept", text: "Add to my tasks", onclick: function () { openForm("add"); } }),
+      el("button", { type: "button", class: "small ghost", "data-action": "snooze", text: "Snooze " + SNOOZE_MONTHS + " months",
+        onclick: function () {
+          t.snooze_until = fmtMs(addMonths(todayMs(), SNOOZE_MONTHS));
+          if (sugOpen && sugOpen.id === t.id) sugOpen = null;
+          touch(c); commit();
+          toast("Snoozed \u201c" + t.name + "\u201d until " + t.snooze_until + ".");
+        } }),
       el("button", { type: "button", class: "small ghost", "data-action": "hide", text: "Hide",
         onclick: function () { t.status = "hidden"; if (sugOpen && sugOpen.id === t.id) sugOpen = null; touch(c); commit(); } })
     ]);
@@ -4012,7 +4276,7 @@ const SYSTEM_MAP = [
       var d = parseDate(inp.value, true);
       if (!d.ok || d.blank) { err.textContent = d.ok ? "Enter a date." : "Date: " + d.msg; return; }
       if (did && d.ms > todayMs()) { err.textContent = "The date it was last done can\u2019t be in the future."; return; }
-      delete t.status;
+      delete t.status; delete t.snooze_until;
       delete t.next_due; delete t.next_due_base;
       if (did) { t.last_done = d.text; delete t.first_due; }
       else { t.first_due = d.text; t.start = todayText(); delete t.last_done; }
@@ -4120,7 +4384,7 @@ const SYSTEM_MAP = [
       var shared = !(c.tasks || []).some(function (x) { return x === t; });
       return { t: t, choice: choice, date: date, err: err, el: el("div", { class: "step-row", "data-step-task": t.id }, [
         el("div", { class: "grow" }, [el("b", { text: t.name }), el("div", { class: "sub", text: cap(everyText(t.interval_months)) +
-          (shared ? " \u00b7 shared with other " + sysLabel(t.systemId) + " items" : "") }), err]), choice, date]) };
+          (shared ? " \u00b7 shared with other " + sysLabel(t.systemId) + " items" : "") }), reasonLine(c, t), err]), choice, date]) };
     });
     var status = el("p", { class: "status", role: "status" });
     box.appendChild(el("h3", { text: "Your tasks" }));
@@ -4140,7 +4404,7 @@ const SYSTEM_MAP = [
         rows.forEach(function (r) {
           if (r.choice.value === "unsure") return;
           r.t.last_done = parseDate(r.date.value, true).text;
-          delete r.t.status;
+          delete r.t.status; delete r.t.snooze_until;
           n++;
         });
         touch(c);
@@ -4295,7 +4559,7 @@ const SYSTEM_MAP = [
   }
   // "Document attached (unverified)" only while at least one real file is saved on that record (an item's own files, or an
   // entry's files). It is set when a file is saved and drops back to Owner-entered when the last one is removed.
-  function ownFiles(c) { return (c.files || []).filter(function (f) { return !f.event_id; }); }
+  function ownFiles(c) { return (c.files || []).filter(function (f) { return !f.event_id && !f.old_unit; }); }
   function entryFiles(e) {
     var c = e.component_id ? compById(e.component_id) : null;
     return c ? (c.files || []).filter(function (f) { return f.event_id === e.id; }) : [];
@@ -4437,7 +4701,7 @@ const SYSTEM_MAP = [
         var ul = el("ul");
         evs.forEach(function (e) {
           var task = e.task_id ? (c.tasks || []).filter(function (t) { return t.id === e.task_id; })[0] : null;
-          var line = [e.date, cap(e.type), e.description || (task ? task.name : ""), e.performed_by].filter(Boolean).join(" \u00b7 ");
+          var line = [e.date, cap(e.type), e.description || (task ? task.name : ""), e.performed_by, oldUnitText(e)].filter(Boolean).join(" \u00b7 ");
           ul.appendChild(el("li", null, [line + " ", tierBadge(e.verification),
             loggedByText(e) ? el("span", { class: "src", text: loggedByText(e) }) : null,
             verifiedText(e) ? el("span", { class: "src", text: verifiedText(e) }) : null]));
@@ -5945,31 +6209,33 @@ const SYSTEM_MAP = [
     }
   }
 
-  // Feeds vessel.html (Property Updates & Improvements Summary), which reads {system, item, date}.
+  // 2026-12-28c: feeds the "Paste updates" box in updates.html: one System <tab> Update <tab> Year row per completed upgrade or
+  // replacement. Open, suggested, snoozed and hidden tasks are never sent, nor are filter changes or planning steps marked done.
+  function updateWording(text, type) {
+    var t = clean(text).replace(/\$\s?\d[\d,.]*/g, " ").replace(/\b(\d{1,2}[\/-])?(19|20)\d{2}\b/g, " ").replace(/\(\s*\)/g, " ").replace(/\s+/g, " ").replace(/^[\s,;:-]+|[\s,;:-]+$/g, "");
+    var m = t.match(/^(replace|install|upgrade)\s+(the\s+)?(.+)$/i);
+    if (m) t = cap(m[3]) + " " + { replace: "replaced", install: "installed", upgrade: "upgraded" }[m[1].toLowerCase()];
+    else if (type === "replacement" && !/\b(new|replac\w*|install\w*|upgrad\w*|rebuilt)\b/i.test(t)) t += " replaced";
+    return t;
+  }
+  function updateRows() {
+    var seen = {};
+    return sortedEvents(function (x) {
+      return NEW_INSTALL_TYPES.indexOf(x.e.type) >= 0 && !!clean(eventText(x)) && !isFuture(parseDate(x.e.date, true)) &&
+        !/\bfilters?\b|\bbatter(y|ies)\b/i.test(eventText(x)) && !/^(get a quote|plan for|evaluat|budget)/i.test(clean(eventText(x)));
+    }).map(function (x) { return { sid: x.sid, ms: x.ms, line: [sysLabel(x.sid), updateWording(eventText(x), x.e.type), eventYear(x.e)].join("\t") }; })
+      .filter(function (r) { var k = r.line.toLowerCase(); if (seen[k]) return false; seen[k] = true; return true; })
+      .sort(function (a, b) { return sysIndex(a.sid) - sysIndex(b.sid) || b.ms - a.ms; });
+  }
   $("btnCopy").addEventListener("click", function () {
-    var withDate = sortedComponents().filter(function (c) { var d = parseDate(c.install_date, false); return d.ok && !d.blank; });
-    withDate.sort(function (a, b) {
-      return sysIndex(compSys(a)) - sysIndex(compSys(b)) || parseDate(b.install_date, false).ms - parseDate(a.install_date, false).ms;
-    });
-    var rows = withDate.map(function (c) { return { sid: compSys(c), system: c.system, item: c.description, date: c.install_date, ms: parseDate(c.install_date, false).ms }; });
-    var nUp = 0;
-    state.events.forEach(function (e) {   // Upgrade events, dated month/year like the rest of the sheet
-      if (e.type !== "upgrade") return;
-      var c = compById(e.component_id), d = parseDate(e.date, true);
-      if (!c || !d.ok || d.blank) return;
-      var dt = new Date(d.ms);
-      rows.push({ sid: compSys(c), system: c.system, item: e.description || c.description,
-        date: d.prec === "year" ? String(dt.getUTCFullYear()) : pad(dt.getUTCMonth() + 1) + "/" + dt.getUTCFullYear(), ms: d.ms });
-      nUp++;
-    });
-    rows.sort(function (a, b) { return sysIndex(a.sid) - sysIndex(b.sid) || b.ms - a.ms; });
-    rows = rows.map(function (r) { return { system: r.system, item: r.item, date: r.date }; });
-    var text = JSON.stringify(rows, null, 2);
-    var skipped = state.components.length - withDate.length;
-    var msg = "Copied " + withDate.length + " dated component" + (withDate.length === 1 ? "" : "s") +
-      (nUp ? " and " + nUp + " upgrade" + (nUp === 1 ? "" : "s") : "") +
-      (skipped ? " (" + skipped + " without a date skipped)" : "") +
-      ". Paste into the \u201cupdates\u201d list in the Property Updates Summary. Keep only replacements and improvements; remove anything original to the home.";
+    var rows = updateRows();
+    if (!rows.length) {
+      $("copyOut").hidden = true;
+      setStatus("Nothing to copy yet. Only completed upgrades and replacements are sent: use \u201cI replaced this\u201d on an item, or log an Upgrade or Replacement.");
+      return;
+    }
+    var text = rows.map(function (r) { return r.line; }).join("\n");
+    var msg = "Copied " + plural(rows.length, "completed update") + ". Open the Updates Sheet page and paste into \u201cPaste updates\u201d.";
     var out = $("copyOut");
     out.value = text; out.hidden = false;
     function fallback() {
@@ -6211,6 +6477,7 @@ const SYSTEM_MAP = [
         '<td data-l="System">' + esc(sysLabel(x.sid)) + "</td>" +
         '<td data-l="Item">' + esc(eventItemName(x)) + "</td>" +
         '<td data-l="Work">' + esc(cap(e.type)) + (eventText(x) ? " \u00b7 " + esc(eventText(x)) : "") +
+          (e.old_unit ? '<span class="sm">' + esc(oldUnitText(e)) + "</span>" : "") +
           (e.performed_by ? '<span class="sm">Performed by ' + esc(e.performed_by) + "</span>" : "") + "</td>" +
         '<td data-l="Logged by">' + esc([e.logged_by_name, e.logged_by_role].filter(Boolean).join(", ") || "\u2014") +
           (e.logged_by_license ? '<span class="sm">License ' + esc(e.logged_by_license) + "</span>" : "") + "</td>" +
