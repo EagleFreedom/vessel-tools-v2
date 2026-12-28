@@ -505,6 +505,8 @@
   .breaks-box { background: var(--label-bg); border-left: 3px solid var(--brand); padding: 8px 10px; margin: 8px 0; font-size: 13px; overflow-wrap: anywhere; }
   .breaks-box .toolbar { margin-top: 6px; align-items: center; }
   .breaks-box .status { margin: 0; min-height: 0; }
+  #coPrompt a { color: var(--brand-text); }
+  .breaks-fold label.file-btn { font-weight: bold; }
   .breaks-add { margin: 6px 0; }
   .breaks-fold .grid { margin-top: 8px; }
   .breaks-fold .grid label { display: block; font-weight: bold; margin: 0; }
@@ -517,6 +519,8 @@
     .replace-form input, .suggestion input, .breaks-fold .grid input { min-height: 44px; }
     .breaks-box .btn, .breaks-box button, .breaks-fold .file-btn { min-height: 44px; line-height: 32px; }
     .breaks-fold > summary { padding: 12px 0; }
+    #coPrompt button, .filepick .file-btn { min-height: 44px; line-height: 32px; }
+    #coPrompt a { display: inline-block; padding: 13px 0; }
     .sug-why a { padding: 13px 0; }
     button.tap-link { min-height: 44px; min-width: 44px; }
     .tag-bubble a { padding: 13px 0; margin-top: 0; }
@@ -930,6 +934,7 @@
             <option value="contractor quote">Contractor quote</option>
             <option value="estimate">Estimate</option>
           </select>
+          <span class="note" id="note-cBasis"></span>
         </label>
         <label>Expected life, years (assumption)
           <input id="cLife" type="text" inputmode="decimal" enterkeyhint="next">
@@ -975,6 +980,7 @@
       </div>
       <p class="status" id="compStatus" role="status"></p>
     </form>
+    <div class="seed-step" id="coPrompt" hidden></div>
     <div class="seed-step" id="seedStep" hidden></div>
   </section>
 
@@ -1159,7 +1165,9 @@ const SYSTEM_MAP = [
   // BUILD 2026-12-28g: the "Why?" link is gone; tapping a task's tag opens its reason and source in a small bubble.
   // BUILD 2026-12-28h: smoke and CO alarm item type with a monthly test; "If something breaks": model number, label photo, installer.
   // BUILD 2026-12-28i: the furnace no longer suggests its own 6-month CO test; "Smoke and CO alarms" has the monthly one.
-  var BUILD = "2026-12-28i · v7 (alarms, if something breaks)";
+  // BUILD 2026-12-28j: camera photos survive slow phones and page reloads, with a message when none comes back; Kind is chosen on the
+  // attached file, and a Receipt cost basis says when no receipt is attached; CO alarm prompt after adding a fuel-burning heater.
+  var BUILD = "2026-12-28j · v7 (camera, receipts, CO prompt)";
   if (document.getElementById("buildStamp")) document.getElementById("buildStamp").textContent = BUILD;
   var SCHEMA_VERSION = 3;   // exports use 3; schema_version 1 and 2 files still import and are migrated on load
   var STORE_KEY = "vessel-maintenance-log";
@@ -1794,12 +1802,13 @@ const SYSTEM_MAP = [
     function viaImg() {
       return new Promise(function (resolve, reject) {
         var u = URL.createObjectURL(file), im = new Image();
-        im.onload = function () { resolve(im); };
+        im.onload = function () { im.close = function () { URL.revokeObjectURL(u); }; resolve(im); };
         im.onerror = function () { URL.revokeObjectURL(u); reject(new Error("decode")); };
         im.src = u;
       });
     }
-    return window.createImageBitmap ? createImageBitmap(file).catch(viaImg) : viaImg();
+    var work = window.createImageBitmap ? createImageBitmap(file).catch(viaImg) : viaImg();
+    return Promise.race([work, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, 30000); })]);
   }
   // Photos (up to 30 MB) are saved as JPEG, quality 0.8, at most 2000 px on the long side. PDFs (up to 10 MB) are kept as they are.
   // -> Promise of { file, thumb } or { error } in plain words.
@@ -1860,6 +1869,41 @@ const SYSTEM_MAP = [
   /* ---------- File picker: Take photo / Choose file ---------- */
   // onPick(item) = add immediately (Documents tab); without it, files wait in picker.pending until the form is saved.
   // opts.onChange() runs whenever the pending list changes. Kind "Upload Warranty (if any)" shows an optional "Warranty through" date.
+  /* 2026-12-28j: phones short on memory can close the page while the camera is open. What was typed in Add component is kept for this
+     tab only, and put back if the page has to load again. */
+  var CAMERA_KEY = "vessel-maintenance-camera";
+  var DRAFT_IDS = ["cSystem", "cDesc", "cInstall", "cCost", "cBasis", "cLife", "cWarranty", "cSource", "cTier", "cEvidence", "cModel", "cInstaller", "cInstallerContact"];
+  function saveCameraDraft() {
+    var d = { at: Date.now(), view: ui.view, add: {}, touched: $("cSystem").dataset.touched || "", paper: $("cPaper").checked, breaks: $("cBreaks").open };
+    if (ui.view === "add") DRAFT_IDS.forEach(function (id) { d.add[id] = $(id).value; });
+    try { sessionStorage.setItem(CAMERA_KEY, JSON.stringify(d)); } catch (e) { /* no room: skip */ }
+  }
+  function clearCameraDraft() { try { sessionStorage.removeItem(CAMERA_KEY); } catch (e) { /* storage blocked */ } }
+  function restoreCameraDraft() {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem(CAMERA_KEY) || "null"); } catch (e) { /* unreadable: ignore */ }
+    clearCameraDraft();
+    if (!d || !d.add || !(Date.now() - d.at < 15 * 60 * 1000)) return;
+    var msg = "The page had to reload while the camera was open, so the photo wasn\u2019t saved. Use Choose file and pick the photo.";
+    if (d.view === "add") {
+      showView("add");
+      DRAFT_IDS.forEach(function (id) { if (typeof d.add[id] === "string" && id !== "cTier") $(id).value = d.add[id]; });
+      syncTier();
+      if (d.add.cTier) $("cTier").value = d.add.cTier;
+      $("cSystem").dataset.touched = d.touched;
+      $("cLife").dataset.touched = "1";
+      $("cPaper").checked = d.paper === true;
+      $("cBreaks").open = d.breaks === true;
+      renderAddAlso([]);
+      updateSeedNote();
+      syncBasis();
+      renderNav();
+      msg = msg.replace("wasn\u2019t saved.", "wasn\u2019t saved. What you typed is still here.");
+      (d.breaks ? labelPicker : compPicker).error(msg);
+      scrollToEl(d.breaks ? $("cBreaks") : $("cFiles"));
+    }
+    toast(msg);
+  }
   function makeFilePicker(onPick, opts) {
     opts = opts || {};
     var pending = [];
@@ -1870,7 +1914,7 @@ const SYSTEM_MAP = [
     var warrantyErr = el("span", { class: "err" });
     var warrantyBox = el("label", { hidden: "hidden", "data-warranty": "1" }, ["Warranty through (optional)", warrantyIn, warrantyErr]);
     function showWarranty() {
-      warrantyBox.hidden = !(kindSel.value === "warranty" || pending.some(function (p) { return p.kind === "warranty"; }));
+      warrantyBox.hidden = !((onPick && kindSel.value === "warranty") || pending.some(function (p) { return p.kind === "warranty"; }));
     }
     kindSel.addEventListener("change", showWarranty);
     // Real file inputs inside labels (never hidden, never clicked by script): phones open the camera / file picker directly.
@@ -1884,25 +1928,37 @@ const SYSTEM_MAP = [
     function take(files) {
       var picked = Array.prototype.slice.call(files || []);
       if (!picked.length) return;
-      var kind = kindSel.value;
       err.textContent = "";
       busy.textContent = picked.some(function (f) { return isImageFile(f) && !isPdfFile(f); }) ? "Preparing photo\u2026" : "Preparing file\u2026";
       Promise.all(picked.map(prepareFile)).then(function (results) {
         var problems = [];
         results.forEach(function (r) {
           if (r.error) { problems.push(r.error); return; }
+          // Documents tab: the Kind chosen there. Forms: a first guess, changed on the attached file itself.
+          var kind = onPick || opts.kind ? kindSel.value : opts.firstKind || (r.file.type === "application/pdf" ? "receipt" : "photo");
           var item = { file: r.file, kind: kind, thumb: r.thumb || "" };
           if (onPick) { recent.push(item); onPick(item); } else pending.push(item);
         });
         busy.textContent = "";
         err.textContent = problems.join(" ");
         changed();
-      });
+      }).catch(function () {
+        busy.textContent = "";
+        err.textContent = "We couldn\u2019t add this file. Try Choose file.";
+      }).then(clearCameraDraft);
+    }
+    function pendingKind(p) {
+      var k = el("select", { class: "kind", "aria-label": "Kind of " + p.file.name });
+      FILE_KINDS.forEach(function (x) { k.appendChild(el("option", { value: x.id, text: x.short || x.label })); });
+      k.value = p.kind;
+      k.addEventListener("change", function () { p.kind = k.value; changed(); });
+      return k;
     }
     function itemRow(p, removeFn) {
       return el("div", { class: "row", "data-pending": p.kind }, [
         p.thumb ? el("img", { class: "thumb", src: p.thumb, alt: "" }) : null,
-        el("div", { class: "grow" }, [el("b", { text: p.file.name }), " \u00b7 " + kindLabel(p.kind) + " \u00b7 " + fmtSize(p.file.size)]),
+        el("div", { class: "grow" }, [el("b", { text: p.file.name }), " \u00b7 " + (removeFn && !opts.kind ? "" : kindLabel(p.kind) + " \u00b7 ") + fmtSize(p.file.size)]),
+        removeFn && !opts.kind ? pendingKind(p) : null,
         removeFn ? el("button", { type: "button", class: "small danger", text: "Remove", onclick: removeFn }) : el("span", { class: "note", text: "Saving\u2026" })
       ]);
     }
@@ -1911,12 +1967,33 @@ const SYSTEM_MAP = [
       pending.forEach(function (p, i) { list.appendChild(itemRow(p, function () { pending.splice(i, 1); changed(); })); });
       recent.forEach(function (p) { list.appendChild(itemRow(p, null)); });
     }
-    cam.addEventListener("change", function () { take(cam.files); cam.value = ""; });
-    pick.addEventListener("change", function () { take(pick.files); pick.value = ""; });
+    // 2026-12-28j: the inputs are emptied when they are tapped, not after a photo: some phones drop the photo while it is still being read.
+    var waiting = false;
+    function gotAnswer() { waiting = false; if (/^Opening/.test(busy.textContent)) busy.textContent = ""; }
+    cam.addEventListener("click", function () {
+      cam.value = "";
+      err.textContent = "";
+      busy.textContent = "Opening the camera\u2026 If nothing opens, use Choose file.";
+      waiting = true;
+      saveCameraDraft();
+    });
+    pick.addEventListener("click", function () { pick.value = ""; });
+    cam.addEventListener("change", function () { gotAnswer(); take(cam.files); });
+    cam.addEventListener("cancel", function () { gotAnswer(); clearCameraDraft(); });
+    pick.addEventListener("change", function () { take(pick.files); });
+    function backFromCamera() {
+      if (!waiting || document.hidden || !root.isConnected) return;
+      setTimeout(function () {
+        if (!waiting || document.hidden) return;
+        gotAnswer();
+        err.textContent = "No photo came back from the camera. Try again, or use Choose file and pick the photo.";
+      }, 4000);
+    }
+    document.addEventListener("visibilitychange", backFromCamera);
     var root = el("div", { class: "filepick", "data-nonav": "1" }, [
       el("label", { text: opts.title || (onPick ? "Add file" : "Receipts, photos and warranty") }),
       el("div", { class: "filepick-row" }, [
-        opts.kind ? null : el("label", null, ["Kind", kindSel]),
+        onPick ? el("label", null, ["Kind", kindSel]) : null,
         el("label", { class: "btn small file-btn", "data-action": "take-photo" }, ["Take photo", cam]),
         el("label", { class: "btn small ghost file-btn", "data-action": "choose-file" }, ["Choose file", pick])
       ]),
@@ -3648,7 +3725,7 @@ const SYSTEM_MAP = [
     row("Imported as", c.legacy_system);
     row("Install date", c.install_date || "Unknown");
     row("Cost", typeof c.cost === "number" ? money(c.cost) : "Not entered");
-    row("Cost basis", c.cost_basis ? cap(c.cost_basis) : "Not set");
+    row("Cost basis", basisText(c));
     row("Expected life (assumption)", c.expected_life_years + " yrs");
     row("Warranty through", c.warranty_end || "Not entered");
     row("Evidence", TIERS[Math.max(0, tierIndex(c.verification))].label + (c.source ? " \u2014 " + c.source : "") +
@@ -4503,6 +4580,35 @@ const SYSTEM_MAP = [
     return form;
   }
 
+  /* ---------- "Do you have a carbon monoxide alarm?" after adding a fuel-burning heater (2026-12-28j) ---------- */
+  function burnsFuel(c) {
+    var type = itemTypeFor(c.description), id = type ? type.id : "";
+    if (hasWord("electric, heat pump", c.description)) return false;
+    return id === "furnace" || id === "boiler" || (/^water-heater/.test(id) && hasWord("gas, propane, oil", c.description));
+  }
+  function showCoPrompt(c) {
+    var box = $("coPrompt");
+    box.innerHTML = "";
+    box.hidden = !burnsFuel(c) || state.components.some(function (o) { var t = itemTypeFor(o.description); return !!t && t.id === "smoke-co-alarm"; });
+    if (box.hidden) return;
+    box.appendChild(el("h3", { text: "Do you have a carbon monoxide alarm?" }));
+    box.appendChild(el("p", { class: "hint" }, ["Heaters that burn fuel can give off carbon monoxide. Add your alarm to get a monthly test suggestion. ",
+      el("a", { href: CPSC_CO.url, target: "_blank", rel: "noopener", text: "Source: CPSC" })]));
+    box.appendChild(el("div", { class: "toolbar" }, [
+      el("button", { type: "button", class: "small", "data-action": "co-add", text: "Add it", onclick: function () {
+        startAddItem("perimeter");
+        $("cDesc").value = "Smoke and CO alarms";
+        $("cDesc").dispatchEvent(new Event("input"));
+        scrollToEl($("viewAdd"));
+        if (!isTouchLayout()) $("cInstall").focus({ preventScroll: true });
+      } }),
+      el("button", { type: "button", class: "small ghost", "data-action": "co-later", text: "Not now", onclick: function () {
+        box.hidden = true;
+        if (!$("seedStep").hidden) scrollToEl($("seedStep"));
+      } })
+    ]));
+  }
+
   /* ---------- "Your tasks" step after adding a component (never blocks the add) ---------- */
   function showSeedStep(cid, names) {
     var box = $("seedStep"), c = compById(cid);
@@ -4858,7 +4964,7 @@ const SYSTEM_MAP = [
   /* =========================================================
      ADD COMPONENT FORM + EDIT IN PLACE
      ========================================================= */
-  var compPicker = makeFilePicker(null);
+  var compPicker = makeFilePicker(null, { onChange: function () { syncBasis(); } });
   $("cFiles").appendChild(compPicker.el);
   var labelPicker = makeFilePicker(null, { kind: "label", title: "Photo of the label" });
   $("cLabelFile").appendChild(labelPicker.el);
@@ -4908,6 +5014,18 @@ const SYSTEM_MAP = [
     note.textContent = (hasSource ? "" : "Add a source to choose a label above Owner-entered (unverified). ") +
       "Permit-referenced needs the permit number. Document attached is set automatically when a file is saved; " +
       "Inspector-noted is set with Verify, by an inspector with a license number.";
+  }
+  // 2026-12-28j: "Receipt" as a cost basis is only where the number came from. Say so when no receipt is attached.
+  function isReceipt(f) { return f.kind === "receipt" || f.kind === "invoice"; }
+  var NO_RECEIPT = "No receipt is attached. This only says where the cost came from; the evidence label won\u2019t change.";
+  function syncBasis() {
+    $("note-cBasis").textContent = $("cBasis").value === "receipt" && !compPicker.pending.some(isReceipt) ? NO_RECEIPT : "";
+  }
+  $("cBasis").addEventListener("change", syncBasis);
+  function basisText(c) {
+    if (!c.cost_basis) return "Not set";
+    if (c.cost_basis !== "receipt" || (c.files || []).some(function (f) { return isReceipt(f) && !f.old_unit; })) return cap(c.cost_basis);
+    return c.paper_record ? "Receipt (paper copy, not attached)" : "Receipt (not attached)";
   }
   function syncTier() { syncTierEl($("cTier"), $("cSource"), $("note-cTier")); }
 
@@ -4985,6 +5103,8 @@ const SYSTEM_MAP = [
     compPicker.clear();
     labelPicker.clear();
     $("cBreaks").open = false;
+    $("coPrompt").hidden = true;
+    syncBasis();
     syncTier();
     updateSeedNote();
   }
@@ -5045,6 +5165,7 @@ const SYSTEM_MAP = [
     BREAK_FIELDS.forEach(function (k) { if (v[k]) rec[k] = v[k]; });
     var seededNames = rec.tasks.map(function (t) { return t.name; });
     state.components.push(rec);
+    clearCameraDraft();
     resetComponentForm();
     showItemsIn(compSys(rec));
     commit();
@@ -5054,6 +5175,8 @@ const SYSTEM_MAP = [
     setLocalStatus("compStatus", msg);
     showSeedStep(rec.id, seededNames);
     storeFiles(rec, files).then(function (r) { afterFiles(r, msg); });
+    showCoPrompt(rec);
+    if (!$("coPrompt").hidden) { scrollToEl($("coPrompt")); return; }
     // 2026-12-28e: go down to "Your tasks" (or the saved message), not back to the top of the form
     if (!$("seedStep").hidden) {
       scrollToEl($("seedStep"));
@@ -5160,6 +5283,12 @@ const SYSTEM_MAP = [
     [["", "(not set)"], ["receipt", "Receipt"], ["contractor quote", "Contractor quote"], ["estimate", "Estimate"]].forEach(function (o) {
       basis.appendChild(el("option", { value: o[0], text: o[1] }));
     });
+    var basisNote = el("span", { class: "note" });
+    function syncEditBasis() {
+      basisNote.textContent = basis.value === "receipt" && !(c.files || []).some(function (f) { return isReceipt(f) && !f.old_unit; })
+        ? NO_RECEIPT + " Attach it in Documents." : "";
+    }
+    basis.addEventListener("change", syncEditBasis);
     var tier = el("select");
     fillTierSelect(tier, c.verification);
     var paper = el("input", { type: "checkbox" });
@@ -5180,7 +5309,7 @@ const SYSTEM_MAP = [
         fld("description", "Description", el("input", { type: "text", maxlength: "160", value: c.description }), "span2"),
         fld("install", "Install date", el("input", { type: "text", maxlength: "10", placeholder: "MM/YYYY or YYYY", value: c.install_date || "" })),
         fld("cost", "Cost (optional)", el("input", { type: "text", inputmode: "decimal", value: typeof c.cost === "number" ? moneyInput(c.cost) : "" })),
-        fld("basis", "Cost basis", basis),
+        el("div", null, [fld("basis", "Cost basis", basis), basisNote]),
         fld("life", "Expected life, years (assumption)", el("input", { type: "text", inputmode: "decimal", value: String(c.expected_life_years) })),
         fld("warranty", "Warranty end (optional)", el("input", { type: "text", maxlength: "10", placeholder: "MM/YYYY", value: c.warranty_end || "" })),
         fld("source", "Source", el("input", { type: "text", maxlength: "160", value: c.source || "" }), "span2"),
@@ -5202,6 +5331,7 @@ const SYSTEM_MAP = [
       ])
     ]);
     basis.value = c.cost_basis || "";
+    syncEditBasis();
     syncTierEl(tier, f.source, f.tierNote);
     tier.value = c.verification;
     f.source.addEventListener("input", function () { syncTierEl(tier, f.source, f.tierNote); errs.source.textContent = ""; });
@@ -5261,7 +5391,7 @@ const SYSTEM_MAP = [
       (options || []).forEach(function (o) { s.appendChild(el("option", { value: o[0], text: o[1] })); });
       return s;
     }
-    var picker = makeFilePicker(null);
+    var picker = makeFilePicker(null, { firstKind: "receipt" });
     var modeLink = el("button", { type: "button", class: "linkish", "data-action": "attach-instead", text: "Attach a receipt or photo instead",
       onclick: function () { setMode("upload"); } });
     var grid = el("div", { class: "grid" }, [
@@ -6837,6 +6967,7 @@ const SYSTEM_MAP = [
   });
   showView(ui.view);
   render();
+  restoreCameraDraft();
   window.addEventListener("storage", function (e) { if (e.key === STORE_KEY) syncFromOtherTab(); });
   window.addEventListener("focus", syncFromOtherTab);
   window.addEventListener("pageshow", syncFromOtherTab);
