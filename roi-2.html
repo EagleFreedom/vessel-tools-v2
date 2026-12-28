@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<!-- BUILD: 2026-12-28 | clean-repo baseline; agent defaults and embedded logo removed -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>As-Is vs. Pre-Listing Updates Net Comparison (Two Updates)</title>
+<style>
+  /* ===== Vessel R.E. color scheme (matches vessel.html / vessel-roi.html) ===== */
+  :root {
+    --brand:      #5c0632;  /* maroon */
+    --brand-tint: #f7eef2;  /* light maroon wash for the highest-net cell */
+    --on-brand:   #ffffff;
+    --text:       #1a1a1a;
+    --rule:       #b5b5b5;
+    --label-bg:   #f5f7fa;
+    --fine-print: #444444;
+  }
+
+  @page { size: letter; margin: 0.5in; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--text);
+    background: #f2f2f2;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Screen preview as a letter page */
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    margin: 24px auto;
+    padding: 0.5in;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,.15);
+  }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding-top: 5px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--brand);
+    margin-bottom: 14px;
+  }
+  .header .left  { flex: 1 1 55%; min-width: 0; }
+  .header .right { flex: 1 1 45%; min-width: 0; text-align: right; }
+  h1.title {
+    color: var(--brand);
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.22;
+    margin: 0 0 6px;
+  }
+  .address   { font-size: 15.5px; font-weight: bold; margin: 0; line-height: 1.3; }
+  .prop-meta { font-size: 12.5px; margin: 0; line-height: 1.35; }
+
+  .logo { display: flex; justify-content: flex-end; margin: 0 0 4px; }
+  .logo img { display: block; height: auto; max-height: 46px; max-width: 100%; width: auto; margin-left: auto; }
+
+  .agent-name { color: var(--brand); font-size: 14px; font-weight: bold; margin: 0; line-height: 1.3; }
+  .agent-line { font-size: 13px; margin: 0; line-height: 1.25; }
+  #outBrokerage { white-space: nowrap; }
+
+  /* ===== Comp strip ===== */
+  .comps {
+    border-left: 4px solid var(--brand);
+    background: var(--label-bg);
+    padding: 7px 10px;
+    margin: 0 0 14px;
+    font-size: 12px;
+  }
+  .comps p {
+    margin: 0;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .comps .lbl { color: var(--brand); font-weight: bold; }
+
+  /* ===== Comparison table (4 option columns) ===== */
+  table.cmp {
+    width: calc(100% - 1px);
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.cmp th, table.cmp td {
+    border: 1px solid var(--rule);
+    padding: 6px 7px;
+    vertical-align: top;
+  }
+  table.cmp th {
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: bold;
+    text-align: right;
+    line-height: 1.2;
+  }
+  table.cmp th:first-child { text-align: left; }
+  table.cmp th small { display: block; font-weight: normal; font-size: 11px; }
+  table.cmp td.label { background: var(--label-bg); font-weight: bold; }
+  table.cmp td.label small { display: block; font-weight: normal; font-size: 10.5px; color: var(--fine-print); }
+  table.cmp td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.cmp td.num .tag {
+    display: inline-block;
+    margin-top: 3px;
+    padding: 1px 5px;
+    border: 1px solid var(--brand);
+    border-radius: 3px;
+    color: var(--brand);
+    font-size: 10px;
+    line-height: 1.25;
+    white-space: normal;
+    text-align: right;
+  }
+  table.cmp tr.subtotal td { border-top: 2px solid var(--rule); }
+  table.cmp tr.net td { border-top: 2px solid var(--brand); font-size: 14px; font-weight: bold; }
+  table.cmp tr.net td.label { color: var(--brand); }
+  table.cmp td.higher { background: var(--brand-tint); }
+  table.cmp tr.factors td { border-top: 0; padding: 2px 7px 4px; font-size: 10.5px; color: var(--fine-print); }
+  table.cmp tr.diff td { font-size: 14px; font-weight: bold; }
+  table.cmp tr.diff td.num { color: var(--brand); }
+  table.cmp tr.diff td.num small { display: block; font-size: 11px; font-weight: normal; color: var(--text); }
+
+  /* ===== Result lines ===== */
+  .results { margin: 14px 0 0; }
+  .results p { margin: 0 0 5px; font-size: 12.5px; }
+  .results .breakeven b { color: var(--brand); }
+  .results .takeaway {
+    border: 1px solid var(--brand);
+    border-radius: 3px;
+    padding: 8px 10px;
+    margin-top: 8px;
+    font-weight: bold;
+    font-size: 13px;
+  }
+  .results .formula { font-size: 10.5px; color: var(--fine-print); margin-top: 8px; }
+
+  /* ===== Footer ===== */
+  .footer {
+    color: var(--fine-print);
+    font-size: 10.5px;
+    line-height: 1.3;
+    margin-top: 15px;
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+  }
+  .footer p { margin: 0 0 3px; }
+  .footer .note { font-style: italic; }
+
+  /* ===== Input panel (screen only) ===== */
+  .editor {
+    width: 8.5in;
+    margin: 24px auto 0;
+    padding: 16px 20px;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,.15);
+  }
+  .editor h2 { color: var(--brand); font-size: 15px; margin: 0 0 4px; }
+  .editor .hint { font-size: 12px; color: var(--fine-print); margin: 0 0 10px; }
+  .editor .field-hint { display: block; font-size: 10.5px; font-weight: normal; color: var(--fine-print); margin-top: 2px; }
+  .editor fieldset { border: 1px solid #ddd; border-radius: 3px; margin: 0 0 10px; padding: 8px 10px 10px; }
+  .editor legend { color: var(--brand); font-weight: bold; font-size: 12.5px; padding: 0 4px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 12px; }
+  .grid4 { grid-template-columns: repeat(4, 1fr); }
+  .grid .span2 { grid-column: span 2; }
+  .grid .span3 { grid-column: span 3; }
+  .editor label { display: block; font-size: 11.5px; font-weight: bold; color: #333; }
+  .editor input, .editor select {
+    display: block;
+    width: 100%;
+    margin-top: 2px;
+    padding: 5px 7px;
+    font: 13px Arial, sans-serif;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: #fff;
+  }
+  .editor input:focus, .editor select:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .editor input.invalid { border-color: #b00020; background: #fff3f5; }
+  .editor .derived { font-size: 13px; padding: 6px 0 0; font-weight: normal; }
+  .editor details.helper { margin-top: 10px; border: 1px dashed var(--rule); border-radius: 3px; padding: 6px 10px; }
+  .editor details.helper summary { cursor: pointer; color: var(--brand); font-weight: bold; font-size: 12px; }
+  .editor details.helper[open] summary { margin-bottom: 6px; }
+  .editor details.helper .hint { margin: 0 0 6px; }
+  .editor .field-error { display: block; font-size: 10.5px; font-weight: normal; color: #b00020; margin-top: 2px; }
+  .editor .helper-note { font-size: 11.5px; color: #b00020; margin: 6px 0 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .toolbar button {
+    background: var(--brand);
+    color: var(--on-brand);
+    border: 0;
+    padding: 8px 18px;
+    font: bold 13px Arial, sans-serif;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .toolbar button:hover { filter: brightness(1.2); }
+  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand); }
+  .status.error { color: #b00020; }
+
+  @media print {
+    body { background: #fff; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); }
+    .editor { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== INPUT PANEL (does not print) ===================== -->
+<div class="editor" id="editor">
+  <h2>Net Comparison Inputs: Two Updates</h2>
+  <p class="hint">Compare selling As-Is with Update 1 only, Update 2 only, and both updates. Leave Update 2 and its prices blank to compare one update. Dollar fields accept 585000, $585,000 or blank (blank = $0). Enter moves to the next field. This panel does not print.</p>
+
+  <fieldset>
+    <legend>Agent</legend>
+    <div class="grid">
+      <label>Agent name <input id="agentName"></label>
+      <label>Phone <input id="agentPhone"></label>
+      <label>Email <input id="agentEmail"></label>
+      <label class="span2">Brokerage <input id="agentBrokerage"></label>
+      <label>Prepared <input id="prepared"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Property and As-Is sale</legend>
+    <div class="grid">
+      <label class="span3">Property address <input id="address" maxlength="90" placeholder="123 Main St, Naperville, IL 60540"></label>
+      <label>As-Is expected sale price <input id="asIsPrice" inputmode="decimal" data-money></label>
+      <label>Selling costs % (commission, closing, transfer tax) <input id="sellPct" inputmode="decimal" value="6"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Update 1</legend>
+    <div class="grid">
+      <label>Update 1 name <input id="u1Name" maxlength="40" placeholder="Roof replacement"></label>
+      <label>Estimated cost <input id="u1Cost" inputmode="decimal" data-money></label>
+      <label>Cost basis
+        <select id="u1Basis">
+          <option>Actual Contractor Quote</option>
+          <option selected>Agent Market Ballpark</option>
+          <option>Seller Estimate</option>
+        </select>
+      </label>
+      <label>Buyer credit if sold As-Is <input id="u1Credit" inputmode="decimal" data-money></label>
+      <label>Repair months <input id="u1Months" inputmode="decimal"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Update 2</legend>
+    <div class="grid">
+      <label>Update 2 name <input id="u2Name" maxlength="40" placeholder="HVAC replacement"></label>
+      <label>Estimated cost <input id="u2Cost" inputmode="decimal" data-money></label>
+      <label>Cost basis
+        <select id="u2Basis">
+          <option>Actual Contractor Quote</option>
+          <option selected>Agent Market Ballpark</option>
+          <option>Seller Estimate</option>
+        </select>
+      </label>
+      <label>Buyer credit if sold As-Is <input id="u2Credit" inputmode="decimal" data-money></label>
+      <label>Repair months <input id="u2Months" inputmode="decimal"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Post-update expected sale prices (entered by the agent)</legend>
+    <div class="grid grid4">
+      <label>B: Update 1 only <input id="priceB" inputmode="decimal" data-money></label>
+      <label>C: Update 2 only <input id="priceC" inputmode="decimal" data-money></label>
+      <label>D: Both updates <input id="priceD" inputmode="decimal" data-money></label>
+      <label>D: repair months <input id="dMonths" inputmode="decimal">
+        <span class="field-hint" id="dMonthsHint">Auto-sums Updates 1 and 2. Type to override; clear to reset.</span></label>
+      <label class="span2">D: upgrade cost (sum) <span class="derived" id="dCostView">$0</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Holding costs</legend>
+    <div class="grid grid4">
+      <label>A: extra if sold As-Is <input id="holdA" inputmode="decimal" data-money></label>
+      <label>B: during Update 1 <input id="holdB" inputmode="decimal" data-money value="0"></label>
+      <label>C: during Update 2 <input id="holdC" inputmode="decimal" data-money value="0"></label>
+      <label>D: during both <input id="holdD" inputmode="decimal" data-money value="0"></label>
+    </div>
+    <details class="helper" id="holdingHelper">
+      <summary>Holding cost helper</summary>
+      <p class="hint">Fills the four holding-cost fields above: monthly &times; months (A uses extra months on market; B, C and D use the repair months). You can still type over any result.</p>
+      <div class="grid">
+        <label>Monthly carrying cost <input id="helperMonthly" inputmode="decimal" data-money>
+          <span class="field-error" id="helperMonthlyErr" hidden></span></label>
+        <label>Extra months on market if sold As-Is <input id="helperAsIsMonths" inputmode="decimal">
+          <span class="field-error" id="helperAsIsMonthsErr" hidden></span></label>
+      </div>
+      <p class="helper-note" id="helperNote" hidden></p>
+    </details>
+  </fieldset>
+
+  <fieldset>
+    <legend>Comps</legend>
+    <div class="grid">
+      <label class="span3">Comp basis note (one line) <input id="compNote" maxlength="120"></label>
+      <label class="span3">Reference comp 1 (optional) <input id="comp1" maxlength="120"></label>
+      <label class="span3">Reference comp 2 (optional) <input id="comp2" maxlength="120"></label>
+    </div>
+  </fieldset>
+
+  <div class="toolbar">
+    <button type="button" id="btnSample">Load Sample</button>
+    <button type="button" id="btnPrint">Print / Save PDF</button>
+  </div>
+  <p class="status" id="status" role="status"></p>
+</div>
+
+<!-- ===================== PRINTABLE PAGE ===================== -->
+<div class="page">
+  <div class="header">
+    <div class="left">
+      <h1 class="title">As-Is vs. Pre-Listing Updates<br>Net Comparison</h1>
+      <p class="address" id="outAddress"></p>
+      <p class="prop-meta" id="outItems"></p>
+    </div>
+    <div class="right">
+      <div class="logo" id="logo"></div>
+      <p class="agent-name" id="outAgentName"></p>
+      <p class="agent-line" id="outBrokerage"></p>
+      <p class="agent-line" id="outContact"></p>
+      <p class="agent-line" id="outPrepared"></p>
+    </div>
+  </div>
+
+  <div class="comps" id="compStrip">
+    <p id="outCompNote"><span class="lbl">Comp basis:</span> <span></span></p>
+    <p id="outComp1"><span class="lbl">Ref. comp:</span> <span></span></p>
+    <p id="outComp2"><span class="lbl">Ref. comp:</span> <span></span></p>
+  </div>
+
+  <table class="cmp" id="cmp"></table>
+
+  <div class="results">
+    <div id="outBreakevens"></div>
+    <p class="takeaway" id="outTakeaway"></p>
+    <p class="formula">
+      Net proceeds = sale price, minus any buyer credit, selling costs, upgrade cost and holding costs.
+      In Options A, B and C the buyer credit covers the update(s) not made.
+      Break-even = the sale price at which fixing it first nets the same as selling as-is.
+    </p>
+  </div>
+
+  <div class="footer">
+    <p>Estimates for seller planning only. Not an appraisal, not a guaranteed net sheet. Based on figures entered by the listing agent.</p>
+    <p class="note">Completed updates can be added to the Property Updates &amp; Improvements Summary.</p>
+  </div>
+</div>
+
+<script>
+/* ===== LOGO =====
+   Paste the Base64 for the brokerage logo between the quotes (raw Base64 or a full
+   data:image/...;base64,... URI). PNG, JPG, GIF, WEBP and SVG are detected automatically.
+   If set to PASTE_HERE or blank, the logo slot is left empty. */
+const LOGO_B64 = "";
+
+(function () {
+  "use strict";
+
+  function $(id) { return document.getElementById(id); }
+  function clean(s) { return (s == null ? "" : String(s)).trim(); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- Logo ---------- */
+  function logoSrc(b64) {
+    var v = clean(b64).replace(/\s+/g, "");
+    if (!v || v === "PASTE_HERE") return "";
+    if (/^data:image\//i.test(v)) return v;
+    if (!/^[A-Za-z0-9+\/=]+$/.test(v)) return "";
+    var mime = v.indexOf("/9j/") === 0 ? "image/jpeg"
+             : v.indexOf("iVBOR") === 0 ? "image/png"
+             : v.indexOf("R0lG") === 0 ? "image/gif"
+             : v.indexOf("UklG") === 0 ? "image/webp"
+             : (v.indexOf("PHN2") === 0 || v.indexOf("PD94") === 0) ? "image/svg+xml"
+             : "image/png";
+    return "data:" + mime + ";base64," + v;
+  }
+  function renderLogo() {
+    var slot = $("logo"), src = logoSrc(LOGO_B64);
+    if (!src) { slot.innerHTML = ""; return; }
+    var img = new Image();
+    img.alt = "Logo";
+    img.onerror = function () { slot.innerHTML = ""; };
+    img.src = src;
+    slot.innerHTML = "";
+    slot.appendChild(img);
+  }
+
+  /* ---------- Number parsing (guards blank / non-numeric) ---------- */
+  // Returns { ok, value, blank }. Accepts "585000", "$585,000", " 6 % ". Blank -> 0 (ok).
+  function parseNum(raw) {
+    var s = clean(raw).replace(/[$,%\s]/g, "");
+    if (s === "") return { ok: true, value: 0, blank: true };
+    if (!/^-?\d*\.?\d+$/.test(s)) return { ok: false, value: 0, blank: false };
+    var n = Number(s);
+    if (!isFinite(n) || n < 0) return { ok: false, value: 0, blank: false };
+    return { ok: true, value: n, blank: false };
+  }
+
+  /* ---------- Core math ---------- */
+  // Per column:  Net = (Price - Credit) x (1 - s) - UpgradeCost - Holding
+  //   A: credit = both credits, no upgrade cost, holding = extra months As-Is
+  //   B: credit = Update 2 credit, cost = Update 1 cost
+  //   C: credit = Update 1 credit, cost = Update 2 cost
+  //   D: credit = 0, cost = sum of costs
+  // Break-even price (B, C, D) = (NetA + Cost + RepairHolding) / (1 - s) + RemainingCredit
+  //   RemainingCredit is the credit still given in that scenario (B: Update 2 credit,
+  //   C: Update 1 credit, D: 0), so Net at the break-even price equals NetA exactly.
+  function compute2(i) {
+    var s = i.sellPct / 100;
+    var col = {
+      A: { price: i.asIsPrice, credit: i.u1Credit + i.u2Credit, cost: 0,                     hold: i.holdA },
+      B: { price: i.priceB,    credit: i.u2Credit,              cost: i.u1Cost,              hold: i.holdB },
+      C: { price: i.priceC,    credit: i.u1Credit,              cost: i.u2Cost,              hold: i.holdC },
+      D: { price: i.priceD,    credit: 0,                       cost: i.u1Cost + i.u2Cost,   hold: i.holdD }
+    };
+    Object.keys(col).forEach(function (k) {
+      var c = col[k];
+      c.adj  = c.price - c.credit;
+      c.sell = c.adj * s;
+      c.net  = c.adj * (1 - s) - c.cost - c.hold;
+    });
+    var netA = col.A.net;
+    ["B", "C", "D"].forEach(function (k) {
+      var c = col[k];
+      c.diff = c.net - netA;
+      c.diffPct = netA > 0 ? (c.diff / netA) * 100 : null;
+      c.breakEven = (netA + c.cost + c.hold) / (1 - s) + c.credit;
+      c.addNeeded = c.breakEven - i.asIsPrice;
+    });
+    return { s: s, col: col };
+  }
+  window.vesselCompute2 = compute2;   // exposed for testing
+
+  /* ---------- Formatting ---------- */
+  var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0, minimumFractionDigits: 0 });
+  function money(n) { var r = Math.round(n); return (r < 0 ? "\u2212" : "") + usd.format(Math.abs(r)); }
+  function minus(n) { return Math.round(n) === 0 ? "$0" : "\u2212" + usd.format(Math.abs(Math.round(n))); }
+  function signed(n) { var r = Math.round(n); return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + usd.format(Math.abs(r)); }
+  function pct(n) { var r = Math.round(n * 10) / 10; return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r).toFixed(1) + "%"; }
+  function pctPlain(n) { return (Math.round(n * 100) / 100).toString().replace(/\.0+$/, "") + "%"; }
+  function trimNum(n) { return String(Math.round(n * 100) / 100); }
+  function moneyInput(n) {                      // 1875 -> "$1,875", 1749.99 -> "$1,749.99"
+    var r = Math.round(n * 100) / 100, parts = r.toFixed(2).split(".");
+    return "$" + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] === "00" ? "" : "." + parts[1]);
+  }
+
+  /* ---------- Field setup ---------- */
+  var NUM_FIELDS = {
+    asIsPrice: "As-Is price", sellPct: "Selling costs %",
+    u1Cost: "Update 1 cost", u1Credit: "Update 1 credit",
+    u2Cost: "Update 2 cost", u2Credit: "Update 2 credit",
+    priceB: "Update 1 only price", priceC: "Update 2 only price", priceD: "Both updates price",
+    holdA: "Holding A", holdB: "Holding B", holdC: "Holding C", holdD: "Holding D"
+  };
+  var MONTH_FIELDS = ["u1Months", "u2Months", "dMonths"];
+  var UPDATE2_FIELDS = ["u2Name", "u2Cost", "u2Credit", "u2Months", "priceC", "priceD"];
+
+  function names() {
+    return { u1: clean($("u1Name").value) || "Update 1", u2: clean($("u2Name").value) || "Update 2" };
+  }
+  function usesUpdate2() {
+    return UPDATE2_FIELDS.some(function (id) { return clean($(id).value) !== ""; });
+  }
+
+  /* ---------- D repair months: auto-sum unless the agent overrides ---------- */
+  var dManual = false;
+  function syncDMonths() {
+    if (dManual) return;
+    var a = parseNum($("u1Months").value), b = parseNum($("u2Months").value);
+    if (!a.ok || !b.ok) return;
+    $("dMonths").value = (a.blank && b.blank) ? "" : trimNum(a.value + b.value);
+  }
+
+  /* ---------- Holding cost helper ---------- */
+  // Writes monthly x months into the holding-cost fields. The calculation reads only the
+  // holding-cost fields, so the agent can type over any result.
+  var HELPER = [
+    { tag: "A", months: "helperAsIsMonths", target: "holdA" },
+    { tag: "B", months: "u1Months",         target: "holdB" },
+    { tag: "C", months: "u2Months",         target: "holdC" },
+    { tag: "D", months: "dMonths",          target: "holdD" }
+  ];
+  function helperNum(id) {                      // -> number, or null if blank/invalid
+    var e = $(id), p = parseNum(e.value);
+    if (!p.ok) e.classList.add("invalid");        // cleared in render()/helperMessages()
+    return (p.ok && !p.blank) ? p.value : null;
+  }
+  function helperProducts() {
+    var monthly = helperNum("helperMonthly");
+    return HELPER.map(function (h) {
+      var m = helperNum(h.months);
+      return (monthly == null || m == null) ? null
+        : { tag: h.tag, target: h.target, monthly: monthly, months: m, value: moneyInput(monthly * m) };
+    });
+  }
+  function applyHelper(tags) {
+    helperProducts().forEach(function (r) {
+      if (r && tags.indexOf(r.tag) !== -1) $(r.target).value = r.value;
+    });
+  }
+  // Printed factors line: only results that still match the helper (not typed over).
+  function helperFactors(visible) {
+    var cents = function (n) { return n % 1 ? moneyInput(n) : usd.format(n); };
+    return helperProducts().filter(function (r) {
+      return r && visible.indexOf(r.tag) !== -1 && $(r.target).value === r.value;
+    }).map(function (r) { return r.tag + ": " + cents(r.monthly) + "/mo \u00d7 " + r.months + " mo."; }).join(" ");
+  }
+
+  /* ---------- Helper messages (the helper never fails silently) ---------- */
+  function showMsg(id, text) { var e = $(id); e.textContent = text || ""; e.hidden = !text; }
+  function helperMessages() {
+    var m = parseNum($("helperMonthly").value), x = parseNum($("helperAsIsMonths").value);
+    var monthlyEntered = m.ok && !m.blank;
+    $("helperMonthly").classList.toggle("invalid", !m.ok);
+    $("helperAsIsMonths").classList.toggle("invalid", !x.ok || (x.blank && monthlyEntered));
+    // 1. Monthly cost must be a single dollar amount; nothing is populated from it otherwise.
+    showMsg("helperMonthlyErr", m.ok ? "" : "Enter a single dollar amount, e.g. $2,000");
+    // 2. Extra months must be a number; Option A is left as it is otherwise.
+    showMsg("helperAsIsMonthsErr", !x.ok ? "Enter a number of months, e.g. 3 or 0.5"
+      : (x.blank && monthlyEntered) ? "Enter extra months on market, e.g. 3" : "");
+    // 3. Monthly entered, extra months blank.
+    var note = "";
+    if (monthlyEntered && x.blank) {
+      var a = parseNum($("holdA").value);
+      note = (a.ok && a.value === 0)
+        ? "Option A holding is $0 until extra months are entered."
+        : "Option A holding stays at " + money(a.value) + " until extra months are entered.";
+    }
+    showMsg("helperNote", note);
+  }
+
+  /* ---------- Render ---------- */
+  function setText(id, v) { $(id).textContent = v; }
+  function showLine(id, value) {
+    var e = $(id);
+    e.querySelector("span:last-child").textContent = value;
+    e.style.display = value ? "" : "none";
+    return !!value;
+  }
+
+  function render() {
+    var n = names(), two = usesUpdate2();
+    var visible = two ? ["A", "B", "C", "D"] : ["A", "B"];
+
+    // Header + branding
+    setText("outAddress", clean($("address").value) || "Property address");
+    setText("outItems", "Updates evaluated: " + (two ? n.u1 + " and " + n.u2 : n.u1));
+    setText("outAgentName", clean($("agentName").value));
+    setText("outBrokerage", clean($("agentBrokerage").value));
+    setText("outContact", [clean($("agentPhone").value), clean($("agentEmail").value)].filter(Boolean).join(" | "));
+    setText("outPrepared", clean($("prepared").value) ? "Prepared " + clean($("prepared").value) : "");
+
+    helperMessages();
+
+    var any = [showLine("outCompNote", clean($("compNote").value)),
+               showLine("outComp1", clean($("comp1").value)),
+               showLine("outComp2", clean($("comp2").value))].some(Boolean);
+    $("compStrip").style.display = any ? "" : "none";
+
+    // Parse + validate
+    var inp = {}, errors = [];
+    Object.keys(NUM_FIELDS).forEach(function (k) {
+      var p = parseNum($(k).value);
+      $(k).classList.toggle("invalid", !p.ok);
+      if (!p.ok) errors.push(NUM_FIELDS[k] + " is not a valid amount");
+      inp[k] = p.value;
+      inp[k + "Blank"] = p.blank;
+    });
+    MONTH_FIELDS.forEach(function (k) {             // months only feed the helper
+      var p = parseNum($(k).value);
+      $(k).classList.toggle("invalid", !p.ok);
+      if (!p.ok) errors.push("Check the months entry");
+    });
+    if (!two) { inp.u2Cost = 0; inp.u2Credit = 0; inp.priceC = 0; inp.priceD = 0; inp.holdC = 0; inp.holdD = 0; }
+    $("dCostView").textContent = money(inp.u1Cost + inp.u2Cost);
+
+    function need(id, msg) { if (inp[id] <= 0) { errors.push(msg); } }
+    need("asIsPrice", "Enter the As-Is expected sale price");
+    need("priceB", "Enter the B (Update 1 only) sale price");
+    if (two) { need("priceC", "Enter the C (Update 2 only) sale price"); need("priceD", "Enter the D (both updates) sale price"); }
+    if (!inp.sellPctBlank && inp.sellPct >= 50) { $("sellPct").classList.add("invalid"); errors.push("Selling costs % must be under 50"); }
+    if (inp.asIsPrice > 0 && inp.u1Credit + inp.u2Credit > inp.asIsPrice) errors.push("Buyer credits exceed the As-Is price");
+    if (inp.priceB > 0 && inp.u2Credit > inp.priceB) errors.push("Update 2 credit exceeds the B price");
+    if (two && inp.priceC > 0 && inp.u1Credit > inp.priceC) errors.push("Update 1 credit exceeds the C price");
+
+    var ok = !errors.length;
+    var r = ok ? compute2(inp) : null;
+    var basis1 = $("u1Basis").value, basis2 = $("u2Basis").value;
+
+    // Build table
+    var t = $("cmp");
+    t.innerHTML = "";
+    var cg = el("colgroup"), labelW = two ? 25 : 40, colW = (100 - labelW) / visible.length;
+    var c0 = el("col"); c0.style.width = labelW + "%"; cg.appendChild(c0);
+    visible.forEach(function () { var c = el("col"); c.style.width = colW + "%"; cg.appendChild(c); });
+    t.appendChild(cg);
+
+    var SUB = { A: "Sell As-Is", B: n.u1 + " only", C: n.u2 + " only", D: "Both updates" };
+    var thead = el("thead"), hr = el("tr");
+    hr.appendChild(el("th", null, "\u00a0"));
+    visible.forEach(function (k) {
+      var th = el("th", null, "Option " + k);
+      th.appendChild(el("small", null, SUB[k]));
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr); t.appendChild(thead);
+    var tb = el("tbody"); t.appendChild(tb);
+
+    function row(cls, label, sub, cellFn) {
+      var tr = el("tr", cls);
+      var td = el("td", "label", label);
+      if (sub) td.appendChild(el("small", null, sub));
+      tr.appendChild(td);
+      visible.forEach(function (k) {
+        var c = el("td", "num");
+        if (!ok) c.textContent = "\u2014"; else cellFn(c, r.col[k], k);
+        tr.appendChild(c);
+      });
+      tb.appendChild(tr);
+      return tr;
+    }
+    function tag(cell, text) { cell.appendChild(el("br")); cell.appendChild(el("span", "tag", text)); }
+
+    row(null, "Expected sale price (gross)", null, function (c, x) { c.textContent = money(x.price); });
+    row(null, "Less: buyer credit", "For updates not made", function (c, x, k) {
+      c.textContent = k === "D" ? "\u2014" : minus(x.credit);
+    });
+    row("subtotal", "Net sale price", null, function (c, x) { c.textContent = money(x.adj); });
+    row(null, "Less: selling costs (" + pctPlain(inp.sellPct) + ")", null, function (c, x) { c.textContent = minus(x.sell); });
+    row(null, "Less: upgrade cost", null, function (c, x, k) {
+      if (k === "A") { c.textContent = "\u2014"; return; }
+      c.textContent = minus(x.cost);
+      if (k === "B") tag(c, "Cost basis: " + basis1);
+      if (k === "C") tag(c, "Cost basis: " + basis2);
+      if (k === "D") {
+        if (basis1 === basis2) tag(c, "Cost basis: " + basis1);
+        else { tag(c, n.u1 + ": " + basis1); tag(c, n.u2 + ": " + basis2); }
+      }
+    });
+    row(null, "Less: holding costs", two ? "A: extra time on market \u00b7 B\u2013D: during the repair"
+                                         : "A: extra time on market \u00b7 B: during the repair",
+        function (c, x) { c.textContent = minus(x.hold); });
+
+    var fNote = ok ? helperFactors(visible) : "";
+    if (fNote) {
+      var fr = el("tr", "factors"), fd = el("td", null, fNote);
+      fd.colSpan = visible.length + 1; fr.appendChild(fd); tb.appendChild(fr);
+    }
+
+    var netRow = row("net", "Net proceeds", null, function (c, x) { c.textContent = money(x.net); });
+    row("diff", "Difference vs. Option A", null, function (c, x, k) {
+      if (k === "A") { c.textContent = "\u2014"; return; }
+      c.textContent = signed(x.diff);
+      c.appendChild(el("small", null, x.diffPct == null ? "n/a" : pct(x.diffPct) + " vs. A net"));
+    });
+
+    var be = $("outBreakevens");
+    be.innerHTML = "";
+    if (!ok) {
+      setText("outTakeaway", "Enter the figures above to see the comparison.");
+      setStatus(errors.filter(function (m, i) { return errors.indexOf(m) === i; }).join(" \u00b7 "), true);
+      fit();
+      return;
+    }
+
+    // Break-even line per scenario
+    var LONG = { A: "selling As-Is", B: "Option B (" + n.u1 + " only)", C: "Option C (" + n.u2 + " only)", D: "Option D (both updates)" };
+    visible.slice(1).forEach(function (k) {
+      var x = r.col[k], p = el("p", "breakeven");
+      var who = k === "D" ? "the updates" : "the update";
+      p.appendChild(el("span", null, LONG[k] + ": "));
+      if (x.addNeeded > 0) {
+        p.append(who + " must add ", el("b", null, money(x.addNeeded)),
+          " to the sale price to break even (break-even sale price: " + money(x.breakEven) + ").");
+      } else {
+        p.append(who + " breaks even at a sale price of ", el("b", null, money(x.breakEven)),
+          ", at or below the As-Is price, so no added sale price is needed.");
+      }
+      be.appendChild(p);
+    });
+
+    // Add-on line: Option D net minus the better of B and C
+    if (two) {
+      var single = r.col.C.net > r.col.B.net ? "C" : "B";
+      var have = single === "B" ? n.u1 : n.u2, add = single === "B" ? n.u2 : n.u1;
+      var ap = el("p", "breakeven");
+      ap.append("Adding " + add + " to " + have + " changes net proceeds by ",
+        el("b", null, signed(r.col.D.net - r.col[single].net)), ".");
+      be.appendChild(ap);
+    }
+
+    // Takeaway: highest-net option and how much it beats selling As-Is
+    var best = visible.reduce(function (b, k) { return r.col[k].net > r.col[b].net ? k : b; }, "A");
+    var netA = r.col.A.net;
+    var band = Math.max(1000, 0.005 * Math.max(netA, 0));
+    var tk;
+    if (best === "A") {
+      var next = visible.slice(1).reduce(function (b, k) { return r.col[k].net > r.col[b].net ? k : b; }, visible[1]);
+      var gap = netA - r.col[next].net;
+      tk = gap <= band
+        ? "On these figures, selling As-Is nets the most, but only about " + money(gap) + " more than " + LONG[next] + "; timing, effort and buyer appeal can decide."
+        : "On these figures, selling As-Is nets the most: about " + money(gap) + " more than the next-best option, " + LONG[next] + ".";
+    } else {
+      var lead = r.col[best].diff;
+      tk = lead <= band
+        ? "On these figures, " + LONG[best] + " nets the most, but only about " + money(lead) + " more than selling As-Is; timing, effort and buyer appeal can decide."
+        : "On these figures, " + LONG[best] + " nets the most: about " + money(lead) + " more than selling As-Is.";
+    }
+    // Top two options within 1% of Option A's net of each other -> margin-of-error takeaway
+    var ranked = visible.slice().sort(function (p, q) { return r.col[q].net - r.col[p].net; });
+    var top2 = ranked.slice(0, 2), spread = r.col[top2[0]].net - r.col[top2[1]].net;
+    if (spread <= 0.01 * Math.max(netA, 0)) {
+      top2.sort();                                   // name them in column order
+      tk = "Options " + top2[0] + " and " + top2[1] + " are within about " + money(spread) +
+           " of each other, which is inside the margin of error of these estimates.";
+    }
+    setText("outTakeaway", tk);
+    netRow.children[visible.indexOf(best) + 1].classList.add("higher");
+    setStatus("");
+    fit();
+  }
+
+  function setStatus(msg, isError) {
+    var s = $("status");
+    s.textContent = msg;
+    s.className = "status" + (isError ? " error" : "");
+  }
+
+  /* ---------- One-page print fit (10in printable = 960px) ---------- */
+  function fit() {
+    var page = document.querySelector(".page");
+    var cs = getComputedStyle(page);
+    var h = page.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var z = h > 960 ? Math.max(0.6, 952 / h) : 1;
+    document.documentElement.style.setProperty("--fit", z);
+  }
+  window.addEventListener("beforeprint", fit);
+
+  /* ---------- Dollar fields: live $ / comma formatting ---------- */
+  // Display only. The calculation still reads the clean number via parseNum().
+  var MONEY_FIELDS = Array.prototype.slice.call(document.querySelectorAll("input[data-money]"));
+  function formatMoneyField(e) {
+    var v = e.value;
+    if (!/^[\s$,\d.]*$/.test(v) || (v.match(/\./g) || []).length > 1 || !/\d/.test(v)) return;
+    var caret = e.selectionStart == null ? v.length : e.selectionStart;
+    var keepBefore = v.slice(0, caret).replace(/[^\d.]/g, "").length;
+    var raw = v.replace(/[^\d.]/g, "");
+    var parts = raw.split(".");
+    var intPart = parts[0].replace(/^0+(?=\d)/, "");
+    var dropped = parts[0].length - intPart.length;
+    var out = "$" + (intPart === "" ? "0" : intPart).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    if (parts.length > 1) out += "." + parts[1].slice(0, 2);
+    if (out === v) return;
+    e.value = out;
+    if (document.activeElement === e) {
+      var target = Math.max(0, keepBefore - dropped), pos = 1, seen = 0;
+      while (pos < out.length && seen < target) { if (/[\d.]/.test(out.charAt(pos))) seen++; pos++; }
+      e.setSelectionRange(pos, pos);
+    }
+  }
+  MONEY_FIELDS.forEach(function (e) { e.addEventListener("input", function () { formatMoneyField(e); }); });
+
+  /* ---------- Months + helper wiring ---------- */
+  $("helperMonthly").addEventListener("input", function () { applyHelper(["A", "B", "C", "D"]); render(); });
+  $("helperAsIsMonths").addEventListener("input", function () { applyHelper(["A"]); render(); });
+  $("u1Months").addEventListener("input", function () { syncDMonths(); applyHelper(dManual ? ["B"] : ["B", "D"]); render(); });
+  $("u2Months").addEventListener("input", function () { syncDMonths(); applyHelper(dManual ? ["C"] : ["C", "D"]); render(); });
+  $("dMonths").addEventListener("input", function () { dManual = clean($("dMonths").value) !== ""; applyHelper(["D"]); render(); });
+  $("dMonths").addEventListener("blur", function () {
+    if (clean($("dMonths").value) === "") { dManual = false; syncDMonths(); applyHelper(["D"]); render(); }
+  });
+
+  /* ---------- Enter moves to the next field ---------- */
+  var FIELDS = Array.prototype.slice.call(document.querySelectorAll(".editor input, .editor select"));
+  FIELDS.forEach(function (e, i) {
+    e.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Enter" || ev.isComposing) return;
+      ev.preventDefault();
+      var next = null;
+      for (var j = i + 1; j < FIELDS.length && !next; j++) {
+        if (!FIELDS[j].closest("details:not([open])")) next = FIELDS[j];   // skip a closed helper
+      }
+      next = next || $("btnPrint");
+      next.focus();
+      if (next.select && next.tagName === "INPUT") next.select();
+    });
+  });
+
+  /* ---------- Sample: Naperville single-family, roof + HVAC ---------- */
+  var SAMPLE = {
+    address: "SAMPLE: 1234 Example Ct, Naperville, IL 60564",
+    asIsPrice: "585,000", sellPct: "6",
+    u1Name: "Roof replacement", u1Cost: "16,500", u1Basis: "Actual Contractor Quote", u1Credit: "10,000", u1Months: "0.4",
+    u2Name: "HVAC replacement", u2Cost: "11,800", u2Basis: "Agent Market Ballpark",   u2Credit: "6,000",  u2Months: "0.25",
+    priceB: "600,000", priceC: "592,000", priceD: "609,000",
+    helperMonthly: "3,000", helperAsIsMonths: "1",
+    compNote: "4BR/2.5BA two-story, 2,600-2,900 sq ft, built 1990s, closed within 6 months, within 1 mile",
+    comp1: "SAMPLE: Comp 1, roof replaced 2023, furnace and AC replaced 2022, closed $609,500 (10/2026)",
+    comp2: "SAMPLE: Comp 2, older roof and HVAC, closed $583,500 (08/2026)"
+  };
+  $("btnSample").addEventListener("click", function () {
+    Object.keys(SAMPLE).forEach(function (k) { $(k).value = SAMPLE[k]; });
+    dManual = false;
+    syncDMonths();
+    applyHelper(["A", "B", "C", "D"]);
+    MONEY_FIELDS.forEach(function (e) { formatMoneyField(e); });
+    render();
+    setStatus("Sample loaded: Naperville single-family roof and HVAC replacement.");
+  });
+  $("btnPrint").addEventListener("click", function () { render(); fit(); window.print(); });
+
+  // Live updates
+  FIELDS.forEach(function (e) {
+    e.addEventListener("input", render);
+    e.addEventListener("change", render);
+  });
+
+  // Init
+  $("prepared").value = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  renderLogo();
+  MONEY_FIELDS.forEach(function (e) { formatMoneyField(e); });
+  render();
+  setStatus("");
+})();
+</script>
+</body>
+</html>

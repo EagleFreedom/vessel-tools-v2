@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<!-- BUILD: 2026-12-28 | clean-repo baseline, no functional change -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Property Updates &amp; Improvements Summary</title>
+<style>
+  /* ===== Color scheme (neutral) ===== */
+  :root {
+    --brand:      #334155;  /* dark slate: title, agent name, header rule, table header fill */
+    --on-brand:   #ffffff;  /* table header text */
+    --text:       #1a1a1a;  /* body text */
+    --rule:       #b5b5b5;  /* table borders */
+    --system-bg:  #f5f7fa;  /* System column shading */
+    --muted:      #555555;  /* hints and labels */
+  }
+
+  @page { size: letter portrait; margin: 0.5in; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--text);
+    background: #f2f2f2;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Screen preview as a letter page */
+  .page {
+    width: 8.5in;
+    min-height: 11in;
+    margin: 24px auto;
+    padding: 0.5in;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,.15);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== Reserved areas (blank in print) ===== */
+  .reserved {
+    flex: 0 0 auto;
+    border: 2px dashed #c3c9d2;
+    background: #fafbfc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .reserved-header { height: 0.85in; margin-bottom: 14px; }
+  .reserved-footer { height: 0.75in; margin-top: auto; }
+  .reserved-label { font-size: 12px; color: #8a94a3; letter-spacing: .04em; text-transform: uppercase; }
+  .footer-spacer { height: 16px; flex: 0 0 auto; }
+
+  /* ===== Header ===== */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--brand);
+    margin-bottom: 12px;
+  }
+  .header .left  { flex: 0 1 auto; min-width: 0; }
+  .header .right { flex: 1 1 auto; min-width: 0; text-align: right; }
+  .header .right[hidden] { display: none; }
+
+  h1.title {
+    color: var(--brand);
+    font-size: 19px;
+    font-weight: bold;
+    line-height: 1.22;
+    margin: 0 0 6px;
+  }
+  .address   { font-size: 15.5px; font-weight: bold; margin: 0; line-height: 1.3; }
+  .prop-meta { font-size: 12.5px; margin: 0; line-height: 1.35; }
+
+  /* Logo slot (only an uploaded logo; shown with the agent block) */
+  .logo { display: flex; justify-content: flex-end; margin: 0 0 4px; }
+  .logo img { display: block; max-height: 46px; max-width: 100%; width: auto; margin-left: auto; }
+
+  .agent-name {
+    color: var(--brand);
+    font-size: 14px;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .agent-line { font-size: 13px; margin: 0; line-height: 1.25; }
+
+  /* ===== Timeframe pills (screen only) ===== */
+  .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+  .pill {
+    border: 1px solid var(--brand);
+    background: #fff;
+    color: var(--brand);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font: bold 12px Arial, sans-serif;
+    cursor: pointer;
+  }
+  .pill[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+  .pill-note { font-size: 12px; color: var(--muted); }
+
+  /* ===== Updates table ===== */
+  table.updates {
+    width: calc(100% - 1px);   /* keeps the outer right border inside the print area */
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  table.updates col.c-system { width: 28%; }
+  table.updates col.c-update { width: 58%; }
+  table.updates col.c-date   { width: 14%; }
+  table.updates th,
+  table.updates td {
+    border: 1px solid var(--rule);
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.updates th {
+    background: var(--brand);
+    color: var(--on-brand);
+    font-weight: bold;
+  }
+  table.updates td.system {
+    background: var(--system-bg);
+    font-weight: bold;
+  }
+  table.updates tr { page-break-inside: avoid; break-inside: avoid; }
+  .row-check { margin: 0 6px 0 0; vertical-align: -2px; accent-color: var(--brand); cursor: pointer; }
+
+  .empty-note { color: var(--muted); font-style: italic; }
+
+  /* Excluded rows list (screen only) */
+  .excluded { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .excluded h4 { margin: 0 0 4px; font-size: 12px; color: var(--muted); }
+  .excluded label { display: block; padding: 2px 0; cursor: pointer; }
+  .excluded label span { text-decoration: line-through; }
+
+  /* ===== Seller acknowledgment (optional) ===== */
+  .ack { margin-top: 16px; font-size: 11.5px; line-height: 1.35; }
+  .ack[hidden] { display: none; }
+  .ack-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 14px; }
+  .ack-text:empty { display: none; }
+  .sign-row { display: flex; gap: 18px; margin-top: 22px; }
+  .sign-field { flex: 1 1 0; }
+  .sign-field.wide { flex: 2 1 0; }
+  .sign-line { border-bottom: 1px solid var(--text); height: 22px; }
+  .sign-label { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  /* ===== Editor panel (screen only) ===== */
+  .editor {
+    width: 8.5in;
+    margin: 24px auto 0;
+    padding: 16px 20px;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,.15);
+  }
+  .editor h2 { color: var(--brand); font-size: 15px; margin: 0 0 4px; }
+  .editor .hint { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .editor textarea {
+    width: 100%;
+    height: 240px;
+    padding: 10px;
+    font: 12px/1.45 Consolas, "Courier New", monospace;
+    color: var(--text);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    resize: vertical;
+    white-space: pre;
+    tab-size: 2;
+  }
+  .editor textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .toolbar button {
+    background: var(--brand);
+    color: var(--on-brand);
+    border: 0;
+    padding: 8px 18px;
+    font: bold 13px Arial, sans-serif;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+  .toolbar button:hover { filter: brightness(1.2); }
+  .toolbar button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .panel-block { margin-top: 14px; padding-top: 12px; border-top: 1px solid #e3e6ea; }
+  .panel-block h3 { color: var(--brand); font-size: 13px; margin: 0 0 6px; }
+  .panel-block textarea { height: 70px; white-space: pre-wrap; font: 12px/1.4 Arial, Helvetica, sans-serif; }
+  .panel-block label.toggle { font-size: 13px; font-weight: bold; color: var(--brand); }
+  .panel-block input[type="checkbox"], .panel-block input[type="radio"] { accent-color: var(--brand); vertical-align: -2px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .grid2 label { font-size: 12px; color: var(--muted); display: block; }
+  .grid2 input, .review input[type="date"] {
+    display: block; width: 100%; margin-top: 2px; padding: 5px 6px;
+    font: 13px Arial, sans-serif; border: 1px solid var(--rule); border-radius: 3px;
+  }
+  .review input[type="date"] { display: inline-block; width: auto; margin: 0 0 0 8px; }
+  .inline-opts { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; }
+  .status { font-size: 12px; min-height: 16px; margin: 8px 0 0; color: var(--brand); }
+  .status.error { color: #b00020; }
+
+  .print-blocked { display: none; }
+
+  /* ===== Property line (above the table) ===== */
+  .prop-line { margin: 0 0 8px; font-size: 13px; line-height: 1.35; }
+  .prop-line .pl-addr { font-weight: bold; }
+  .prop-line[hidden] { display: none; }
+
+  /* Property fields (Edit sheet) */
+  .prop-grid { display: grid; grid-template-columns: 1fr 160px 96px; gap: 6px; align-items: end; margin-bottom: 4px; }
+  .prop-grid label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .prop-grid input, .prop-grid select {
+    display: block; width: 100%; margin-top: 2px; padding: 5px 6px; font: 13px Arial, sans-serif;
+    border: 1px solid var(--rule); border-radius: 3px; background: #fff; text-transform: none; letter-spacing: 0;
+  }
+  .prop-grid .bad { border-color: #b00020; background: #fff5f6; }
+  .req { color: #b00020; }
+  .gate-msg { font-size: 12px; color: #b00020; margin: 8px 0 0; min-height: 15px; }
+
+  /* ===== Print / print-mode (print-mode is used for measuring on screen) ===== */
+  @media print {
+    body { background: #fff; }
+    .editor, .screen-only { display: none !important; }
+    .page { width: auto; min-height: 9.9in; margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); }
+    .reserved { border: 0 !important; background: none !important; }
+    body.content-only .page > :not(.table-wrap) { display: none !important; }
+    body.content-only .page { min-height: 0; }
+    body:not(.reviewed) .page { display: none !important; }
+    body:not(.reviewed) .print-blocked { display: block !important; font: 14px Arial, sans-serif; padding: 1in; }
+  }
+  body.print-mode .screen-only { display: none !important; }
+
+  /* ===== Edit sheet panel (screen only) ===== */
+  details.panel { margin: 0 0 12px; border: 1px solid #dfe3e8; border-radius: 4px; background: #fff; }
+  details.panel > summary {
+    cursor: pointer; padding: 9px 12px; font: bold 14px Arial, sans-serif; color: var(--brand);
+    list-style: none; user-select: none;
+  }
+  details.panel > summary::-webkit-details-marker { display: none; }
+  details.panel > summary::before { content: "\25B8"; display: inline-block; width: 1em; transition: transform .15s; }
+  details.panel[open] > summary::before { transform: rotate(90deg); }
+  details.panel > .panel-body { padding: 0 12px 12px; }
+  details.panel.advanced > summary { font-size: 13px; color: var(--muted); }
+
+  .row-grid { display: grid; grid-template-columns: 32% 1fr 72px 118px; gap: 6px; align-items: center; }
+  .row-grid select, .row-grid input[type="text"] {
+    width: 100%; padding: 5px 6px; font: 13px Arial, sans-serif;
+    border: 1px solid var(--rule); border-radius: 3px; background: #fff;
+  }
+  .row-grid .head { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+  .row-grid .bad, .row-grid input.bad, .row-grid select.bad { border-color: #b00020; background: #fff5f6; }
+  .add-row { padding: 8px; background: #f6f8fa; border-radius: 4px; margin: 6px 0 10px; }
+  .row-list { display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow: auto; }
+  .row-list:empty::before { content: "No updates yet. Add one above, paste rows, or load an example."; font-size: 12px; color: var(--muted); }
+  .btn {
+    background: var(--brand); color: var(--on-brand); border: 0; padding: 6px 12px;
+    font: bold 12.5px Arial, sans-serif; cursor: pointer; border-radius: 3px; white-space: nowrap;
+  }
+  .btn:hover { filter: brightness(1.2); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn.ghost { background: #fff; color: var(--brand); border: 1px solid var(--brand); }
+  .btn.danger { background: #fff; color: #b00020; border: 1px solid #b00020; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .sub-h { font: bold 13px Arial, sans-serif; color: var(--brand); margin: 14px 0 6px; }
+
+  textarea.paste-box { height: 110px; white-space: pre; }
+  table.paste-preview { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  table.paste-preview th, table.paste-preview td { border: 1px solid #dfe3e8; padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.paste-preview th { background: #f1f3f5; }
+  table.paste-preview tr.warn td { background: #fff8e1; }
+  table.paste-preview tr.err td  { background: #fdecee; }
+  table.paste-preview td.status { white-space: nowrap; font-weight: bold; }
+  tr.ok   td.status { color: #2e7d32; }
+  /* Smart paste preview */
+  table.smart-preview tr.ok td   { background: #eaf6ea; }
+  table.smart-preview td { vertical-align: middle; }
+  table.smart-preview select, table.smart-preview input {
+    width: 100%; padding: 3px 4px; font: 12px Arial, sans-serif; border: 1px solid var(--rule); border-radius: 3px; background: #fff;
+  }
+  table.smart-preview td.c-sys { width: 30%; }
+  table.smart-preview td.c-year { width: 64px; }
+  table.smart-preview td.status { width: 30%; white-space: normal; }
+  .ignored-note { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+  tr.warn td.status { color: #8a6d00; }
+  tr.err  td.status { color: #b00020; }
+
+  /* ===== Narrow screens: stack the Edit sheet / Paste rows / Advanced panels to one column ===== */
+  @media (max-width: 700px) {
+    .editor { width: 100%; max-width: 100%; margin: 12px auto 0; padding: 12px 14px; }
+    .prop-grid,
+    .row-grid,
+    .grid2 { grid-template-columns: 1fr; }
+    .row-grid > span.head { display: none; }
+    .prop-grid input, .prop-grid select,
+    .row-grid input, .row-grid select,
+    .grid2 input,
+    .editor textarea,
+    #jsonBox {
+      font-size: 16px;
+      padding: 10px 12px;
+    }
+    .btn, .toolbar button,
+    #btnAdd, #btnPasteAdd, #btnPasteCancel,
+    #btnImport, #btnJsonExport, #btnExample, #btnClear, #btnLogo, #btnPrint, #btnExport {
+      width: 100%;
+      min-height: 44px;
+      padding: 12px 14px;
+      font-size: 14.5px;
+    }
+    .btn-row, .toolbar { flex-direction: column; }
+    .btn-row > *, .toolbar > * { width: 100%; }
+    .inline-opts { flex-direction: column; gap: 10px; }
+    .review input[type="date"] { width: 100%; margin: 8px 0 0; }
+    #pastePreview { overflow-x: auto; }
+    table.paste-preview, table.smart-preview { font-size: 11.5px; }
+  }
+
+  @media print { .editor, details.panel { display: none !important; } }
+</style>
+</head>
+<body>
+
+<div class="print-blocked">Printing is disabled until a property address is entered and &ldquo;Seller has reviewed this list&rdquo; is ticked and dated.</div>
+
+<div class="editor">
+  <details class="panel" id="editSheet" open>
+    <summary>Edit sheet</summary>
+    <div class="panel-body">
+      <div class="sub-h" style="margin-top:2px">Property</div>
+      <div class="prop-grid">
+        <label>Property address <span class="req">*</span>
+          <input type="text" id="propAddress" maxlength="160" placeholder="Street, City, State ZIP" autocomplete="street-address"></label>
+        <label>Property type
+          <select id="propType">
+            <option value="">Select&hellip;</option>
+            <option>Single-family</option><option>Townhome</option><option>Condo</option>
+            <option>Multi-family</option><option>Other</option>
+          </select></label>
+        <label>Year built
+          <input type="text" id="propYearBuilt" maxlength="4" inputmode="numeric" placeholder="YYYY"></label>
+      </div>
+      <div class="sub-h">Updates</div>
+      <div class="row-grid" style="margin-top:2px">
+        <span class="head">System</span><span class="head">What was updated</span><span class="head">Year</span><span></span>
+      </div>
+      <div class="row-grid add-row">
+        <select id="newSystem" aria-label="System"></select>
+        <input type="text" id="newItem" maxlength="140" placeholder="e.g. Furnace replaced" aria-label="What was updated">
+        <input type="text" id="newYear" maxlength="4" inputmode="numeric" placeholder="YYYY" aria-label="Year">
+        <button type="button" class="btn" id="btnAdd">+ Add update</button>
+      </div>
+      <p class="hint" id="newSystemHint" role="status" style="margin:2px 0 8px"></p>
+      <div class="row-list" id="rowList"></div>
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="btnExample">Load an example</button>
+        <button type="button" class="btn danger" id="btnClear">Clear all</button>
+      </div>
+
+      <div class="sub-h">Paste updates</div>
+      <p class="hint">Paste rows from a spreadsheet (tab or comma separated) as System, Update, Year or Update, Year &mdash; or paste a plain list, one update per line, in any wording (e.g. &ldquo;Furnace installed 2025&rdquo;). The system is matched or guessed in this browser; check the preview, change any system, then add. Blank lines, headings and page markers are ignored.</p>
+      <textarea class="paste-box" id="pasteBox" spellcheck="false" aria-label="Paste updates"></textarea>
+      <div id="pastePreview"></div>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnPasteAdd" disabled>Add rows</button>
+        <button type="button" class="btn ghost" id="btnPasteCancel">Clear paste</button>
+      </div>
+    </div>
+  </details>
+
+  <div class="panel-block">
+    <h3>Agent details <span style="font-weight:normal;color:var(--muted)">(saved in this browser)</span></h3>
+    <div class="grid2">
+      <label>Name <input type="text" id="agName" autocomplete="name"></label>
+      <label>Brokerage <input type="text" id="agBrokerage" autocomplete="organization"></label>
+      <label>Phone <input type="tel" id="agPhone" autocomplete="tel"></label>
+      <label>Email <input type="email" id="agEmail" autocomplete="email"></label>
+    </div>
+    <p style="margin:8px 0 0"><label class="toggle"><input type="checkbox" id="agInclude"> Include my contact details</label></p>
+    <div class="btn-row"><button type="button" class="btn ghost" id="btnLogo">Upload your brokerage logo</button></div>
+    <input type="file" id="logoFile" accept="image/png,image/jpeg" hidden>
+  </div>
+
+  <div class="panel-block">
+    <label class="toggle"><input type="checkbox" id="ackToggle"> Seller acknowledgment</label>
+    <div id="ackEditor" hidden>
+      <p class="hint" style="margin-top:6px">Paste brokerage-provided acknowledgment wording (optional). Blank lines for seller name, signature and date print below it.</p>
+      <textarea id="ackBox" spellcheck="false" aria-label="Seller acknowledgment wording"></textarea>
+    </div>
+  </div>
+
+  <div class="panel-block">
+    <h3>Export</h3>
+    <p style="margin:0 0 8px"><label class="toggle"><input type="checkbox" id="includeProp" checked> Include property line</label>
+      <span class="pill-note">(also applies to Content only)</span></p>
+    <div class="inline-opts">
+      <label><input type="radio" name="layout" value="reserved" checked> With reserved areas</label>
+      <label><input type="radio" name="layout" value="content"> Content only</label>
+    </div>
+    <p class="review" style="margin:10px 0 0">
+      <label class="toggle"><input type="checkbox" id="reviewed"> Seller has reviewed this list</label>
+      <input type="date" id="reviewDate" aria-label="Review date">
+      <span class="pill-note">(does not print; required before print or export)</span>
+    </p>
+    <div class="toolbar">
+      <button type="button" id="btnPrint">Print / Save as PDF</button>
+      <button type="button" id="btnExport">Download HTML</button>
+    </div>
+    <p class="gate-msg" id="gateMsg" role="alert"></p>
+  </div>
+
+  <details class="panel advanced" id="advanced" style="margin-top:14px">
+    <summary>Advanced (JSON import / export)</summary>
+    <div class="panel-body">
+      <p class="hint">Import replaces the current rows and property details. Export writes the current sheet as JSON.</p>
+      <textarea id="jsonBox" spellcheck="false" aria-label="Listing data JSON"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn" id="btnImport">Import JSON</button>
+        <button type="button" class="btn ghost" id="btnJsonExport">Export current as JSON</button>
+      </div>
+    </div>
+  </details>
+
+  <p class="status" id="jsonStatus" role="status"></p>
+</div>
+
+<div class="page">
+  <div class="reserved reserved-header"><span class="reserved-label screen-only">Reserved for brokerage marketing</span></div>
+
+  <div class="header">
+    <div class="left">
+      <h1 class="title">Property Updates &amp;<br>Improvements Summary</h1>
+      <p class="prop-meta" id="prepared"></p>
+    </div>
+    <div class="right" id="agentBlock" hidden>
+      <div class="logo" id="logo"></div>
+      <p class="agent-name" id="agentName"></p>
+      <p class="agent-line" id="brokerage"></p>
+      <p class="agent-line" id="contact"></p>
+    </div>
+  </div>
+
+  <div class="pills screen-only" role="group" aria-label="Timeframe">
+    <button type="button" class="pill" data-years="10" aria-pressed="false">Last 10 Years</button>
+    <button type="button" class="pill" data-years="15" aria-pressed="false">Last 15 Years</button>
+    <button type="button" class="pill" data-years="all" aria-pressed="true">All Updates</button>
+    <span class="pill-note" id="pillNote"></span>
+  </div>
+
+  <div class="table-wrap">
+    <p class="prop-line" id="propLine" hidden></p>
+    <table class="updates">
+      <colgroup><col class="c-system"><col class="c-update"><col class="c-date"></colgroup>
+      <thead>
+        <tr><th>System</th><th>Update</th><th>Approx. Year</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="excluded screen-only" id="excluded" hidden></div>
+
+  <div class="ack" id="ack" hidden>
+    <p class="ack-text" id="ackText"></p>
+    <div class="sign-row">
+      <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Seller name</div></div>
+      <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Seller signature</div></div>
+      <div class="sign-field"><div class="sign-line"></div><div class="sign-label">Date</div></div>
+    </div>
+  </div>
+
+  <div class="footer-spacer"></div>
+  <div class="reserved reserved-footer"><span class="reserved-label screen-only">Reserved for brokerage marketing</span></div>
+</div>
+
+<!--
+  ===== EXAMPLE DATA (used by "Load an example") =====
+  Only system, update and year are ever shown. Other fields (costs, receipt numbers, notes) are ignored.
+-->
+<script id="vessel-data" type="application/json">
+{
+  "property": {
+    "address": "SAMPLE: 123 Example Street, Naperville, IL 60540",
+    "type": "Single-family",
+    "yearBuilt": "1998"
+  },
+  "prepared": "",
+  "updates": [
+    { "system": "Roofing", "item": "Full tear-off and replacement, architectural asphalt shingles", "date": "2019" },
+    { "system": "Roofing", "item": "Gutters and downspouts replaced, with leaf guards", "date": "2019" },
+    { "system": "Windows & exterior doors", "item": "Front entry door replaced", "date": "2021" },
+    { "system": "Decking, patios & porches", "item": "Composite deck installed", "date": "2018" },
+    { "system": "Heating", "item": "High-efficiency gas furnace installed", "date": "2020" },
+    { "system": "Cooling", "item": "Central air conditioner replaced", "date": "2020" },
+    { "system": "Electrical", "item": "LED recessed lighting added, kitchen and family room", "date": "2023" },
+    { "system": "Water heating", "item": "50-gallon gas water heater replaced", "date": "2022" },
+    { "system": "Kitchen appliances", "item": "Stainless refrigerator, range and dishwasher replaced", "date": "2023" },
+    { "system": "Kitchen & bathroom fixtures", "item": "Primary bath: tiled shower, double vanity", "date": "2022" },
+    { "system": "Kitchen & bathroom fixtures", "item": "Hall bath vanity and fixtures replaced", "date": "2010" },
+    { "system": "Interior finishes & cabinets", "item": "Quartz countertops and tile backsplash installed", "date": "2023" },
+    { "system": "Interior finishes & cabinets", "item": "Luxury vinyl plank flooring, main level", "date": "2023" },
+    { "system": "Interior finishes & cabinets", "item": "Interior repainted throughout", "date": "2024" }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  // ===== SYSTEMS (print order) =====
+  var SYSTEMS = [
+    "Roofing", "Foundation & structure", "Siding & exterior", "Windows & exterior doors",
+    "Decking, patios & porches", "Heating", "Cooling", "Electrical", "Plumbing supply",
+    "Drainage, waste & sewer", "Water heating", "Kitchen", "Bathrooms", "Kitchen appliances", "Laundry & venting",
+    "Interior finishes & cabinets", "Attic, insulation & ventilation",
+    "Perimeter, safety & specialty systems", "Other"
+  ];
+  // Printed heading for a system id ("Other" stays "Other" internally everywhere else)
+  function sysPrintLabel(s) { return s === "Other" ? "Additions & other improvements" : s; }
+  // Older saved sheets used one combined "Kitchen & bathroom fixtures" system; route them to Kitchen.
+  function normalizeRowSystem(s) {
+    if (s === "Kitchen & bathroom fixtures") return "Kitchen";
+    return SYSTEMS.indexOf(s) === -1 ? "Other" : s;
+  }
+  // Common names and earlier category names, mapped to the systems above
+  var ALIASES = {
+    "roof": "Roofing", "roofs": "Roofing", "gutters": "Roofing", "gutter": "Roofing",
+    "foundation": "Foundation & structure", "foundation and structure": "Foundation & structure", "structure": "Foundation & structure",
+    "basement or crawlspace": "Foundation & structure", "basement": "Foundation & structure", "crawlspace": "Foundation & structure",
+    "siding": "Siding & exterior", "exterior": "Siding & exterior", "exterior and siding": "Siding & exterior",
+    "windows": "Windows & exterior doors", "doors": "Windows & exterior doors", "windows and doors": "Windows & exterior doors",
+    "deck": "Decking, patios & porches", "decking": "Decking, patios & porches", "patio": "Decking, patios & porches", "porch": "Decking, patios & porches",
+    "furnace": "Heating", "boiler": "Heating", "hvac heating": "Heating",
+    "ac": "Cooling", "a c": "Cooling", "air conditioning": "Cooling", "air conditioner": "Cooling", "central air": "Cooling",
+    "plumbing": "Plumbing supply",
+    "drainage": "Drainage, waste & sewer", "sewer": "Drainage, waste & sewer", "sump pump": "Drainage, waste & sewer",
+    "grading and drainage": "Drainage, waste & sewer",
+    "water heater": "Water heating", "water heaters": "Water heating",
+    "appliances": "Kitchen appliances",
+    "laundry": "Laundry & venting", "washer": "Laundry & venting", "dryer": "Laundry & venting",
+    "kitchen": "Kitchen", "cabinet": "Kitchen", "cabinets": "Kitchen", "countertop": "Kitchen", "countertops": "Kitchen",
+    "backsplash": "Kitchen", "backsplashes": "Kitchen",
+    "bath": "Bathrooms", "baths": "Bathrooms", "bathroom": "Bathrooms", "bathrooms": "Bathrooms",
+    "toilet": "Bathrooms", "toilets": "Bathrooms", "shower": "Bathrooms", "showers": "Bathrooms",
+    "tub": "Bathrooms", "tubs": "Bathrooms", "vanity": "Bathrooms", "vanities": "Bathrooms",
+    "kitchen and bathroom fixtures": "Kitchen", "fixtures": "Bathrooms",
+    "interior": "Interior finishes & cabinets", "flooring": "Interior finishes & cabinets",
+    "interior walls ceilings and floors": "Interior finishes & cabinets", "paint": "Interior finishes & cabinets",
+    "attic": "Attic, insulation & ventilation", "insulation": "Attic, insulation & ventilation", "ventilation": "Attic, insulation & ventilation",
+    "attic insulation and ventilation": "Attic, insulation & ventilation",
+    "fence": "Perimeter, safety & specialty systems", "fencing": "Perimeter, safety & specialty systems",
+    "safety": "Perimeter, safety & specialty systems", "garage and parking": "Other", "garage": "Other"
+  };
+  var SHEET_KEY = "vessel.sheet", AGENT_KEY = "vessel.agentDetails";
+
+  var state = { property: {}, prepared: "", rows: [], excluded: {}, includeProperty: true };
+  var timeframe = "all";     // "10", "15" or "all"
+  var uploadedLogo = "";     // kept in this tab's memory only
+  var idSeq = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function clean(s) { return (s == null ? "" : String(s)).trim(); }
+  function txt(id, value) {
+    var el = $(id);
+    el.textContent = value || "";
+    el.style.display = value ? "" : "none";
+  }
+  function newId() { idSeq++; return "r" + idSeq + "-" + Math.random().toString(36).slice(2, 7); }
+  function thisYear() { return new Date().getFullYear(); }
+  function validYear(y) { y = clean(y); return /^\d{4}$/.test(y) && +y >= 1850 && +y <= thisYear() + 1; }
+  function normKey(s) { return clean(s).toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim(); }
+  var EXACT = {};
+  SYSTEMS.forEach(function (s) { EXACT[normKey(s)] = s; });
+  function resolveSystem(s) {
+    var k = normKey(s);
+    if (!k) return { name: "Other", how: "unknown" };
+    if (EXACT[k]) return { name: EXACT[k], how: "exact" };
+    if (ALIASES[k]) return { name: ALIASES[k], how: "alias" };
+    return { name: "Other", how: "unknown" };
+  }
+
+  // ===== PROPERTY =====
+  var PROP_TYPES = ["Single-family", "Townhome", "Condo", "Multi-family", "Other"];
+  function normType(t) {
+    var k = clean(t).toLowerCase();
+    if (!k) return "";
+    for (var i = 0; i < PROP_TYPES.length; i++) if (PROP_TYPES[i].toLowerCase() === k) return PROP_TYPES[i];
+    if (/single|detached|sfr/.test(k)) return "Single-family";
+    if (/town|row/.test(k)) return "Townhome";
+    if (/condo/.test(k)) return "Condo";
+    if (/multi|duplex|triplex|fourplex|\d\s*-?\s*(flat|unit)/.test(k)) return "Multi-family";
+    return "Other";
+  }
+  function validBuilt(y) { y = clean(y); return /^\d{4}$/.test(y) && +y >= 1600 && +y <= thisYear(); }
+  function hasAddress() { return clean((state.property || {}).address) !== ""; }
+  function fillPropertyFields() {
+    var p = state.property || {};
+    $("propAddress").value = p.address || "";
+    $("propType").value = normType(p.type);
+    $("propYearBuilt").value = p.yearBuilt || "";
+    $("includeProp").checked = state.includeProperty !== false;
+    flagPropertyFields();
+  }
+  function flagPropertyFields() {
+    var y = clean($("propYearBuilt").value);
+    $("propYearBuilt").classList.toggle("bad", y !== "" && !validBuilt(y));
+  }
+  function renderPropLine() {
+    var p = state.property || {}, el = $("propLine");
+    var parts = [];
+    el.innerHTML = "";
+    if (clean(p.address)) {
+      var a = document.createElement("span"); a.className = "pl-addr"; a.textContent = clean(p.address); parts.push(a);
+    }
+    if (clean(p.type)) parts.push(document.createTextNode(clean(p.type)));
+    if (validBuilt(p.yearBuilt)) parts.push(document.createTextNode("Built " + clean(p.yearBuilt)));
+    parts.forEach(function (n, i) { if (i) el.appendChild(document.createTextNode(" | ")); el.appendChild(n); });
+    el.hidden = !parts.length || state.includeProperty === false;
+  }
+
+  // ===== WHAT MAY PRINT =====
+  // Only system, update text and year are used. Costs and receipt/invoice numbers are
+  // also stripped from the update text in case they were typed into it.
+  function scrub(t) {
+    return clean(t)
+      .replace(/\(\s*(?:US)?\$[^)]*\)/gi, "")
+      .replace(/(?:US)?\$\s?\d[\d,]*(?:\.\d+)?\s*(?:k|m|million|thousand)?\b/gi, "")
+      .replace(/\b\d[\d,]*(?:\.\d+)?\s*(?:dollars|usd)\b/gi, "")
+      .replace(/\b(?:cost|price|paid|total|amount)\s*[:=]?\s*(?=[,;.)]|$)/gi, "")
+      .replace(/\b(?:invoice|inv|receipt|rcpt|order|po|check|cheque|confirmation|conf|ref|reference|transaction|txn|account|acct|certificate|cert|permit|job|work\s*order)\b\.?\s*(?:#|no\.?|num(?:ber)?)?\s*[:#]?\s*[A-Z0-9][A-Z0-9-]*\d[A-Z0-9-]*/gi, "")
+      .replace(/#\s?[A-Z0-9-]*\d[A-Z0-9-]*/gi, "")
+      .replace(/\(\s*[,;:\-–]*\s*\)/g, "")
+      .replace(/\s+([,;:.)])/g, "$1")
+      .replace(/([,;:])(?:\s*[,;:])+/g, "$1")
+      .replace(/\(\s+/g, "(")
+      .replace(/\s{2,}/g, " ")
+      .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, "")
+      .trim();
+  }
+  function inTimeframe(year) {
+    if (timeframe === "all") return true;
+    return year >= thisYear() - +timeframe;
+  }
+
+  // ===== BROWSER STORAGE (no network) =====
+  function saveSheet() {
+    try { localStorage.setItem(SHEET_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  function loadSheet() {
+    try {
+      var d = JSON.parse(localStorage.getItem(SHEET_KEY) || "null");
+      if (d && Array.isArray(d.rows)) {
+        state = { property: d.property || {}, prepared: d.prepared || "", rows: d.rows, excluded: d.excluded || {},
+                  includeProperty: d.includeProperty !== false };
+        state.rows.forEach(function (r) { if (!r.id) r.id = newId(); });
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  // ===== AGENT DETAILS (saved in this browser) =====
+  var AG_FIELDS = { name: "agName", brokerage: "agBrokerage", phone: "agPhone", email: "agEmail" };
+  function loadAgent() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(AGENT_KEY) || "{}") || {}; } catch (e) { saved = {}; }
+    Object.keys(AG_FIELDS).forEach(function (k) { $(AG_FIELDS[k]).value = saved[k] || ""; });
+    $("agInclude").checked = !!saved.include;
+  }
+  function saveAgent() {
+    var d = { include: $("agInclude").checked };
+    Object.keys(AG_FIELDS).forEach(function (k) { d[k] = $(AG_FIELDS[k]).value; });
+    try { localStorage.setItem(AGENT_KEY, JSON.stringify(d)); } catch (e) { /* storage unavailable */ }
+  }
+  function agentEmpty() {
+    return Object.keys(AG_FIELDS).every(function (k) { return clean($(AG_FIELDS[k]).value) === ""; });
+  }
+  function prefillAgentFrom(data) {
+    var a = data && data.agent;
+    if (!a || !agentEmpty()) return;
+    Object.keys(AG_FIELDS).forEach(function (k) { if (a[k]) $(AG_FIELDS[k]).value = clean(a[k]); });
+    saveAgent();
+  }
+  function renderAgent() {
+    $("agentBlock").hidden = !$("agInclude").checked;
+    txt("agentName", clean($("agName").value));
+    txt("brokerage", clean($("agBrokerage").value));
+    txt("contact", [clean($("agPhone").value), clean($("agEmail").value)].filter(Boolean).join(" | "));
+    var slot = $("logo");
+    slot.innerHTML = "";
+    if (uploadedLogo) {
+      var img = new Image();
+      img.alt = clean($("agBrokerage").value) || "Brokerage logo";
+      img.src = uploadedLogo;
+      slot.appendChild(img);
+      slot.style.display = "";
+    } else {
+      slot.style.display = "none";
+    }
+  }
+
+  // ===== SHEET RENDER =====
+  function renderSheet() {
+    renderPropLine();
+    txt("prepared", state.prepared ? "Prepared " + clean(state.prepared) : "");
+    renderAgent();
+
+    var groups = {}, hiddenByTime = 0, excludedList = [];
+    state.rows.forEach(function (r, idx) {
+      var sys = normalizeRowSystem(r.system);
+      var item = scrub(r.item);
+      if (!item || !validYear(r.year)) return;                 // incomplete rows stay in the editor only
+      var year = +r.year;
+      if (!inTimeframe(year)) { hiddenByTime++; return; }
+      var row = { id: r.id, sys: sys, item: item, year: year, idx: idx };
+      if (state.excluded[r.id]) { excludedList.push(row); return; }
+      (groups[sys] = groups[sys] || []).push(row);
+    });
+    Object.keys(groups).forEach(function (s) {
+      groups[s].sort(function (x, y) { return y.year - x.year || x.idx - y.idx; });
+    });
+    var order = SYSTEMS.filter(function (s) { return groups[s]; });   // 17-system order, empty systems skipped
+
+    var tbody = $("rows");
+    tbody.innerHTML = "";
+    if (!order.length) {
+      var tr0 = document.createElement("tr"), td0 = document.createElement("td");
+      td0.colSpan = 3; td0.className = "empty-note";
+      td0.textContent = "No updates selected.";
+      tr0.appendChild(td0); tbody.appendChild(tr0);
+    } else {
+      order.forEach(function (sys) {
+        var items = groups[sys];
+        items.forEach(function (u, i) {
+          var tr = document.createElement("tr");
+          if (i === 0) {
+            var tdSys = document.createElement("td");
+            tdSys.className = "system";
+            tdSys.rowSpan = items.length;
+            tdSys.textContent = sysPrintLabel(sys);
+            tr.appendChild(tdSys);
+          }
+          var tdItem = document.createElement("td");
+          var cb = document.createElement("input");
+          cb.type = "checkbox"; cb.checked = true;
+          cb.className = "row-check screen-only";
+          cb.title = "Include this row";
+          cb.setAttribute("aria-label", "Include: " + u.item);
+          cb.addEventListener("change", function () { state.excluded[u.id] = true; changed(false); });
+          tdItem.appendChild(cb);
+          tdItem.appendChild(document.createTextNode(u.item));
+          var tdYear = document.createElement("td");
+          tdYear.textContent = String(u.year);
+          tr.appendChild(tdItem);
+          tr.appendChild(tdYear);
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    var ex = $("excluded");
+    ex.innerHTML = "";
+    ex.hidden = !excludedList.length;
+    if (excludedList.length) {
+      var h = document.createElement("h4");
+      h.textContent = "Excluded rows (will not print)";
+      ex.appendChild(h);
+      excludedList.forEach(function (u) {
+        var lab = document.createElement("label");
+        var cb = document.createElement("input");
+        cb.type = "checkbox"; cb.className = "row-check";
+        cb.addEventListener("change", function () { delete state.excluded[u.id]; changed(false); });
+        var sp = document.createElement("span");
+        sp.textContent = u.sys + ": " + u.item + " (" + u.year + ")";
+        lab.appendChild(cb); lab.appendChild(sp);
+        ex.appendChild(lab);
+      });
+    }
+
+    var range = timeframe === "all" ? "" : " (" + (thisYear() - +timeframe) + "\u2013" + thisYear() + ")";
+    $("pillNote").textContent = (timeframe === "all" ? "Showing all dated updates" : "Showing updates from" + range) +
+      (hiddenByTime ? "; " + hiddenByTime + " older hidden" : "") + ".";
+    fit();
+  }
+
+  // ===== ROW EDITOR =====
+  function systemSelect(value, withPlaceholder) {
+    var sel = document.createElement("select");
+    if (withPlaceholder) {
+      var o0 = document.createElement("option"); o0.value = ""; o0.textContent = "Choose system\u2026"; sel.appendChild(o0);
+    }
+    SYSTEMS.forEach(function (s) {
+      var o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o);
+    });
+    sel.value = value || "";
+    return sel;
+  }
+
+  function renderRowList() {
+    var list = $("rowList");
+    list.innerHTML = "";
+    state.rows.forEach(function (r) {
+      var line = document.createElement("div");
+      line.className = "row-grid";
+      var sel = systemSelect(normalizeRowSystem(r.system), false);
+      sel.setAttribute("aria-label", "System");
+      var item = document.createElement("input");
+      item.type = "text"; item.maxLength = 140; item.value = r.item; item.setAttribute("aria-label", "What was updated");
+      var year = document.createElement("input");
+      year.type = "text"; year.maxLength = 4; year.inputMode = "numeric"; year.value = r.year; year.setAttribute("aria-label", "Year");
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn danger"; del.textContent = "Delete";
+      function flag() {
+        item.classList.toggle("bad", !clean(item.value));
+        year.classList.toggle("bad", !validYear(year.value));
+      }
+      flag();
+      sel.addEventListener("change", function () { r.system = sel.value; changed(false); });
+      item.addEventListener("input", function () { r.item = item.value; flag(); changed(false); });
+      year.addEventListener("input", function () { r.year = year.value.replace(/\D/g, "").slice(0, 4); if (year.value !== r.year) year.value = r.year; flag(); changed(false); });
+      del.addEventListener("click", function () {
+        state.rows = state.rows.filter(function (x) { return x !== r; });
+        delete state.excluded[r.id];
+        changed(true);
+      });
+      line.appendChild(sel); line.appendChild(item); line.appendChild(year); line.appendChild(del);
+      list.appendChild(line);
+    });
+  }
+
+  // Any data change: save, redraw sheet (and the row list if needed), require a fresh seller review
+  function changed(redrawList) {
+    saveSheet();
+    if (redrawList) renderRowList();
+    renderSheet();
+    resetReview();
+  }
+
+  function addRow() {
+    var sys = $("newSystem").value, item = clean($("newItem").value), year = clean($("newYear").value);
+    $("newSystem").classList.toggle("bad", !sys);
+    $("newItem").classList.toggle("bad", !item);
+    $("newYear").classList.toggle("bad", !validYear(year));
+    if (!sys || !item || !validYear(year)) {
+      setStatus("To add an update, choose a system, describe the update, and enter a four-digit year (" + (thisYear() + 1) + " or earlier).", true);
+      return;
+    }
+    state.rows.push({ id: newId(), system: sys, item: item, year: year });
+    $("newItem").value = ""; $("newYear").value = "";
+    changed(true);
+    setStatus("Update added.");
+    $("newItem").focus();
+  }
+
+  // ===== PASTE ROWS =====
+  function splitCsv(line) {
+    var out = [], cur = "", q = false;
+    for (var i = 0; i < line.length; i++) {
+      var ch = line[i];
+      if (q) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') { q = false; }
+        else cur += ch;
+      } else if (ch === '"') { q = true; }
+      else if (ch === ",") { out.push(cur); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur);
+    return out;
+  }
+  // ===== PASTE UPDATES (keyword rules, runs only in this browser) =====
+  // Rules are checked in this order; the first matching system is used. If keywords for more
+  // than one system match, the row is marked "guessed" (yellow).
+  var SMART_RULES = [
+    ["Water heating", /\bwater\s*heaters?\b|\btankless\b/i],
+    ["Attic, insulation & ventilation", /\battic\s*fans?\b|\battic\b|\binsulat\w*/i],
+    ["Perimeter, safety & specialty systems", /\bsmoke\s*(detectors?|alarms?)\b|\bcarbon\s*monoxide\b|\bco\s*detectors?\b/i],
+    ["Electrical", /\bceiling\s*fans?\b|\b(electrical|breaker)?\s*panels?\b|\bwiring\b|\brewir\w*/i],
+    ["Cooling", /\ba\/c\b|\bac\b|\bair\s*condition\w*|\bcentral\s*air\b/i],
+    ["Heating", /\bfurnaces?\b|\bboilers?\b|\bthermostats?\b/i],
+    ["Kitchen appliances", /\brefrigerators?\b|\bfridges?\b|\bdishwashers?\b|\bmicrowaves?\b|\bovens?\b|\branges?\b|\bcooktops?\b/i],
+    ["Laundry & venting", /\bdryers?\b|\bwashers?\b|\bwashing\s*machines?\b/i],
+    ["Roofing", /\broof\w*|\bshingles?\b|\bgutters?\b/i],
+    ["Windows & exterior doors", /\bwindows?\b|\bdoors?\b/i],
+    ["Siding & exterior", /\bsiding\b|\bfenc\w*/i],
+    ["Decking, patios & porches", /\bdeck\w*|\bpatios?\b|\bporch\w*/i],
+    ["Kitchen", /\bkitchens?\b|\bcabinets?\b|\bcountertops?\b|\bbacksplash(es)?\b/i],
+    ["Bathrooms", /\bbaths?\b|\bbathrooms?\b|\btoilets?\b|\bshowers?\b|\btubs?\b|\bvaniti(es|y)\b/i],
+    ["Interior finishes & cabinets", /\bremodel\w*|\bcarpet\w*|\bfloor\w*|\bpaint\w*/i],
+    ["Drainage, waste & sewer", /\bsump\s*pumps?\b|\bsewer\b|\bejector\b/i],
+    ["Plumbing supply", /\bplumbing\b|\brepip\w*|\bwater\s*(lines?|supply)\b/i],
+    ["Foundation & structure", /\bfoundation\b|\bstructural\b/i]
+  ];
+  var HEADING_WORDS = /^(interior|exterior|mechanicals?|systems?|updates?|improvements?|upgrades?|notes?|appliances|other|misc(ellaneous)?|summary)$/i;
+
+  function isPageMarker(t) {
+    return /^(page\s*\d+(\s*(of|\/)\s*\d+)?|\d+\s*(of|\/)\s*\d+|[-\u2013\u2014]\s*\d+\s*[-\u2013\u2014]|p\.?\s*\d+)$/i.test(t);
+  }
+  function isHeading(t) {
+    if (/^#+\s/.test(t)) return true;
+    if (/:\s*$/.test(t)) return true;
+    var letters = t.replace(/[^A-Za-z]/g, "");
+    if (letters.length >= 3 && letters === letters.toUpperCase()) return true;   // ALL CAPS line
+    return HEADING_WORDS.test(t.replace(/[^A-Za-z ]/g, "").trim());
+  }
+  function findYear(t) {
+    var re = /(^|[^\d])(\d{4})(?!\d)/g, m, last = null, max = thisYear() + 1;
+    while ((m = re.exec(t))) {
+      var y = +m[2];
+      if (y >= 1900 && y <= max) last = { year: m[2], index: m.index + m[1].length };
+    }
+    return last;
+  }
+  function stripYear(t, f) {
+    var before = t.slice(0, f.index), after = t.slice(f.index + 4);
+    before = before.replace(/\b\d{1,2}\s*[\/.\-]\s*$/, "");            // month in 06/2014 or 6-2014
+    var out = (before + " " + after)
+      .replace(/\(\s*\)|\[\s*\]/g, " ")
+      .replace(/\b(in|on|from|since|circa|ca\.?|approx\.?|approximately|around|about|year|yr\.?)\s*$/i, "")
+      .replace(/\s+([,;:.)])/g, "$1")
+      .replace(/\s{2,}/g, " ")
+      .replace(/^[\s,;:\-\u2013\u2014.]+|[\s,;:\-\u2013\u2014(]+$/g, "")
+      .trim();
+    return out;
+  }
+  function guessSystem(text) {
+    var hits = [];
+    SMART_RULES.forEach(function (r) { if (r[1].test(text) && hits.indexOf(r[0]) === -1) hits.push(r[0]); });
+    if (!hits.length) return { system: "Other", how: "other", hits: hits };
+    return { system: hits[0], how: hits.length === 1 ? "matched" : "guessed", hits: hits };
+  }
+
+  // Fuzzy match for a System column entry: exact, alias, singular/plural, then partial word overlap.
+  function wordsOf(k) { return k ? k.split(" ").filter(Boolean) : []; }
+  function singularizeWord(w) {
+    if (/ies$/.test(w)) return w.slice(0, -3) + "y";
+    if (/(ses|xes|ches|shes)$/.test(w)) return w.slice(0, -2);
+    if (/s$/.test(w) && w.length > 3) return w.slice(0, -1);
+    return w;
+  }
+  function singularizePhrase(k) { return wordsOf(k).map(singularizeWord).join(" "); }
+  var FUZZY_CANDIDATES = null;
+  function fuzzyCandidates() {
+    if (FUZZY_CANDIDATES) return FUZZY_CANDIDATES;
+    FUZZY_CANDIDATES = [];
+    SYSTEMS.forEach(function (s) { FUZZY_CANDIDATES.push({ key: normKey(s), target: s }); });
+    Object.keys(ALIASES).forEach(function (k) { FUZZY_CANDIDATES.push({ key: normKey(k), target: ALIASES[k] }); });
+    return FUZZY_CANDIDATES;
+  }
+  function fuzzyResolveSystem(sIn) {
+    var k = normKey(sIn);
+    if (!k) return { name: "Other", how: "unknown" };
+    if (EXACT[k]) return { name: EXACT[k], how: "exact" };
+    if (ALIASES[k]) return { name: ALIASES[k], how: "alias" };
+    var ks = singularizePhrase(k);
+    if (EXACT[ks]) return { name: EXACT[ks], how: "alias" };
+    if (ALIASES[ks]) return { name: ALIASES[ks], how: "alias" };
+    var inWords = wordsOf(k).map(singularizeWord), best = null, bestLen = 0;
+    fuzzyCandidates().forEach(function (c) {
+      var cw = wordsOf(c.key).map(singularizeWord);
+      if (!cw.length) return;
+      var allIn = cw.every(function (w) { return inWords.indexOf(w) !== -1; });
+      if (allIn && cw.length > bestLen) { best = c; bestLen = cw.length; }
+    });
+    if (best) return { name: best.target, how: "alias" };
+    for (var i = 0; i < inWords.length; i++) {
+      var w = inWords[i];
+      if (w.length < 3) continue;
+      var hit = fuzzyCandidates().filter(function (c) { return c.key.indexOf(w) === 0 || w.indexOf(c.key) === 0; })[0];
+      if (hit) return { name: hit.target, how: "alias" };
+    }
+    return { name: "Other", how: "unknown" };
+  }
+
+  var pasted = [], pasteIgnored = [];
+  function parsePaste() {
+    pasted = []; pasteIgnored = [];
+    $("pasteBox").value.split(/\r?\n/).forEach(function (raw, i) {
+      var t = clean(raw).replace(/^([-*•▪●–—]+|\(?\d{1,2}[.)])\s+/, "").trim();   // bullets, "1." "2)"
+      if (!t) return;
+      if (isPageMarker(t)) { pasteIgnored.push(t); return; }
+      var cells = (t.indexOf("\t") !== -1 ? t.split("\t") : splitCsv(t)).map(clean);
+      if (!pasted.length && !pasteIgnored.length && cells.length >= 2 && /^system$/i.test(cells[0]) && /year/i.test(cells[cells.length - 1])) return;
+      var item, year, g;
+      if (cells.length === 3 && validYear(cells[2])) {
+        // (a) System, Update, Year: match the System text; if it doesn't match, guess from the Update text.
+        item = cells[1]; year = cells[2];
+        var res = fuzzyResolveSystem(cells[0]);
+        g = res.how !== "unknown" ? { system: res.name, how: res.how, hits: [res.name] } : guessSystem(item);
+      } else if (cells.length === 2 && validYear(cells[1])) {
+        // (b) Update, Year: system guessed from keywords only, never from treating Update text as a system name.
+        item = cells[0]; year = cells[1];
+        g = guessSystem(item);
+      } else {
+        // (c) free text: last valid year in the line is the year, the rest is the update, system guessed.
+        var f = findYear(t);
+        if (!f && isHeading(t)) { pasteIgnored.push(t); return; }
+        item = f ? stripYear(t, f) : t;
+        year = f ? f.year : "";
+        g = guessSystem(item || t);
+      }
+      pasted.push({ line: i + 1, item: clean(item), year: year, system: g.system, how: g.how, hits: g.hits, picked: false });
+    });
+  }
+  function pasteLevel(r) {
+    if (!validYear(r.year) || !clean(r.item)) return "err";
+    if (r.picked || r.how === "exact" || r.how === "alias" || r.how === "matched") return "ok";
+    return "warn";
+  }
+  function pasteStatus(r) {
+    if (!clean(r.item)) return "No update text";
+    if (!r.year) return "No year found";
+    if (!validYear(r.year)) return "Invalid year";
+    if (r.picked) return "System chosen";
+    if (r.how === "exact" || r.how === "alias" || r.how === "matched") return "Matched";
+    if (r.how === "guessed") return "Guessed (also matches " + r.hits.slice(1).join(", ") + ")";
+    return "No match → Other";
+  }
+  function refreshPasteRow(tr, r) {
+    var lvl = pasteLevel(r);
+    tr.className = lvl;
+    tr.querySelector("td.status").textContent = (lvl === "err" ? "Problem: " : lvl === "warn" ? "Check: " : "") + pasteStatus(r);
+    updatePasteButton();
+  }
+  function updatePasteButton() {
+    var good = pasted.filter(function (r) { return pasteLevel(r) !== "err"; }).length;
+    var bad = pasted.length - good;
+    var btn = $("btnPasteAdd");
+    btn.disabled = !good;
+    btn.textContent = good ? "Add " + good + " row" + (good === 1 ? "" : "s") + (bad ? " (skip " + bad + " with problems)" : "") : "Add rows";
+  }
+  function renderPastePreview() {
+    parsePaste();
+    var box = $("pastePreview");
+    box.innerHTML = "";
+    updatePasteButton();
+    if (pasted.length) {
+      var t = document.createElement("table");
+      t.className = "paste-preview smart-preview";
+      var head = document.createElement("tr");
+      ["System", "Update", "Year", "Status"].forEach(function (h) {
+        var th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+      });
+      t.appendChild(head);
+      pasted.forEach(function (r) {
+        var tr = document.createElement("tr");
+        var tdS = document.createElement("td"); tdS.className = "c-sys";
+        var sel = systemSelect(r.system, false);
+        sel.setAttribute("aria-label", "System for line " + r.line);
+        sel.addEventListener("change", function () { r.system = sel.value; r.picked = true; refreshPasteRow(tr, r); });
+        tdS.appendChild(sel);
+        var tdT = document.createElement("td");
+        var inT = document.createElement("input"); inT.type = "text"; inT.value = r.item; inT.setAttribute("aria-label", "Update text");
+        inT.addEventListener("input", function () { r.item = inT.value; refreshPasteRow(tr, r); });
+        tdT.appendChild(inT);
+        var tdY = document.createElement("td"); tdY.className = "c-year";
+        var inY = document.createElement("input"); inY.type = "text"; inY.maxLength = 4; inY.inputMode = "numeric"; inY.value = r.year;
+        inY.placeholder = "YYYY"; inY.setAttribute("aria-label", "Year");
+        inY.addEventListener("input", function () { inY.value = inY.value.replace(/\D/g, "").slice(0, 4); r.year = inY.value; refreshPasteRow(tr, r); });
+        tdY.appendChild(inY);
+        var tdSt = document.createElement("td"); tdSt.className = "status";
+        tr.appendChild(tdS); tr.appendChild(tdT); tr.appendChild(tdY); tr.appendChild(tdSt);
+        refreshPasteRow(tr, r);
+        t.appendChild(tr);
+      });
+      box.appendChild(t);
+    }
+    if (pasteIgnored.length) {
+      var p = document.createElement("p"); p.className = "ignored-note";
+      p.textContent = "Ignored " + pasteIgnored.length + " line" + (pasteIgnored.length === 1 ? "" : "s") + " (headings / page markers): " + pasteIgnored.join(" · ");
+      box.appendChild(p);
+    }
+  }
+  $("pasteBox").addEventListener("input", renderPastePreview);
+  $("btnPasteAdd").addEventListener("click", function () {
+    var add = pasted.filter(function (r) { return pasteLevel(r) !== "err"; });
+    if (!add.length) return;
+    add.forEach(function (r) { state.rows.push({ id: newId(), system: r.system, item: clean(r.item), year: r.year }); });
+    var skipped = pasted.length - add.length;
+    $("pasteBox").value = "";
+    renderPastePreview();
+    changed(true);
+    setStatus("Added " + add.length + " row" + (add.length === 1 ? "" : "s") + (skipped ? "; skipped " + skipped + " with problems." : "."));
+  });
+  $("btnPasteCancel").addEventListener("click", function () { $("pasteBox").value = ""; renderPastePreview(); });
+
+  // ===== CLEAR ALL / EXAMPLE =====
+  $("btnClear").addEventListener("click", function () {
+    if (!state.rows.length) { setStatus("There are no updates to clear."); return; }
+    if (!window.confirm("Clear all " + state.rows.length + " updates from this sheet? This cannot be undone.")) return;
+    state.rows = []; state.excluded = {};
+    changed(true);
+    setStatus("All updates cleared.");
+  });
+  function fromJson(d) {
+    var rows = (d.updates || []).map(function (u) {
+      var y = clean(u.year != null ? u.year : u.date).match(/\d{4}/);
+      return { id: newId(), system: resolveSystem(u.system).name, item: clean(u.item), year: y ? y[0] : "" };
+    });
+    var p = d.property || {};
+    var yb = clean(p.yearBuilt).match(/\d{4}/);
+    return {
+      property: { address: clean(p.address), type: normType(p.type), yearBuilt: yb ? yb[0] : "" },
+      prepared: clean(d.prepared), rows: rows, excluded: {},
+      includeProperty: state.includeProperty !== false
+    };
+  }
+  $("btnExample").addEventListener("click", function () {
+    if (state.rows.length && !window.confirm("Replace the current " + state.rows.length + " updates with the example?")) return;
+    state = fromJson(JSON.parse($("vessel-data").textContent));
+    fillPropertyFields();
+    changed(true);
+    setStatus("Example loaded.");
+  });
+
+  // ===== ADVANCED: JSON import / export =====
+  $("btnImport").addEventListener("click", function () {
+    var d;
+    try { d = JSON.parse($("jsonBox").value); } catch (e) { setStatus("JSON error: " + e.message, true); return; }
+    if (state.rows.length && !window.confirm("Importing replaces the current " + state.rows.length + " updates. Continue?")) return;
+    prefillAgentFrom(d);
+    state = fromJson(d);
+    fillPropertyFields();
+    changed(true);
+    var noYear = state.rows.filter(function (r) { return !validYear(r.year); }).length;
+    setStatus("Imported " + state.rows.length + " rows." + (noYear ? " " + noYear + " need a valid year before they appear on the sheet." : ""));
+  });
+  $("btnJsonExport").addEventListener("click", function () {
+    var out = {
+      property: { address: clean(state.property.address), type: clean(state.property.type), yearBuilt: clean(state.property.yearBuilt) },
+      prepared: state.prepared,
+      updates: state.rows.map(function (r) { return { system: r.system, item: r.item, date: r.year }; })
+    };
+    $("jsonBox").value = JSON.stringify(out, null, 2);
+    setStatus("Current sheet written to the JSON box.");
+  });
+
+  // ===== ONE-PAGE PRINT FIT =====
+  function fit() {
+    var page = document.querySelector(".page");
+    document.body.classList.add("print-mode");
+    var prev = page.style.minHeight;
+    page.style.minHeight = "0";
+    var cs = getComputedStyle(page);
+    var h = page.scrollHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    page.style.minHeight = prev;
+    document.body.classList.remove("print-mode");
+    var z = h > 950 ? Math.max(0.6, 940 / h) : 1;
+    document.documentElement.style.setProperty("--fit", z);
+  }
+  window.addEventListener("beforeprint", function () { fit(); applyLayoutClass(); });
+
+  function setStatus(msg, isError) {
+    var st = $("jsonStatus");
+    st.textContent = msg;
+    st.className = "status" + (isError ? " error" : "");
+  }
+
+  // Add-row controls
+  (function () {
+    var sel = $("newSystem");
+    systemSelect("", true).childNodes.forEach(function (o) { sel.appendChild(o.cloneNode(true)); });
+    var sysUserPicked = false;
+    function updateNewSystemHint() {
+      var text = clean($("newItem").value), hint = $("newSystemHint");
+      if (!text || !sel.value) { hint.textContent = ""; return; }
+      var g = guessSystem(text);
+      hint.textContent = (g.how !== "other" && g.system !== sel.value)
+        ? "This sounds like " + g.system + " — you have " + sel.value + " selected." : "";
+    }
+    $("btnAdd").addEventListener("click", function () {
+      addRow();
+      if (!clean($("newItem").value)) { sysUserPicked = false; updateNewSystemHint(); }
+    });
+    ["newItem", "newYear"].forEach(function (id) {
+      $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("btnAdd").click(); } });
+      $(id).addEventListener("input", function () { $(id).classList.remove("bad"); });
+    });
+    $("newYear").addEventListener("input", function () { var v = $("newYear").value.replace(/\D/g, "").slice(0, 4); if (v !== $("newYear").value) $("newYear").value = v; });
+    $("newItem").addEventListener("input", function () {
+      if (!sysUserPicked) {
+        var g = guessSystem($("newItem").value);
+        if (clean($("newItem").value) && g.how !== "other") sel.value = g.system;
+      }
+      updateNewSystemHint();
+    });
+    sel.addEventListener("change", function () { sel.classList.remove("bad"); sysUserPicked = true; updateNewSystemHint(); });
+  })();
+
+  // Timeframe pills
+  Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (btn) {
+    btn.addEventListener("click", function () {
+      timeframe = btn.getAttribute("data-years");
+      Array.prototype.forEach.call(document.querySelectorAll(".pill"), function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      renderSheet();
+    });
+  });
+
+  // Agent details: save on every edit
+  Object.keys(AG_FIELDS).forEach(function (k) {
+    $(AG_FIELDS[k]).addEventListener("input", function () { saveAgent(); renderAgent(); fit(); });
+  });
+  $("agInclude").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
+
+  // Logo upload (PNG/JPG, memory only)
+  var fileInput = $("logoFile");
+  $("btnLogo").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpeg)$/i.test(file.type)) { setStatus("Logo must be a PNG or JPG image.", true); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var src = reader.result, maxH = 300;
+        if (img.naturalHeight > maxH) {
+          var c = document.createElement("canvas");
+          c.width = Math.round(img.naturalWidth * maxH / img.naturalHeight);
+          c.height = maxH;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          src = c.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", 0.92);
+        }
+        uploadedLogo = src;
+        renderAgent(); fit();
+        setStatus("Logo added (kept in this browser only; prints with your contact details).");
+      };
+      img.onerror = function () { setStatus("Could not read that image file.", true); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Seller acknowledgment (off by default)
+  function updateAck() {
+    var on = $("ackToggle").checked;
+    $("ackEditor").hidden = !on;
+    $("ack").hidden = !on;
+    $("ackText").textContent = $("ackBox").value.trim() === "" ? "" : $("ackBox").value;
+    fit();
+  }
+  $("ackToggle").addEventListener("change", updateAck);
+  $("ackBox").addEventListener("input", updateAck);
+
+  // ===== REVIEW GATE (non-printing) =====
+  function isReviewed() { return $("reviewed").checked && clean($("reviewDate").value) !== ""; }
+  function gateMessage() {
+    if (!hasAddress()) return "Enter a property address (Edit sheet \u2192 Property) before printing or exporting.";
+    if (!isReviewed()) return "Tick \u201cSeller has reviewed this list\u201d and enter the date before printing or exporting.";
+    return "";
+  }
+  function updateReviewed() {
+    var msg = gateMessage(), ok = !msg;
+    document.body.classList.toggle("reviewed", ok);   // without this class, print shows only a notice
+    $("btnPrint").disabled = !ok;
+    $("btnExport").disabled = !ok;
+    $("gateMsg").textContent = msg;
+  }
+  function resetReview() { if ($("reviewed").checked) { $("reviewed").checked = false; } updateReviewed(); }
+  $("reviewed").addEventListener("change", function () {
+    if ($("reviewed").checked && !$("reviewDate").value) {
+      var t = new Date(), mm = ("0" + (t.getMonth() + 1)).slice(-2), dd = ("0" + t.getDate()).slice(-2);
+      $("reviewDate").value = t.getFullYear() + "-" + mm + "-" + dd;
+    }
+    updateReviewed();
+  });
+  $("reviewDate").addEventListener("input", updateReviewed);
+  function requireReview() {
+    var msg = gateMessage();
+    if (!msg) return true;
+    setStatus(msg, true);
+    if (!hasAddress()) { $("editSheet").open = true; $("propAddress").classList.add("bad"); $("propAddress").focus(); }
+    return false;
+  }
+
+  // ===== PRINT / EXPORT =====
+  function layout() { return document.querySelector('input[name="layout"]:checked').value; }
+  function applyLayoutClass() { document.body.classList.toggle("content-only", layout() === "content"); }
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="layout"]'), function (r) {
+    r.addEventListener("change", applyLayoutClass);
+  });
+
+  $("btnPrint").addEventListener("click", function () {
+    if (!requireReview()) return;
+    fit(); applyLayoutClass(); window.print();
+  });
+
+  $("btnExport").addEventListener("click", function () {
+    if (!requireReview()) return;
+    var content = layout() === "content";
+    var src = content ? document.querySelector(".table-wrap") : document.querySelector(".page");
+    var clone = src.cloneNode(true);
+    Array.prototype.forEach.call(clone.querySelectorAll(".screen-only, [hidden]"), function (n) { n.remove(); });
+    var css = document.querySelector("style").textContent +
+      "\n  body { background: #fff; }" +
+      "\n  .page { box-shadow: none; margin: 0 auto; }" +
+      "\n  .reserved { border: 0; background: none; }" +
+      (content ? "\n  body { margin: 0.5in; }" : "");
+    var addr = clean((state.property || {}).address).replace(/^SAMPLE:\s*/i, "");
+    var slug = (addr || "property").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+    var html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n' +
+      "<title>Property Updates &amp; Improvements Summary</title>\n<style>" + css + "\n</style>\n</head>\n" +
+      '<body class="reviewed">\n' + clone.outerHTML + "\n</body>\n</html>\n";
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    a.download = slug + (content ? "-content-only" : "-with-reserved-areas") + ".html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    setStatus(content ? "Content-only table downloaded." : "Sheet with reserved areas downloaded.");
+  });
+
+  // Property fields: saved in this browser with the rest of the sheet
+  $("propAddress").addEventListener("input", function () {
+    state.property.address = $("propAddress").value;
+    $("propAddress").classList.toggle("bad", !clean($("propAddress").value));
+    changed(false);
+  });
+  $("propType").addEventListener("change", function () { state.property.type = $("propType").value; changed(false); });
+  $("propYearBuilt").addEventListener("input", function () {
+    var v = $("propYearBuilt").value.replace(/\D/g, "").slice(0, 4);
+    if (v !== $("propYearBuilt").value) $("propYearBuilt").value = v;
+    state.property.yearBuilt = v;
+    flagPropertyFields();
+    changed(false);
+  });
+  $("includeProp").addEventListener("change", function () {
+    state.includeProperty = $("includeProp").checked;
+    saveSheet(); renderSheet();
+  });
+
+  // ===== INITIAL LOAD =====
+  loadAgent();
+  if (!loadSheet() && window.VESSEL_DATA) { state = fromJson(window.VESSEL_DATA); saveSheet(); }
+  state.property = state.property || {};
+  fillPropertyFields();
+  renderRowList();
+  renderSheet();
+  updateReviewed();
+})();
+</script>
+</body>
+</html>
