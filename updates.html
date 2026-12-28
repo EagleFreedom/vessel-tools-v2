@@ -238,9 +238,9 @@
   @media print {
     body { background: #fff; }
     .editor, .screen-only { display: none !important; }
-    .page { width: auto; min-height: 9.9in; margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); }
+    .page { width: auto; min-height: calc(9.9in / var(--fit, 1)); margin: 0; padding: 0; box-shadow: none; zoom: var(--fit, 1); }
     .reserved { border: 0 !important; background: none !important; }
-    body.content-only .page > :not(.table-wrap) { display: none !important; }
+    body.content-only .page > :not(.table-wrap):not(.ack) { display: none !important; }
     body.content-only .page { min-height: 0; }
     body:not(.reviewed) .page { display: none !important; }
     body:not(.reviewed) .print-blocked { display: block !important; font: 14px Arial, sans-serif; padding: 1in; }
@@ -304,10 +304,6 @@
   /* ===== Narrow screens: stack the Edit sheet / Paste rows / Advanced panels to one column ===== */
   @media (max-width: 700px) {
     .editor { width: 100%; max-width: 100%; margin: 12px auto 0; padding: 12px 14px; }
-    .page { width: auto; min-height: 0; margin: 12px auto; padding: 16px; box-shadow: none; }
-    .header { flex-direction: column; align-items: flex-start; }
-    .header .right { text-align: left; }
-    .logo, .logo img { justify-content: flex-start; margin-left: 0; }
     .pill { min-height: 44px; padding: 10px 16px; }
     select, .editor select { min-height: 44px; font-size: 16px; }
     input[type="checkbox"], input[type="radio"] { width: 24px; height: 24px; }
@@ -340,6 +336,20 @@
     #pastePreview { overflow-x: auto; }
     table.paste-preview, table.smart-preview { font-size: 11.5px; }
   }
+
+  /* Phone preview of the sheet: screen only, and switched off while the print size is measured */
+  @media screen and (max-width: 700px) {
+    body:not(.print-mode) .page { width: auto; min-height: 0; margin: 12px auto; padding: 16px; box-shadow: none; }
+    body:not(.print-mode) .header { flex-direction: column; align-items: flex-start; }
+    body:not(.print-mode) .header .right { text-align: left; }
+    body:not(.print-mode) .logo { justify-content: flex-start; }
+    body:not(.print-mode) .logo img { margin-left: 0; }
+    .sign-row { gap: 10px; }
+    .row-grid input[type="text"], .prop-grid input, .grid2 input, .grid2 input[type="color"], .review input[type="date"] { font-size: 16px; min-height: 44px; padding: 10px 12px; }
+    body:not(.print-mode) table.updates col.c-update { width: 50%; }
+    body:not(.print-mode) table.updates col.c-date { width: 22%; }
+  }
+  body.print-mode .page { width: 7.5in; padding: 0; }   /* printable width of a letter page */
 
   details.panel input[type="color"] { width: 48px; height: 30px; padding: 2px; margin-top: 2px; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
   .brand-footer { font-size: 8pt; text-align: right; color: var(--muted); margin-top: 10px; }
@@ -418,12 +428,15 @@
   </details>
 
   <div class="panel-block">
-    <label class="toggle"><input type="checkbox" id="ackToggle"> Seller acknowledgment</label>
-    <div id="ackEditor" hidden>
-      <p class="hint" style="margin-top:6px">Paste brokerage-provided acknowledgment wording (optional). Blank lines for seller name, signature and date print below it.</p>
-      <textarea id="ackBox" spellcheck="false" aria-label="Seller acknowledgment wording"></textarea>
-      <p style="margin:8px 0 0"><label class="toggle"><input type="checkbox" id="sig2Toggle"> Add a second seller signature line</label></p>
+    <h3>Seller signatures</h3>
+    <p class="hint">Signature lines print on every sheet: name, signature and date for each seller.</p>
+    <div class="inline-opts" role="radiogroup" aria-label="Number of sellers">
+      <label><input type="radio" name="sellers" value="1" checked> 1 seller</label>
+      <label><input type="radio" name="sellers" value="2"> 2 sellers</label>
     </div>
+    <p style="margin:12px 0 4px"><label class="toggle" for="ackBox">Acknowledgment wording from your brokerage (optional)</label></p>
+    <p class="hint">Paste it here if your brokerage provides it. It prints above the signatures and is not saved.</p>
+    <textarea id="ackBox" spellcheck="false" autocomplete="off"></textarea>
   </div>
 
   <div class="panel-block">
@@ -496,7 +509,7 @@
 
   <div class="excluded screen-only" id="excluded" hidden></div>
 
-  <div class="ack" id="ack" hidden>
+  <div class="ack" id="ack">
     <p class="ack-text" id="ackText"></p>
     <div class="sign-row">
       <div class="sign-field wide"><div class="sign-line"></div><div class="sign-label">Seller name</div></div>
@@ -559,9 +572,13 @@
   ];
   // Printed heading for a system id ("Other" stays "Other" internally everywhere else)
   function sysPrintLabel(s) { return s === "Other" ? "Additions & other improvements" : s; }
-  // Older saved sheets used one combined "Kitchen & bathroom fixtures" system; route them to Kitchen.
-  function normalizeRowSystem(s) {
-    if (s === "Kitchen & bathroom fixtures") return "Kitchen";
+  // Older saved sheets used one combined "Kitchen & bathroom fixtures" system; the update text decides which it is.
+  function splitKitchenBath(item) {
+    return /\bbath|\btoilet|\bshower|\btubs?\b|\bvanit/i.test(item || "") && !/\bkitchen/i.test(item || "") ? "Bathrooms" : "Kitchen";
+  }
+  function isOldKitchenBath(s) { return normKey(s) === "kitchen and bathroom fixtures"; }
+  function normalizeRowSystem(s, item) {
+    if (isOldKitchenBath(s)) return splitKitchenBath(item);
     return SYSTEMS.indexOf(s) === -1 ? "Other" : s;
   }
   // Common names and earlier category names, mapped to the systems above
@@ -599,7 +616,9 @@
   var BRAND_NAME = "Vessel R.E.";
   var PAGE_TITLE = "Property Updates & Improvements Summary";
   // BUILD 2026-12-28: updates generator (3_newnew) added to clean repo; phone width fix and BUILD stamp only.
-  var BUILD = "2026-12-28 · updates generator (clean repo)";
+  // BUILD 2026-12-28b: signature lines always print (1 or 2 sellers, also in Content only); phone print size and footer fixed;
+  // empty logo box no longer prints; old kitchen/bath items sorted by their text.
+  var BUILD = "2026-12-28b · signatures, phone print";
   document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
 
   /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
@@ -610,7 +629,7 @@
   };
   var brand = {};
 
-  var state = { property: {}, prepared: "", rows: [], excluded: {}, includeProperty: true };
+  var state = { property: {}, prepared: "", rows: [], excluded: {}, includeProperty: true, sellers: 1 };
   var timeframe = "all";     // "10", "15" or "all"
   // (logo is stored on `brand.logo`, in the shared "vessel-brand" localStorage key)
   var idSeq = 0;
@@ -708,8 +727,8 @@
       var d = JSON.parse(localStorage.getItem(SHEET_KEY) || "null");
       if (d && Array.isArray(d.rows)) {
         state = { property: d.property || {}, prepared: d.prepared || "", rows: d.rows, excluded: d.excluded || {},
-                  includeProperty: d.includeProperty !== false };
-        state.rows.forEach(function (r) { if (!r.id) r.id = newId(); });
+                  includeProperty: d.includeProperty !== false, sellers: d.sellers === 2 ? 2 : 1 };
+        state.rows.forEach(function (r) { if (!r.id) r.id = newId(); r.system = normalizeRowSystem(r.system, r.item); });
         return true;
       }
     } catch (e) { /* ignore */ }
@@ -774,7 +793,7 @@
       slot.style.display = "";
     } else {
       var ph = document.createElement("span");
-      ph.className = "logo-placeholder";
+      ph.className = "logo-placeholder screen-only";
       ph.textContent = "Your logo";
       slot.appendChild(ph);
       slot.style.display = "";
@@ -794,7 +813,7 @@
 
     var groups = {}, hiddenByTime = 0, excludedList = [];
     state.rows.forEach(function (r, idx) {
-      var sys = normalizeRowSystem(r.system);
+      var sys = normalizeRowSystem(r.system, r.item);
       var item = scrub(r.item);
       if (!item || !validYear(r.year)) return;                 // incomplete rows stay in the editor only
       var year = +r.year;
@@ -889,7 +908,7 @@
     state.rows.forEach(function (r) {
       var line = document.createElement("div");
       line.className = "row-grid";
-      var sel = systemSelect(normalizeRowSystem(r.system), false);
+      var sel = systemSelect(normalizeRowSystem(r.system, r.item), false);
       sel.setAttribute("aria-label", "System");
       var item = document.createElement("input");
       item.type = "text"; item.maxLength = 140; item.value = r.item; item.setAttribute("aria-label", "What was updated");
@@ -1073,6 +1092,7 @@
         // (a) System, Update, Year: match the System text; if it doesn't match, guess from the Update text.
         item = cells[1]; year = cells[2];
         var res = fuzzyResolveSystem(cells[0]);
+        if (isOldKitchenBath(cells[0])) res.name = splitKitchenBath(item);
         g = res.how !== "unknown" ? { system: res.name, how: res.how, hits: [res.name] } : guessSystem(item);
       } else if (cells.length === 2 && validYear(cells[1])) {
         // (b) Update, Year: system guessed from keywords only, never from treating Update text as a system name.
@@ -1182,14 +1202,14 @@
   function fromJson(d) {
     var rows = (d.updates || []).map(function (u) {
       var y = clean(u.year != null ? u.year : u.date).match(/\d{4}/);
-      return { id: newId(), system: resolveSystem(u.system).name, item: clean(u.item), year: y ? y[0] : "" };
+      return { id: newId(), system: isOldKitchenBath(u.system) ? splitKitchenBath(u.item) : resolveSystem(u.system).name, item: clean(u.item), year: y ? y[0] : "" };
     });
     var p = d.property || {};
     var yb = clean(p.yearBuilt).match(/\d{4}/);
     return {
       property: { address: clean(p.address), type: normType(p.type), yearBuilt: yb ? yb[0] : "" },
       prepared: clean(d.prepared), rows: rows, excluded: {},
-      includeProperty: state.includeProperty !== false
+      includeProperty: state.includeProperty !== false, sellers: state.sellers === 2 ? 2 : 1
     };
   }
   $("btnExample").addEventListener("click", function () {
@@ -1335,18 +1355,16 @@
     reader.readAsDataURL(file);
   });
 
-  // Seller acknowledgment (off by default)
+  // Seller signatures: always on the sheet; 1 or 2 sellers (saved with the sheet). Wording is never saved.
   function updateAck() {
-    var on = $("ackToggle").checked;
-    $("ackEditor").hidden = !on;
-    $("ack").hidden = !on;
-    $("sign2Row").hidden = !(on && $("sig2Toggle").checked);
+    $("sign2Row").hidden = state.sellers !== 2;
     $("ackText").textContent = $("ackBox").value.trim() === "" ? "" : $("ackBox").value;
     fit();
   }
-  $("ackToggle").addEventListener("change", updateAck);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="sellers"]'), function (r) {
+    r.addEventListener("change", function () { state.sellers = +r.value; saveSheet(); updateAck(); });
+  });
   $("ackBox").addEventListener("input", updateAck);
-  $("sig2Toggle").addEventListener("change", updateAck);
 
   // ===== REVIEW GATE (non-printing) =====
   function isReviewed() { return $("reviewed").checked && clean($("reviewDate").value) !== ""; }
@@ -1417,6 +1435,8 @@
   fillPropertyFields();
   renderRowList();
   renderSheet();
+  document.querySelector('input[name="sellers"][value="' + (state.sellers === 2 ? 2 : 1) + '"]').checked = true;
+  updateAck();
   updateReviewed();
 
   // Demo-only and advanced-only controls, gated by URL query string
