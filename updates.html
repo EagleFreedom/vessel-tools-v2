@@ -632,7 +632,8 @@
   // BUILD 2026-12-28c: paste reads vaguer wording, splits lines with several updates, flags maintenance, and asks before adding yellow rows.
   // BUILD 2026-12-28d: fixes known misspellings and capitalizes entries; the change is shown before adding.
   // BUILD 2026-12-28e: near-miss spelling, address capitals and commas, other pages' branding settings kept.
-  var BUILD = "2026-12-28e \u00b7 spelling, address";
+  // BUILD 2026-12-29: "Load an example" shows the sample agent without saving it; a sample agent saved earlier is removed.
+  var BUILD = "2026-12-29 \u00b7 sample agent not saved";
   document.title = PAGE_TITLE + " \u00b7 " + BRAND_NAME;
 
   /* ---------- SHARED BRAND SETTINGS (same localStorage key on every Vessel R.E. page) ---------- */
@@ -751,9 +752,17 @@
 
   // ===== BRANDING (agent details + accent color + logo, shared across every Vessel R.E. page) =====
   var AG_FIELDS = { name: "agName", brokerage: "agBrokerage", phone: "agPhone", email: "agEmail" };
+  // The example's fictional agent is shown on screen only. Earlier builds saved it, so it is removed if found.
+  var demoAgent = null;
+  var SAMPLE_AGENT = { name: "Sample Agent", brokerage: "Sample Realty" };
   function loadAgent() {
     var b = {};
     try { b = JSON.parse(localStorage.getItem(BRAND_KEY) || "{}") || {}; } catch (e) { b = {}; }
+    if (b.name === SAMPLE_AGENT.name && b.brokerage === SAMPLE_AGENT.brokerage) {
+      b.name = ""; b.brokerage = "";
+      if (!b.phone && !b.email && !b.logo) b.include = false;
+      try { localStorage.setItem(BRAND_KEY, JSON.stringify(b)); } catch (e) { /* storage unavailable */ }
+    }
     brand = {};
     Object.keys(b).forEach(function (k) { brand[k] = b[k]; });   // keep settings other pages saved (such as the agent photo)
     Object.keys(BRAND_DEFAULTS).forEach(function (k) { brand[k] = (k in b) ? b[k] : BRAND_DEFAULTS[k]; });
@@ -794,9 +803,10 @@
     saveAgent();
   }
   function renderAgent() {
-    $("agentBlock").hidden = !$("agInclude").checked;
-    txt("agentName", clean($("agName").value));
-    txt("brokerage", clean($("agBrokerage").value));
+    var demo = demoAgent && !clean($("agName").value) && !clean($("agBrokerage").value) ? demoAgent : null;
+    $("agentBlock").hidden = !$("agInclude").checked && !demo;
+    txt("agentName", demo ? demo.name : clean($("agName").value));
+    txt("brokerage", demo ? demo.brokerage : clean($("agBrokerage").value));
     txt("contact", [clean($("agPhone").value), clean($("agEmail").value)].filter(Boolean).join(" | "));
     var slot = $("logo");
     slot.innerHTML = "";
@@ -1553,9 +1563,10 @@
 
   // ===== CLEAR ALL / EXAMPLE =====
   $("btnClear").addEventListener("click", function () {
-    if (!state.rows.length) { setStatus("There are no updates to clear."); return; }
+    if (!state.rows.length) { demoAgent = null; loadAgent(); renderAgent(); fit(); setStatus("There are no updates to clear."); return; }
     if (!window.confirm("Clear all " + state.rows.length + " updates from this sheet? This cannot be undone.")) return;
     state.rows = []; state.excluded = {};
+    demoAgent = null; loadAgent();
     changed(true);
     setStatus("All updates cleared.");
   });
@@ -1576,9 +1587,7 @@
     if (state.rows.length && !window.confirm("Replace the current " + state.rows.length + " updates with the example?")) return;
     state = fromJson(JSON.parse($("vessel-data").textContent));
     fillPropertyFields();
-    $("agName").value = "Sample Agent"; $("agBrokerage").value = "Sample Realty";
-    $("agInclude").checked = true;
-    saveAgent();
+    demoAgent = SAMPLE_AGENT;   // shown, never saved
     changed(true);
     setStatus("Example loaded.");
   });
@@ -1588,6 +1597,7 @@
     var d;
     try { d = JSON.parse($("jsonBox").value); } catch (e) { setStatus("JSON error: " + e.message, true); return; }
     if (state.rows.length && !window.confirm("Importing replaces the current " + state.rows.length + " updates. Continue?")) return;
+    demoAgent = null;
     prefillAgentFrom(d);
     state = fromJson(d);
     fillPropertyFields();
@@ -1677,7 +1687,7 @@
       saveAgent(); renderAgent(); fit();
     });
   });
-  $("agInclude").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
+  $("agInclude").addEventListener("change", function () { demoAgent = null; saveAgent(); renderAgent(); fit(); });
   $("brandAccent").addEventListener("input", function () { saveAgent(); applyBrandVars(); });
   $("brandFooter").addEventListener("change", function () { saveAgent(); renderAgent(); fit(); });
   $("btnBrandReset").addEventListener("click", function () {
